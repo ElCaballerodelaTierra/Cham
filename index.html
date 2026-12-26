@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Oficios Confiables — Personas recomendadas por ti</title>
+  <meta name="description" content="Conecta con personas confiables que trabajan en oficios locales y descubre sus perfiles públicos recomendados por tu comunidad." />
+  <meta name="theme-color" content="#65558F" />
+
+  <!-- Open Graph / Compartir en redes -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Oficios Confiables — Personas recomendadas por ti" />
+  <meta property="og:description" content="Explora oficios locales, recomienda talento confiable y comparte perfiles públicos en tu comunidad." />
+
+  <!-- Favicon y Manifiesto PWA -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              primary: '#65558F',
+              dark: '#493B6B',
+              surface: '#F3EDF7',
+              accent: '#E8DEF8',
+              bg: '#F4F1F8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+
+  <!-- Contenedor principal de la aplicación (Mobile Shell) -->
+  <div id="app-shell">
+
+    <!-- ENCABEZADO SUPERIOR (Header) -->
+    <header class="flex items-center justify-between px-5 pt-4 pb-2 bg-white shrink-0 z-20">
+      <!-- Botón izquierdo: Volver -->
+      <div class="w-10 flex items-center justify-start">
+        <button id="btn-back" onclick="goBack()" aria-label="Volver"
+          class="hidden p-2 -ml-2 rounded-full text-brand-primary hover:bg-brand-surface active:scale-95 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Logo centrado -->
+      <button onclick="navigateTo('explore')" aria-label="Ir a Explora"
+        class="p-2 rounded-2xl hover:bg-brand-surface active:scale-95 transition flex items-center justify-center">
+        <svg class="w-8 h-8 text-brand-primary" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M26.5 7.2C25.1 6.6 23.4 6.9 22.3 8C21.2 9.1 21 10.6 21.4 12L10.3 23.1C9.5 23.9 9.5 25.1 10.3 25.9C11.1 26.7 12.3 26.7 13.1 25.9L24.2 14.8C25.6 15.2 27.1 15 28.2 13.9C29.3 12.8 29.6 11.1 29 9.7L26.7 12L24.2 9.5L26.5 7.2Z" fill="#65558F"/>
+          <path d="M14.3 11.5L16.8 9L14.5 6.7C13.6 5.8 11.8 5.5 10.3 6.2L12.1 8L9.6 10.5L7.8 8.7C7.1 10.2 7.4 12 8.3 12.9L10.6 15.2L11.8 14L23.5 25.7C24.3 26.5 25.5 26.5 26.3 25.7C27.1 24.9 27.1 23.7 26.3 22.9L14.3 11.5Z" fill="#65558F"/>
+        </svg>
+      </button>
+
+      <!-- Botón derecho: Menú hamburguesa -->
+      <div class="w-10 flex items-center justify-end">
+        <button onclick="openDrawer()" aria-label="Abrir menú"
+          class="p-2 -mr-2 rounded-full text-brand-primary hover:bg-brand-surface active:scale-95 transition">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="3" y1="6.5" x2="21" y2="6.5" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17.5" x2="21" y2="17.5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL DINÁMICO -->
+    <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar bg-white relative">
+      <!-- Renderizado por JavaScript -->
+    </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+    <nav id="bottom-nav" class="bg-brand-surface px-4 pt-2 pb-3 flex items-center justify-around shrink-0 z-20 border-t border-purple-100/60">
+      <button onclick="navigateTo('explore')" data-tab="explore"
+        class="nav-item flex flex-col items-center gap-1 w-24 py-1 group focus:outline-none">
+        <div class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors duration-200 bg-brand-accent">
+          <svg class="w-5 h-5 text-brand-dark" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+          </svg>
+        </div>
+        <span class="nav-label text-xs font-semibold text-brand-dark">Explora</span>
+      </button>
+
+      <button onclick="navigateTo('messages')" data-tab="messages"
+        class="nav-item flex flex-col items-center gap-1 w-24 py-1 group focus:outline-none relative">
+        <div class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors duration-200 relative">
+          <svg class="w-5 h-5 text-brand-dark/80" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+          </svg>
+          <span id="msg-badge" class="hidden absolute top-0.5 right-3.5 min-w-[16px] h-4 px-1 rounded-full bg-brand-primary text-white text-[10px] font-bold flex items-center justify-center">1</span>
+        </div>
+        <span class="nav-label text-xs font-medium text-brand-dark/80">Mensajes</span>
+      </button>
+
+      <button onclick="navigateTo('updates')" data-tab="updates"
+        class="nav-item flex flex-col items-center gap-1 w-24 py-1 group focus:outline-none relative">
+        <div class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors duration-200 relative">
+          <svg class="w-5 h-5 text-brand-dark/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="updates-badge" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-brand-primary"></span>
+        </div>
+        <span class="nav-label text-xs font-medium text-brand-dark/80">Updates</span>
+      </button>
+    </nav>
+
+    <!-- MENÚ LATERAL DESLIZABLE (DRAWER) -->
+    <div id="drawer-overlay" class="hidden absolute inset-0 z-40">
+      <div onclick="closeDrawer()" class="drawer-backdrop absolute inset-0 bg-brand-dark/30 backdrop-blur-[1px]"></div>
+      <aside id="drawer-panel" class="drawer-panel absolute top-0 right-0 h-full w-72 bg-white shadow-2xl rounded-l-3xl p-6 flex flex-col translate-x-full">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-brand-surface flex items-center justify-center text-brand-primary">
+              <svg class="w-5 h-5" viewBox="0 0 36 36" fill="currentColor">
+                <path d="M26.5 7.2C25.1 6.6 23.4 6.9 22.3 8C21.2 9.1 21 10.6 21.4 12L10.3 23.1C9.5 23.9 9.5 25.1 10.3 25.9C11.1 26.7 12.3 26.7 13.1 25.9L24.2 14.8C25.6 15.2 27.1 15 28.2 13.9C29.3 12.8 29.6 11.1 29 9.7L26.7 12L24.2 9.5L26.5 7.2Z"/>
+                <path d="M14.3 11.5L16.8 9L14.5 6.7C13.6 5.8 11.8 5.5 10.3 6.2L12.1 8L9.6 10.5L7.8 8.7C7.1 10.2 7.4 12 8.3 12.9L10.6 15.2L11.8 14L23.5 25.7C24.3 26.5 25.5 26.5 26.3 25.7C27.1 24.9 27.1 23.7 26.3 22.9L14.3 11.5Z"/>
+              </svg>
+            </div>
+            <span class="font-bold text-lg text-brand-dark">Oficios</span>
+          </div>
+          <button onclick="closeDrawer()" aria-label="Cerrar menú" class="p-2 rounded-full hover:bg-brand-surface text-brand-primary">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-2 flex-1">
+          <button onclick="closeDrawer(); navigateTo('explore')" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-brand-dark font-semibold hover:bg-brand-surface text-left transition">
+            <span class="text-brand-primary">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+            </span>
+            Explorar oficios
+          </button>
+
+          <button onclick="closeDrawer(); openRegisterModal()" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-brand-dark font-semibold hover:bg-brand-surface text-left transition">
+            <span class="text-brand-primary">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            </span>
+            Registrar un oficio
+          </button>
+
+          <button onclick="closeDrawer(); navigateTo('saved')" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-brand-dark font-semibold hover:bg-brand-surface text-left transition">
+            <div class="flex items-center gap-3.5">
+              <span class="text-brand-primary">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              </span>
+              Mis guardados
+            </div>
+            <span id="saved-count-badge" class="text-xs font-bold bg-brand-accent text-brand-dark px-2 py-0.5 rounded-full">1</span>
+          </button>
+
+          <button onclick="closeDrawer(); openAboutModal()" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-brand-dark font-semibold hover:bg-brand-surface text-left transition">
+            <span class="text-brand-primary">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </span>
+            Acerca de la plataforma
+          </button>
+        </div>
+
+        <div class="pt-4 border-t border-purple-100 space-y-2">
+          <div id="cloud-status" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-brand-surface text-brand-primary">
+            <span class="w-2 h-2 rounded-full bg-brand-primary/60"></span>
+            Modo local
+          </div>
+          <p class="text-xs text-brand-dark/60">
+            Visibilizando el talento local y oficios confiables en tu comunidad.
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOTTOM SHEET: CONTRATAR -->
+    <div id="hire-overlay" class="hidden absolute inset-0 z-50">
+      <div onclick="closeHireSheet()" class="absolute inset-0 bg-brand-dark/35 backdrop-blur-[1px]"></div>
+      <div id="hire-sheet" class="sheet-panel absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl p-6 shadow-2xl translate-y-full">
+        <div class="w-10 h-1.5 bg-purple-200 rounded-full mx-auto mb-5"></div>
+        <h3 class="text-xl font-bold text-brand-dark mb-1">Contratar a <span id="hire-worker-name"></span></h3>
+        <p id="hire-worker-trade" class="text-sm text-brand-primary font-medium mb-4"></p>
+
+        <form id="hire-form" onsubmit="submitHireForm(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1.5">¿Qué trabajo necesitas?</label>
+            <textarea id="hire-description" rows="3" required
+              placeholder="Ej. Tengo una fuga debajo del lavabo del baño principal..."
+              class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-4 py-3 text-sm text-brand-dark placeholder-brand-dark/40 focus:outline-none focus:ring-2 focus:ring-brand-primary resize-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1.5">¿Para cuándo lo necesitas?</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectUrgency('Hoy')" data-urgency="Hoy"
+                class="urgency-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition bg-brand-accent border-brand-primary text-brand-dark">
+                Hoy
+              </button>
+              <button type="button" onclick="selectUrgency('Esta semana')" data-urgency="Esta semana"
+                class="urgency-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition bg-white border-purple-200 text-brand-dark/80 hover:bg-brand-surface">
+                Esta semana
+              </button>
+              <button type="button" onclick="selectUrgency('Programar')" data-urgency="Programar"
+                class="urgency-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition bg-white border-purple-200 text-brand-dark/80 hover:bg-brand-surface">
+                Programar
+              </button>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 rounded-full bg-brand-primary text-white font-bold text-base shadow-md hover:bg-brand-dark active:scale-[0.99] transition">
+            Enviar solicitud
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: REGISTRAR UN OFICIO -->
+    <div id="register-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+      <div onclick="closeRegisterModal()" class="absolute inset-0 bg-brand-dark/35 backdrop-blur-[1px]"></div>
+      <div class="relative bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl view-enter">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-brand-dark">Registrar un oficio</h3>
+          <button onclick="closeRegisterModal()" aria-label="Cerrar" class="p-1.5 rounded-full hover:bg-brand-surface text-brand-primary">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form onsubmit="submitRegisterWorker(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Nombre completo</label>
+            <input id="reg-name" type="text" required placeholder="Ej. Carlos Mendoza"
+              class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Oficio o especialidad</label>
+            <input id="reg-trade" type="text" required placeholder="Ej. Carpintero de muebles"
+              class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Zona o colonia</label>
+            <input id="reg-zone" type="text" placeholder="Ej. Colonia Roma / Zona Norte"
+              class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Categoría</label>
+            <select id="reg-category" class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-primary">
+              <option value="carpinteria">Carpintería</option>
+              <option value="plomeria">Plomería</option>
+              <option value="electricidad">Electricidad</option>
+              <option value="albanileria">Albañilería</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Primera recomendación</label>
+            <textarea id="reg-review" rows="2" required placeholder="Ej. Muy puntual y dejó todo impecable."
+              class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-primary resize-none"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-full bg-brand-primary text-white font-bold text-sm shadow-md hover:bg-brand-dark transition">
+            Publicar perfil público
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: DEJAR RECOMENDACIÓN -->
+    <div id="review-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+      <div onclick="closeReviewModal()" class="absolute inset-0 bg-brand-dark/35 backdrop-blur-[1px]"></div>
+      <div class="relative bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl view-enter">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-bold text-brand-dark">Dejar recomendación</h3>
+          <button onclick="closeReviewModal()" aria-label="Cerrar" class="p-1.5 rounded-full hover:bg-brand-surface text-brand-primary">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <form onsubmit="submitNewReview(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Tu calificación</label>
+            <div id="star-picker" class="flex items-center gap-1.5">
+              <!-- Estrellas generadas por JS -->
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Tu comentario</label>
+            <textarea id="new-review-text" rows="3" required placeholder="Cuéntale a la comunidad tu experiencia..."
+              class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-primary resize-none"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-full bg-brand-primary text-white font-bold text-sm shadow-md hover:bg-brand-dark transition">
+            Guardar recomendación
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: ACERCA DE LA PLATAFORMA -->
+    <div id="about-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+      <div onclick="closeAboutModal()" class="absolute inset-0 bg-brand-dark/35 backdrop-blur-[1px]"></div>
+      <div class="relative bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl view-enter text-center">
+        <div class="w-14 h-14 rounded-full bg-brand-surface text-brand-primary flex items-center justify-center mx-auto mb-3">
+          <svg class="w-8 h-8" viewBox="0 0 36 36" fill="currentColor">
+            <path d="M26.5 7.2C25.1 6.6 23.4 6.9 22.3 8C21.2 9.1 21 10.6 21.4 12L10.3 23.1C9.5 23.9 9.5 25.1 10.3 25.9C11.1 26.7 12.3 26.7 13.1 25.9L24.2 14.8C25.6 15.2 27.1 15 28.2 13.9C29.3 12.8 29.6 11.1 29 9.7L26.7 12L24.2 9.5L26.5 7.2Z"/>
+            <path d="M14.3 11.5L16.8 9L14.5 6.7C13.6 5.8 11.8 5.5 10.3 6.2L12.1 8L9.6 10.5L7.8 8.7C7.1 10.2 7.4 12 8.3 12.9L10.6 15.2L11.8 14L23.5 25.7C24.3 26.5 25.5 26.5 26.3 25.7C27.1 24.9 27.1 23.7 26.3 22.9L14.3 11.5Z"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-brand-dark mb-2">Personas confiables recomendadas por ti</h3>
+        <p class="text-sm text-brand-dark/75 leading-relaxed mb-5">
+          Esta plataforma nace para dar visibilidad, reconocimiento y oportunidades directas a personas que trabajan en oficios esenciales, conectándolas con vecinos que valoran su labor.
+        </p>
+        <button onclick="closeAboutModal()" class="w-full py-2.5 rounded-full bg-brand-primary text-white font-semibold text-sm hover:bg-brand-dark transition">
+          Entendido
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN FLOTANTE -->
+    <div id="toast" class="pointer-events-none opacity-0 transition-all duration-300 absolute bottom-20 left-1/2 -translate-x-1/2 z-50 bg-brand-dark text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+      Mensaje
+    </div>
+
+  </div>
+
+  <!-- Supabase JS v2 + Scripts de la aplicación -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase-config.js"></script>
+  <script src="./js/avatars.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

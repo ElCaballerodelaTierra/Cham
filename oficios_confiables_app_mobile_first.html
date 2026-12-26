@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Oficios Confiables — Personas recomendadas por ti</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Roboto -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              primary: '#65558F',
+              dark: '#493B6B',
+              surface: '#F3EDF7',
+              accent: '#E8DEF8',
+              bg: '#F4F1F8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Estilos base y comportamiento mobile-first */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #FFFFFF;
+      color: #493B6B;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        background-color: #F4F1F8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+    }
+
+    /* Marco móvil estilizado solo en pantallas grandes */
+    #app-shell {
+      width: 100%;
+      height: 100dvh;
+      background-color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      #app-shell {
+        max-width: 412px;
+        height: 820px;
+        max-height: 94vh;
+        min-height: 760px;
+        border-radius: 36px;
+        box-shadow: 0 24px 60px rgba(73, 59, 107, 0.16), 0 0 0 6px #D7D0DF;
+      }
+    }
+
+    /* Ocultar scrollbar en áreas desplazables */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animaciones suaves */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .view-enter {
+      animation: fadeSlideUp 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    /* Transiciones de Drawer y Bottom Sheet */
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .sheet-panel {
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Aro activo para categorías */
+    .category-active {
+      box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px #65558F;
+      transform: scale(1.04);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Contenedor principal de la aplicación (Mobile Shell) -->
+  <div id="app-shell">
+
+    <!-- ENCABEZADO SUPERIOR (Header) -->
+    <header class="flex items-center justify-between px-5 pt-4 pb-2 bg-white shrink-0 z-20">
+      <!-- Botón izquierdo: Volver (visible en perfil, chat o guardados) -->
+      <div class="w-10 flex items-center justify-start">
+        <button id="btn-back" onclick="goBack()" aria-label="Volver"
+          class="hidden p-2 -ml-2 rounded-full text-brand-primary hover:bg-brand-surface active:scale-95 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Logo centrado: Martillo y llave inglesa cruzados -->
+      <button onclick="navigateTo('explore')" aria-label="Ir a Explora"
+        class="p-2 rounded-2xl hover:bg-brand-surface active:scale-95 transition flex items-center justify-center">
+        <svg class="w-8 h-8 text-brand-primary" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Llave inglesa (diagonal) -->
+          <path
+            d="M26.5 7.2C25.1 6.6 23.4 6.9 22.3 8C21.2 9.1 21 10.6 21.4 12L10.3 23.1C9.5 23.9 9.5 25.1 10.3 25.9C11.1 26.7 12.3 26.7 13.1 25.9L24.2 14.8C25.6 15.2 27.1 15 28.2 13.9C29.3 12.8 29.6 11.1 29 9.7L26.7 12L24.2 9.5L26.5 7.2Z"
+            fill="#65558F" />
+          <!-- Martillo (diagonal opuesta) -->
+          <path
+            d="M14.3 11.5L16.8 9L14.5 6.7C13.6 5.8 11.8 5.5 10.3 6.2L12.1 8L9.6 10.5L7.8 8.7C7.1 10.2 7.4 12 8.3 12.9L10.6 15.2L11.8 14L23.5 25.7C24.3 26.5 25.5 26.5 26.3 25.7C27.1 24.9 27.1 23.7 26.3 22.9L14.3 11.5Z"
+            fill="#65558F" />
+        </svg>
+      </button>
+
+      <!-- Botón derecho: Menú hamburguesa -->
+      <div class="w-10 flex items-center justify-end">
+        <button onclick="openDrawer()" aria-label="Abrir menú"
+          class="p-2 -mr-2 rounded-full text-brand-primary hover:bg-brand-surface active:scale-95 transition">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round">
+            <line x1="3" y1="6.5" x2="21" y2="6.5" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17.5" x2="21" y2="17.5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL DINÁMICO -->
+    <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar bg-white relative">
+      <!-- Renderizado por JavaScript -->
+    </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR (Material Design 3) -->
+    <nav id="bottom-nav"
+      class="bg-brand-surface px-4 pt-2 pb-3 flex items-center justify-around shrink-0 z-20 border-t border-purple-100/60">
+      <!-- Tab Explora -->
+      <button onclick="navigateTo('explore')" data-tab="explore"
+        class="nav-item flex flex-col items-center gap-1 w-24 py-1 group focus:outline-none">
+        <div
+          class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors duration-200 bg-brand-accent">
+          <svg class="w-5 h-5 text-brand-dark" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+          </svg>
+        </div>
+        <span class="nav-label text-xs font-semibold text-brand-dark">Explora</span>
+      </button>
+
+      <!-- Tab Mensajes -->
+      <button onclick="navigateTo('messages')" data-tab="messages"
+        class="nav-item flex flex-col items-center gap-1 w-24 py-1 group focus:outline-none relative">
+        <div
+          class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors duration-200 relative">
+          <svg class="w-5 h-5 text-brand-dark/80" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+          </svg>
+          <!-- Badge de mensajes sin leer -->
+          <span id="msg-badge"
+            class="hidden absolute top-0.5 right-3.5 min-w-[16px] h-4 px-1 rounded-full bg-brand-primary text-white text-[10px] font-bold flex items-center justify-center">1</span>
+        </div>
+        <span class="nav-label text-xs font-medium text-brand-dark/80">Mensajes</span>
+      </button>
+
+      <!-- Tab Updates -->
+      <button onclick="navigateTo('updates')" data-tab="updates"
+        class="nav-item flex flex-col items-center gap-1 w-24 py-1 group focus:outline-none relative">
+        <div
+          class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors duration-200 relative">
+          <svg class="w-5 h-5 text-brand-dark/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span id="updates-badge" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-brand-primary"></span>
+        </div>
+        <span class="nav-label text-xs font-medium text-brand-dark/80">Updates</span>
+      </button>
+    </nav>
+
+    <!-- MENÚ LATERAL DESLIZABLE (DRAWER) -->
+    <div id="drawer-overlay" class="hidden absolute inset-0 z-40">
+      <div onclick="closeDrawer()" class="drawer-backdrop absolute inset-0 bg-brand-dark/30 backdrop-blur-[1px]"></div>
+      <aside id="drawer-panel"
+        class="drawer-panel absolute top-0 right-0 h-full w-72 bg-white shadow-2xl rounded-l-3xl p-6 flex flex-col translate-x-full">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-brand-surface flex items-center justify-center text-brand-primary">
+              <svg class="w-5 h-5" viewBox="0 0 36 36" fill="currentColor">
+                <path
+                  d="M26.5 7.2C25.1 6.6 23.4 6.9 22.3 8C21.2 9.1 21 10.6 21.4 12L10.3 23.1C9.5 23.9 9.5 25.1 10.3 25.9C11.1 26.7 12.3 26.7 13.1 25.9L24.2 14.8C25.6 15.2 27.1 15 28.2 13.9C29.3 12.8 29.6 11.1 29 9.7L26.7 12L24.2 9.5L26.5 7.2Z" />
+                <path
+                  d="M14.3 11.5L16.8 9L14.5 6.7C13.6 5.8 11.8 5.5 10.3 6.2L12.1 8L9.6 10.5L7.8 8.7C7.1 10.2 7.4 12 8.3 12.9L10.6 15.2L11.8 14L23.5 25.7C24.3 26.5 25.5 26.5 26.3 25.7C27.1 24.9 27.1 23.7 26.3 22.9L14.3 11.5Z" />
+              </svg>
+            </div>
+            <span class="font-bold text-lg text-brand-dark">Oficios</span>
+          </div>
+          <button onclick="closeDrawer()" aria-label="Cerrar menú"
+            class="p-2 rounded-full hover:bg-brand-surface text-brand-primary">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-2 flex-1">
+          <button onclick="closeDrawer(); navigateTo('explore')"
+            class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-brand-dark font-semibold hover:bg-brand-surface text-left transition">
+            <span class="text-brand-primary">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+              </svg>
+            </span>
+            Explorar oficios
+          </button>
+
+          <button onclick="closeDrawer(); openRegisterModal()"
+            class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-brand-dark font-semibold hover:bg-brand-surface text-left transition">
+            <span class="text-brand-primary">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v8M8 12h8" />
+              </svg>
+            </span>
+            Registrar un oficio
+          </button>
+
+          <button onclick="closeDrawer(); navigateTo('saved')"
+            class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-brand-dark font-semibold hover:bg-brand-surface text-left transition">
+            <div class="flex items-center gap-3.5">
+              <span class="text-brand-primary">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+              </span>
+              Mis guardados
+            </div>
+            <span id="saved-count-badge"
+              class="text-xs font-bold bg-brand-accent text-brand-dark px-2 py-0.5 rounded-full">1</span>
+          </button>
+
+          <button onclick="closeDrawer(); openAboutModal()"
+            class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-brand-dark font-semibold hover:bg-brand-surface text-left transition">
+            <span class="text-brand-primary">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+            </span>
+            Acerca de la plataforma
+          </button>
+        </div>
+
+        <div class="pt-4 border-t border-purple-100 text-xs text-brand-dark/60">
+          Visibilizando el talento local y oficios confiables en tu comunidad.
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOTTOM SHEET: CONTRATAR -->
+    <div id="hire-overlay" class="hidden absolute inset-0 z-50">
+      <div onclick="closeHireSheet()" class="absolute inset-0 bg-brand-dark/35 backdrop-blur-[1px]"></div>
+      <div id="hire-sheet"
+        class="sheet-panel absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl p-6 shadow-2xl translate-y-full">
+        <div class="w-10 h-1.5 bg-purple-200 rounded-full mx-auto mb-5"></div>
+        <h3 class="text-xl font-bold text-brand-dark mb-1">Contratar a <span id="hire-worker-name"></span></h3>
+        <p id="hire-worker-trade" class="text-sm text-brand-primary font-medium mb-4"></p>
+
+        <form id="hire-form" onsubmit="submitHireForm(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1.5">¿Qué trabajo necesitas?</label>
+            <textarea id="hire-description" rows="3" required
+              placeholder="Ej. Tengo una fuga debajo del lavabo del baño principal..."
+              class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-4 py-3 text-sm text-brand-dark placeholder-brand-dark/40 focus:outline-none focus:ring-2 focus:ring-brand-primary resize-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1.5">¿Para cuándo lo necesitas?</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectUrgency('Hoy')" data-urgency="Hoy"
+                class="urgency-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition bg-brand-accent border-brand-primary text-brand-dark">
+                Hoy
+              </button>
+              <button type="button" onclick="selectUrgency('Esta semana')" data-urgency="Esta semana"
+                class="urgency-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition bg-white border-purple-200 text-brand-dark/80 hover:bg-brand-surface">
+                Esta semana
+              </button>
+              <button type="button" onclick="selectUrgency('Programar')" data-urgency="Programar"
+                class="urgency-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition bg-white border-purple-200 text-brand-dark/80 hover:bg-brand-surface">
+                Programar
+              </button>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 rounded-full bg-brand-primary text-white font-bold text-base shadow-md hover:bg-brand-dark active:scale-[0.99] transition">
+            Enviar solicitud
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: REGISTRAR UN OFICIO -->
+    <div id="register-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+      <div onclick="closeRegisterModal()" class="absolute inset-0 bg-brand-dark/35 backdrop-blur-[1px]"></div>
+      <div class="relative bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl view-enter">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-brand-dark">Registrar un oficio</h3>
+          <button onclick="closeRegisterModal()" class="p-1.5 rounded-full hover:bg-brand-surface text-brand-primary">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form onsubmit="submitRegisterWorker(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Nombre completo</label>
+            <input id="reg-name" type="text" required placeholder="Ej. Carlos Mendoza"
+              class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Oficio o especialidad</label>
+            <input id="reg-trade" type="text" required placeholder="Ej. Carpintero de muebles"
+              class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Categoría</label>
+            <select id="reg-category"
+              class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-primary">
+              <option value="carpinteria">Carpintería</option>
+              <option value="plomeria">Plomería</option>
+              <option value="electricidad">Electricidad</option>
+              <option value="albanileria">Albañilería</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Primera recomendación</label>
+            <textarea id="reg-review" rows="2" required placeholder="Ej. Muy puntual y dejó todo impecable."
+              class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-primary resize-none"></textarea>
+          </div>
+          <button type="submit"
+            class="w-full py-3 rounded-full bg-brand-primary text-white font-bold text-sm shadow-md hover:bg-brand-dark transition">
+            Publicar perfil
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: DEJAR RECOMENDACIÓN -->
+    <div id="review-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+      <div onclick="closeReviewModal()" class="absolute inset-0 bg-brand-dark/35 backdrop-blur-[1px]"></div>
+      <div class="relative bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl view-enter">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-bold text-brand-dark">Dejar recomendación</h3>
+          <button onclick="closeReviewModal()" class="p-1.5 rounded-full hover:bg-brand-surface text-brand-primary">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <form onsubmit="submitNewReview(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Tu calificación</label>
+            <div id="star-picker" class="flex items-center gap-1.5">
+              <!-- Estrellas generadas por JS -->
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark mb-1">Tu comentario</label>
+            <textarea id="new-review-text" rows="3" required placeholder="Cuéntale a la comunidad tu experiencia..."
+              class="w-full rounded-2xl bg-brand-surface/70 border border-purple-200/70 px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-primary resize-none"></textarea>
+          </div>
+          <button type="submit"
+            class="w-full py-3 rounded-full bg-brand-primary text-white font-bold text-sm shadow-md hover:bg-brand-dark transition">
+            Guardar recomendación
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: ACERCA DE LA PLATAFORMA -->
+    <div id="about-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+      <div onclick="closeAboutModal()" class="absolute inset-0 bg-brand-dark/35 backdrop-blur-[1px]"></div>
+      <div class="relative bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl view-enter text-center">
+        <div
+          class="w-14 h-14 rounded-full bg-brand-surface text-brand-primary flex items-center justify-center mx-auto mb-3">
+          <svg class="w-8 h-8" viewBox="0 0 36 36" fill="currentColor">
+            <path
+              d="M26.5 7.2C25.1 6.6 23.4 6.9 22.3 8C21.2 9.1 21 10.6 21.4 12L10.3 23.1C9.5 23.9 9.5 25.1 10.3 25.9C11.1 26.7 12.3 26.7 13.1 25.9L24.2 14.8C25.6 15.2 27.1 15 28.2 13.9C29.3 12.8 29.6 11.1 29 9.7L26.7 12L24.2 9.5L26.5 7.2Z" />
+            <path
+              d="M14.3 11.5L16.8 9L14.5 6.7C13.6 5.8 11.8 5.5 10.3 6.2L12.1 8L9.6 10.5L7.8 8.7C7.1 10.2 7.4 12 8.3 12.9L10.6 15.2L11.8 14L23.5 25.7C24.3 26.5 25.5 26.5 26.3 25.7C27.1 24.9 27.1 23.7 26.3 22.9L14.3 11.5Z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-brand-dark mb-2">Personas confiables recomendadas por todos</h3>
+        <p class="text-sm text-brand-dark/75 leading-relaxed mb-5">
+          Esta plataforma nace para dar visibilidad, reconocimiento y oportunidades directas a personas que trabajan en
+          oficios esenciales, conectándolas con vecinos que valoran su labor.
+        </p>
+        <button onclick="closeAboutModal()"
+          class="w-full py-2.5 rounded-full bg-brand-primary text-white font-semibold text-sm hover:bg-brand-dark transition">
+          Entendido
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN FLOTANTE (Reemplaza alert()) -->
+    <div id="toast"
+      class="pointer-events-none opacity-0 transition-all duration-300 absolute bottom-20 left-1/2 -translate-x-1/2 z-50 bg-brand-dark text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+      Mensaje
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // ILUSTRACIONES SVG PERSONALIZADAS ESTILO 3D SUAVE (FIELES A FIGMA)
+    // =========================================================================
+
+    function getAvatarSVG(type, sizeClass = 'w-full h-full') {
+      switch (type) {
+        // 1. Elena Vargas (Carpintera / Maestra de taller) — Fondo pizarrón verde, suéter amarillo, pantalón verde
+        case 'elena':
+          return `
+          <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bgElena" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#80AC6D"/>
+                <stop offset="100%" stop-color="#5E894E"/>
+              </linearGradient>
+              <linearGradient id="sweaterElena" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFE047"/>
+                <stop offset="100%" stop-color="#E8B923"/>
+              </linearGradient>
+              <linearGradient id="pantsElena" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3C9A46"/>
+                <stop offset="100%" stop-color="#22682B"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="100" fill="url(#bgElena)"/>
+            <!-- Pared crema derecha -->
+            <rect x="148" y="0" width="52" height="200" fill="#F3EEDB"/>
+            <!-- Repisa del pizarrón -->
+            <rect x="0" y="140" width="150" height="7" fill="#B5563B"/>
+            <rect x="18" y="136" width="22" height="5" rx="2" fill="#F2C94C"/>
+            <!-- Fórmulas en pizarrón -->
+            <text x="58" y="34" fill="#D4E8C7" font-size="14" font-family="serif" font-style="italic" opacity="0.85">E=mc²</text>
+            <text x="16" y="96" fill="#D4E8C7" font-size="12" font-family="sans-serif" opacity="0.8">3+3</text>
+            <text x="20" y="109" fill="#D4E8C7" font-size="12" font-family="sans-serif" opacity="0.8">=6</text>
+            <!-- Piernas / Pantalón verde -->
+            <path d="M72 135 L130 135 L146 200 L114 200 L102 162 L90 200 L56 200 Z" fill="url(#pantsElena)"/>
+            <!-- Brazo derecho levantado -->
+            <path d="M76 92 C58 92 48 76 48 62 C48 54 60 54 62 62 C64 72 72 78 82 78 Z" fill="url(#sweaterElena)"/>
+            <circle cx="52" cy="54" r="10" fill="#7A4426"/>
+            <!-- Brazo izquierdo en cintura -->
+            <path d="M126 84 C148 84 156 106 144 122 C136 130 124 126 122 118 C128 112 136 108 134 100 C132 94 126 94 124 94 Z" fill="url(#sweaterElena)"/>
+            <circle cx="122" cy="122" r="9" fill="#7A4426"/>
+            <!-- Torso suéter amarillo -->
+            <rect x="74" y="76" width="54" height="62" rx="24" fill="url(#sweaterElena)"/>
+            <!-- Gafete blanco -->
+            <path d="M94 76 L102 118 L110 76" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+            <rect x="96" y="114" width="12" height="16" rx="2" fill="#FFFFFF"/>
+            <!-- Cuello y cabeza -->
+            <rect x="94" y="64" width="14" height="16" rx="6" fill="#6E3B20"/>
+            <circle cx="104" cy="52" r="19" fill="#7A4426"/>
+            <!-- Cabello dorado recogido -->
+            <path d="M90 36 C100 28 120 34 122 48 C114 44 102 44 92 44 Z" fill="#D99B38"/>
+            <circle cx="123" cy="40" r="8" fill="#C48629"/>
+            <!-- Rostro sonriente -->
+            <circle cx="96" cy="50" r="2.2" fill="#2A160C"/>
+            <circle cx="106" cy="50" r="2.2" fill="#2A160C"/>
+            <path d="M96 58 Q101 63 108 57" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+
+        // 2. María Martínez (Plomera) — Fondo verde menta, pelirroja, careta, lentes, overol verde oscuro, guantes azules, soplete amarillo y tubo
+        case 'maria':
+          return `
+          <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bgMaria" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#B5DFC0"/>
+                <stop offset="100%" stop-color="#8EC49D"/>
+              </linearGradient>
+              <linearGradient id="suitMaria" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#286631"/>
+                <stop offset="100%" stop-color="#15401C"/>
+              </linearGradient>
+              <linearGradient id="gloveMaria" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8BB8EE"/>
+                <stop offset="100%" stop-color="#5B8EC9"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="100" fill="url(#bgMaria)"/>
+            <!-- Cabello pelirrojo atrás -->
+            <circle cx="70" cy="78" r="18" fill="#A63A24"/>
+            <circle cx="122" cy="76" r="16" fill="#A63A24"/>
+            <!-- Hombros y torso overol verde oscuro -->
+            <path d="M12 135 C22 110 56 104 100 104 C144 104 178 112 188 135 L188 200 L12 200 Z" fill="url(#suitMaria)"/>
+            <!-- Cuello del overol con botones dorados -->
+            <rect x="78" y="96" width="38" height="20" rx="8" fill="#1E5225"/>
+            <circle cx="96" cy="104" r="3" fill="#E8C23B"/>
+            <circle cx="96" cy="116" r="3" fill="#E8C23B"/>
+            <!-- Cuello y rostro -->
+            <rect x="86" y="84" width="22" height="16" rx="8" fill="#F2B9A1"/>
+            <rect x="76" y="42" width="42" height="48" rx="20" fill="#F9C6B0"/>
+            <!-- Banda azul y careta negra levantada -->
+            <path d="M74 44 C74 16 126 16 126 44 L120 50 L80 50 Z" fill="#1A2C1D"/>
+            <rect x="76" y="42" width="44" height="10" rx="5" fill="#4A7FD1"/>
+            <!-- Lentes protectores -->
+            <rect x="79" y="51" width="18" height="13" rx="6" fill="#E6F4FA" fill-opacity="0.7" stroke="#5A89C7" stroke-width="2.5"/>
+            <rect x="99" y="51" width="18" height="13" rx="6" fill="#E6F4FA" fill-opacity="0.7" stroke="#5A89C7" stroke-width="2.5"/>
+            <circle cx="88" cy="58" r="3" fill="#1D2A20"/>
+            <circle cx="107" cy="58" r="3" fill="#1D2A20"/>
+            <!-- Nariz y sonrisa confiada -->
+            <circle cx="99" cy="67" r="4" fill="#E8A990"/>
+            <path d="M90 74 Q98 78 106 73" fill="none" stroke="#2D1E18" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Tubo metálico curvo en mano derecha -->
+            <path d="M144 128 C134 138 136 154 152 162" fill="none" stroke="#9BA8B4" stroke-width="11" stroke-linecap="round"/>
+            <!-- Soplete amarillo -->
+            <path d="M120 156 L136 86 L154 88" fill="none" stroke="#EAB829" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="116" y="138" width="12" height="26" rx="4" transform="rotate(12 116 138)" fill="#1F2421"/>
+            <!-- Guantes azules -->
+            <path d="M34 198 C46 166 74 152 104 150 C118 148 128 156 124 168 C118 180 96 192 84 200 Z" fill="url(#gloveMaria)"/>
+            <path d="M138 148 C154 142 174 152 178 172 L170 200 L132 200 C128 182 128 156 138 148 Z" fill="url(#gloveMaria)"/>
+          </svg>`;
+
+        // 3. Rosa Morales (Albañilería y mantenimiento) — Fondo amarillo cálido, mujer mayor cabello plateado, blusa azul, jarra de barro y planta
+        case 'rosa':
+          return `
+          <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bgRosa" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F7DC67"/>
+                <stop offset="100%" stop-color="#E9C53A"/>
+              </linearGradient>
+              <linearGradient id="blouseRosa" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4A86E8"/>
+                <stop offset="100%" stop-color="#295BB0"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="100" fill="url(#bgRosa)"/>
+            <!-- Planta verde a la derecha -->
+            <path d="M168 148 L156 114 M172 148 L174 106 M176 148 L188 118" stroke="#2D7A47" stroke-width="7" stroke-linecap="round"/>
+            <path d="M150 144 L190 144 L184 190 L156 190 Z" fill="#C45735"/>
+            <!-- Blusa azul -->
+            <path d="M14 142 C24 104 60 94 104 94 C142 94 164 114 168 148 L168 200 L14 200 Z" fill="url(#blouseRosa)"/>
+            <!-- Cabello plateado largo y suave -->
+            <path d="M62 42 C46 54 44 90 50 116 C54 130 68 134 74 120 C80 104 82 86 82 68 Z" fill="#D9DCE2"/>
+            <path d="M58 40 C72 22 108 24 114 48 C118 66 112 88 100 94 L68 92 Z" fill="#E6E8ED"/>
+            <!-- Rostro piel morena cálida -->
+            <circle cx="88" cy="64" r="22" fill="#A66B36"/>
+            <!-- Lentes verdes discretos -->
+            <rect x="74" y="57" width="12" height="8" rx="3" fill="none" stroke="#4D7A3C" stroke-width="2"/>
+            <rect x="90" y="57" width="12" height="8" rx="3" fill="none" stroke="#4D7A3C" stroke-width="2"/>
+            <circle cx="80" cy="61" r="2" fill="#2A180A"/>
+            <circle cx="96" cy="61" r="2" fill="#2A180A"/>
+            <path d="M84 72 Q90 76 96 72" fill="none" stroke="#4A2A10" stroke-width="2" stroke-linecap="round"/>
+            <!-- Jarra de barro terracota -->
+            <path d="M114 134 C114 118 142 118 148 124 L164 112 L152 136 C152 156 144 170 130 170 C118 170 114 156 114 134 Z" fill="#C95232"/>
+            <!-- Mano sosteniendo la jarra -->
+            <path d="M86 156 C98 142 114 136 124 142 C130 146 126 164 114 176 L92 200 L68 200 Z" fill="#A66B36"/>
+          </svg>`;
+
+        // 4. Sofía Herrera (Electricista / Instalaciones) — Fondo rosa pastel, coleta castaña, silla de ruedas, suéter verde, bolsa de herramientas/provisiones
+        case 'sofia':
+          return `
+          <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bgSofia" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F6E6E6"/>
+                <stop offset="100%" stop-color="#EBD4D4"/>
+              </linearGradient>
+              <linearGradient id="sweaterSofia" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#318A3B"/>
+                <stop offset="100%" stop-color="#1E6326"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="100" fill="url(#bgSofia)"/>
+            <!-- Respaldo silla de ruedas -->
+            <rect x="66" y="28" width="52" height="90" rx="16" fill="#2A2A2D"/>
+            <!-- Mochila naranja colgando atrás -->
+            <ellipse cx="44" cy="126" rx="22" ry="34" transform="rotate(-12 44 126)" fill="#E08B32"/>
+            <!-- Cuerpo suéter verde -->
+            <path d="M46 106 C50 80 76 72 108 72 C142 72 168 84 172 116 L172 178 L46 178 Z" fill="url(#sweaterSofia)"/>
+            <!-- Pantalón azul sentado -->
+            <path d="M56 172 L162 172 L162 200 L56 200 Z" fill="#2448B3"/>
+            <!-- Rostro y cuello -->
+            <rect x="92" y="64" width="18" height="14" rx="6" fill="#F2C9A8"/>
+            <rect x="82" y="28" width="38" height="42" rx="18" fill="#F9D5B8"/>
+            <!-- Cabello castaño con coleta lateral -->
+            <path d="M82 42 C82 24 118 24 120 42 C110 36 94 36 82 42 Z" fill="#C47D3B"/>
+            <path d="M84 48 C70 60 66 86 72 104 C80 108 90 98 92 84 Z" fill="#C47D3B"/>
+            <!-- Ojos y sonrisa -->
+            <circle cx="94" cy="48" r="2.2" fill="#2D2016"/>
+            <circle cx="108" cy="48" r="2.2" fill="#2D2016"/>
+            <path d="M96 58 Q101 62 106 58" fill="none" stroke="#8C5B3C" stroke-width="2" stroke-linecap="round"/>
+            <!-- Bolsa de herramientas/provisiones -->
+            <path d="M86 122 L134 118 L128 170 L92 170 Z" fill="#E3972D"/>
+            <rect x="98" y="96" width="16" height="26" rx="8" fill="#F7E6B7"/>
+            <path d="M122 120 L132 94 M126 120 L140 100" stroke="#3B8C45" stroke-width="4" stroke-linecap="round"/>
+            <!-- Apoyabrazos y joystick silla de ruedas -->
+            <rect x="44" y="156" width="54" height="12" rx="6" fill="#2B2B2E"/>
+            <circle cx="106" cy="146" r="8" fill="#2B2B2E"/>
+            <circle cx="106" cy="158" r="10" fill="#F9D5B8"/>
+          </svg>`;
+
+        // 5. Mateo Cruz (Carpintero adicional)
+        case 'mateo':
+          return `
+          <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="100" fill="#D9E6F7"/>
+            <path d="M36 146 C44 112 72 106 100 106 C128 106 156 112 164 146 L164 200 L36 200 Z" fill="#B55B34"/>
+            <rect x="74" y="116" width="52" height="84" rx="10" fill="#3B4D6B"/>
+            <rect x="88" y="88" width="24" height="22" rx="10" fill="#E5B18A"/>
+            <circle cx="100" cy="68" r="28" fill="#EBB994"/>
+            <path d="M72 62 C72 34 128 34 128 62 C116 52 84 52 72 62 Z" fill="#3D2B24"/>
+            <circle cx="90" cy="68" r="2.6" fill="#2A1D18"/>
+            <circle cx="110" cy="68" r="2.6" fill="#2A1D18"/>
+            <path d="M92 80 Q100 86 108 80" fill="none" stroke="#5A392B" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+
+        // 6. Lucía Paredes (Electricista adicional)
+        case 'lucia':
+          return `
+          <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="100" fill="#E8DEF8"/>
+            <path d="M36 146 C44 112 72 106 100 106 C128 106 156 112 164 146 L164 200 L36 200 Z" fill="#65558F"/>
+            <rect x="88" y="88" width="24" height="22" rx="10" fill="#D99B72"/>
+            <circle cx="100" cy="68" r="28" fill="#E3A67D"/>
+            <path d="M70 68 C70 32 130 32 130 68 C130 84 124 94 118 96 L118 60 C108 50 92 50 82 60 L82 96 C76 94 70 84 70 68 Z" fill="#2B2138"/>
+            <circle cx="90" cy="68" r="2.6" fill="#241914"/>
+            <circle cx="110" cy="68" r="2.6" fill="#241914"/>
+            <path d="M92 80 Q100 86 108 80" fill="none" stroke="#5A392B" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+
+        // Avatar de cliente que recomienda (Fiel a Figma: fondo amarillo, mujer cabello azul, blusa roja)
+        case 'client_blue':
+          return `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="60" fill="#F2D252"/>
+            <!-- Blusa roja -->
+            <path d="M14 96 C22 76 42 72 60 72 C78 72 98 76 106 96 L106 120 L14 120 Z" fill="#C93322"/>
+            <!-- Cabello azul vibrante -->
+            <path d="M34 52 C34 22 86 22 86 52 L88 84 L32 84 Z" fill="#2970D6"/>
+            <!-- Rostro -->
+            <rect x="44" y="34" width="32" height="38" rx="16" fill="#F7D5BA"/>
+            <circle cx="53" cy="50" r="2.5" fill="#1E1815"/>
+            <circle cx="67" cy="50" r="2.5" fill="#1E1815"/>
+            <path d="M55 60 Q60 64 65 60" fill="none" stroke="#6E4735" stroke-width="2" stroke-linecap="round"/>
+            <!-- Mano saludando/pensando -->
+            <path d="M36 92 C36 74 44 68 48 68 C52 68 56 76 56 88 L52 120 L34 120 Z" fill="#F2C8A7"/>
+          </svg>`;
+
+        // Avatar de cliente alternativo
+        case 'client_alt':
+          return `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="60" fill="#D5E8D4"/>
+            <path d="M18 96 C26 78 44 74 60 74 C76 74 94 78 102 96 L102 120 L18 120 Z" fill="#65558F"/>
+            <circle cx="60" cy="50" r="20" fill="#D99F76"/>
+            <path d="M40 48 C40 28 80 28 80 48 C72 42 48 42 40 48 Z" fill="#3B2A22"/>
+            <circle cx="53" cy="50" r="2.3" fill="#211612"/>
+            <circle cx="67" cy="50" r="2.3" fill="#211612"/>
+            <path d="M54 58 Q60 63 66 58" fill="none" stroke="#523426" stroke-width="2" stroke-linecap="round"/>
+          </svg>`;
+
+        default:
+          return `
+          <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="100" fill="#E8DEF8"/>
+            <circle cx="100" cy="78" r="32" fill="#65558F"/>
+            <path d="M42 178 C48 134 74 124 100 124 C126 124 152 134 158 178 Z" fill="#65558F"/>
+          </svg>`;
+      }
+    }
+
+    // Íconos SVG de las 4 categorías circulares
+    const CATEGORIES = [
+      {
+        id: 'carpinteria',
+        label: 'Carpintería',
+        icon: `<svg class="w-9 h-9 text-purple-100" viewBox="0 0 36 36" fill="currentColor">
+          <path d="M25.8 7.4L28.6 10.2C29.4 11 29.4 12.2 28.6 13L25.4 16.2L19.8 10.6L23 7.4C23.8 6.6 25 6.6 25.8 7.4ZM24.2 10.2L22.6 11.8L24.2 13.4L25.8 11.8L24.2 10.2ZM18.4 12L24 17.6L11.8 29.8L8.2 26.2L9.4 25L8 23.6L9.4 22.2L8 20.8L9.4 19.4L8 18L18.4 12Z"/>
+        </svg>`
+      },
+      {
+        id: 'plomeria',
+        label: 'Plomería',
+        icon: `<svg class="w-9 h-9 text-purple-100" viewBox="0 0 36 36" fill="currentColor">
+          <path d="M16 9H24V11.5H21.5V15H23V27H19.5V18.5H15C13.6 18.5 12.5 19.6 12.5 21V22H9.5V21C9.5 18 12 15.5 15 15.5H18.5V11.5H16V9ZM11 24C11 24 8.5 26.6 8.5 28.2C8.5 29.6 9.6 30.7 11 30.7C12.4 30.7 13.5 29.6 13.5 28.2C13.5 26.6 11 24 11 24Z"/>
+        </svg>`
+      },
+      {
+        id: 'electricidad',
+        label: 'Electricidad',
+        icon: `<svg class="w-9 h-9 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 24.5H23M14.5 28H21.5M18 6C13.3 6 9.5 9.8 9.5 14.5C9.5 17.5 11.1 20.1 13.5 21.5V23.5H22.5V21.5C24.9 20.1 26.5 17.5 26.5 14.5C26.5 9.8 22.7 6 18 6Z"/>
+          <path d="M18.8 10.5L15.5 15.5H18.5L17.2 20L20.8 14.5H17.8L18.8 10.5Z" fill="currentColor" stroke="none"/>
+        </svg>`
+      },
+      {
+        id: 'albanileria',
+        label: 'Albañilería',
+        icon: `<svg class="w-9 h-9 text-white" viewBox="0 0 36 36" fill="currentColor">
+          <rect x="6" y="23" width="11" height="4.5" rx="1"/>
+          <rect x="19" y="23" width="11" height="4.5" rx="1"/>
+          <rect x="12" y="17" width="11" height="4.5" rx="1"/>
+          <rect x="25" y="17" width="5" height="4.5" rx="1"/>
+          <rect x="18" y="11" width="11" height="4.5" rx="1"/>
+          <path d="M10.5 7.5L14.5 13.5L10.5 16.5L6.5 13.5L10.5 7.5Z"/>
+        </svg>`
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO DE LA APLICACIÓN (DATOS INICIALES)
+    // =========================================================================
+
+    const state = {
+      view: 'explore', // 'explore' | 'profile' | 'messages' | 'chat' | 'updates' | 'saved'
+      previousView: 'explore',
+      selectedCategory: null, // null | 'carpinteria' | 'plomeria' | 'electricidad' | 'albanileria'
+      selectedWorkerId: null,
+      selectedChatId: null,
+      activeReviewIndex: 0,
+      hireUrgency: 'Hoy',
+      newReviewStars: 5,
+      savedWorkerIds: ['maria'],
+      workers: [
+        {
+          id: 'elena',
+          name: 'Elena Vargas',
+          trade: 'Carpintera y Maestra de taller',
+          category: 'carpinteria',
+          rating: 4.3,
+          reviewCount: 27,
+          avatar: 'elena',
+          featured: true,
+          reviews: [
+            {
+              clientAvatar: 'client_alt',
+              author: 'Ana L.',
+              text: 'Hizo los libreros de mi sala a la medida exacta, excelente acabado.'
+            },
+            {
+              clientAvatar: 'client_blue',
+              author: 'Jorge R.',
+              text: 'Muy clara con los costos y entregó antes de lo acordado.'
+            }
+          ]
+        },
+        {
+          id: 'maria',
+          name: 'María Martínez',
+          trade: 'Plomera',
+          category: 'plomeria',
+          rating: 4.1,
+          reviewCount: 56,
+          avatar: 'maria',
+          featured: true,
+          reviews: [
+            {
+              clientAvatar: 'client_blue',
+              author: 'Valeria G.',
+              text: 'Arregló mi baño en menos de 1 hora, la recomiendo'
+            },
+            {
+              clientAvatar: 'client_alt',
+              author: 'Luis M.',
+              text: 'Detectó una fuga oculta sin romper de más. Súper honesta y rápida.'
+            },
+            {
+              clientAvatar: 'client_blue',
+              author: 'Carmen P.',
+              text: 'Instaló nuestro calentador solar y nos explicó cómo cuidarlo.'
+            }
+          ]
+        },
+        {
+          id: 'rosa',
+          name: 'Rosa Morales',
+          trade: 'Albañilería y mantenimiento',
+          category: 'albanileria',
+          rating: 4.8,
+          reviewCount: 34,
+          avatar: 'rosa',
+          featured: true,
+          reviews: [
+            {
+              clientAvatar: 'client_alt',
+              author: 'Patricia S.',
+              text: 'Resanó la humedad del patio y dejó todo limpio y ordenado.'
+            },
+            {
+              clientAvatar: 'client_blue',
+              author: 'Diego T.',
+              text: 'Gran experiencia y trato muy amable. Totalmente confiable.'
+            }
+          ]
+        },
+        {
+          id: 'sofia',
+          name: 'Sofía Herrera',
+          trade: 'Electricista e Instalaciones',
+          category: 'electricidad',
+          rating: 4.6,
+          reviewCount: 19,
+          avatar: 'sofia',
+          featured: true,
+          reviews: [
+            {
+              clientAvatar: 'client_blue',
+              author: 'Fernanda C.',
+              text: 'Cambió todo el cableado de la cocina con mucha seguridad y orden.'
+            },
+            {
+              clientAvatar: 'client_alt',
+              author: 'Raúl V.',
+              text: 'Puntual, resolutiva y con precios muy justos.'
+            }
+          ]
+        },
+        {
+          id: 'mateo',
+          name: 'Mateo Cruz',
+          trade: 'Carpintero de puertas',
+          category: 'carpinteria',
+          rating: 4.7,
+          reviewCount: 15,
+          avatar: 'mateo',
+          featured: false,
+          reviews: [
+            {
+              clientAvatar: 'client_alt',
+              author: 'Héctor D.',
+              text: 'Restauró la puerta principal de madera y quedó como nueva.'
+            }
+          ]
+        },
+        {
+          id: 'lucia',
+          name: 'Lucía Paredes',
+          trade: 'Técnica Electricista',
+          category: 'electricidad',
+          rating: 4.9,
+          reviewCount: 22,
+          avatar: 'lucia',
+          featured: false,
+          reviews: [
+            {
+              clientAvatar: 'client_blue',
+              author: 'Sofía B.',
+              text: 'Instaló lámparas LED y revisó el centro de carga en una tarde.'
+            }
+          ]
+        }
+      ],
+      chats: [
+        {
+          id: 'chat-maria',
+          workerId: 'maria',
+          unread: 1,
+          messages: [
+            { sender: 'worker', text: '¡Hola! Soy María. Si tienes alguna fuga o instalación de plomería, con gusto te ayudo.', time: 'Ayer' }
+          ]
+        }
+      ],
+      updates: [
+        {
+          id: 'upd-1',
+          type: 'recommendation',
+          title: 'Nueva recomendación verificada',
+          body: 'Valeria recomendó a María Martínez (Plomera) con 5 estrellas.',
+          time: 'Hace 2 h',
+          unread: false
+        },
+        {
+          id: 'upd-2',
+          type: 'community',
+          title: 'Oficios cerca de ti',
+          body: '4 personas confiables están disponibles esta semana en tu zona.',
+          time: 'Ayer',
+          unread: false
+        }
+      ]
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN Y RENDERIZADO PRINCIPAL
+    // =========================================================================
+
+    function navigateTo(view, params = {}) {
+      if (state.view !== view) {
+        state.previousView = state.view;
+      }
+      state.view = view;
+
+      if (view === 'profile' && params.workerId) {
+        state.selectedWorkerId = params.workerId;
+        state.activeReviewIndex = 0;
+      }
+      if (view === 'chat' && params.chatId) {
+        state.selectedChatId = params.chatId;
+        const chat = state.chats.find(c => c.id === params.chatId);
+        if (chat) chat.unread = 0;
+      }
+      if (view === 'updates') {
+        state.updates.forEach(u => u.unread = false);
+      }
+
+      render();
+    }
+
+    function goBack() {
+      if (state.view === 'chat') {
+        navigateTo('messages');
+      } else {
+        navigateTo('explore');
+      }
+    }
+
+    function render() {
+      const main = document.getElementById('main-content');
+      const btnBack = document.getElementById('btn-back');
+      const bottomNav = document.getElementById('bottom-nav');
+
+      // Mostrar botón atrás solo en vistas secundarias
+      const showBack = ['profile', 'chat', 'saved'].includes(state.view);
+      btnBack.classList.toggle('hidden', !showBack);
+
+      // Ocultar barra inferior en vista de chat o perfil (fiel a Figma pantalla 2)
+      const hideBottomNav = ['profile', 'chat'].includes(state.view);
+      bottomNav.classList.toggle('hidden', hideBottomNav);
+
+      updateBadgesAndNav();
+
+      if (state.view === 'explore') {
+        main.innerHTML = renderExploreView();
+      } else if (state.view === 'profile') {
+        main.innerHTML = renderProfileView();
+      } else if (state.view === 'messages') {
+        main.innerHTML = renderMessagesView();
+      } else if (state.view === 'chat') {
+        main.innerHTML = renderChatView();
+        scrollChatToBottom();
+      } else if (state.view === 'updates') {
+        main.innerHTML = renderUpdatesView();
+      } else if (state.view === 'saved') {
+        main.innerHTML = renderSavedView();
+      }
+
+      main.scrollTop = 0;
+    }
+
+    function updateBadgesAndNav() {
+      // Actualizar estado activo de los tabs
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const tab = btn.dataset.tab;
+        const isActive = (state.view === tab) || (state.view === 'chat' && tab === 'messages');
+        const pill = btn.querySelector('.nav-pill');
+        const label = btn.querySelector('.nav-label');
+        if (isActive) {
+          pill.classList.add('bg-brand-accent');
+          label.classList.remove('font-medium', 'text-brand-dark/80');
+          label.classList.add('font-semibold', 'text-brand-dark');
+        } else {
+          pill.classList.remove('bg-brand-accent');
+          label.classList.remove('font-semibold', 'text-brand-dark');
+          label.classList.add('font-medium', 'text-brand-dark/80');
+        }
+      });
+
+      // Badge de mensajes
+      const totalUnreadMsg = state.chats.reduce((acc, c) => acc + c.unread, 0);
+      const msgBadge = document.getElementById('msg-badge');
+      if (totalUnreadMsg > 0) {
+        msgBadge.textContent = totalUnreadMsg;
+        msgBadge.classList.remove('hidden');
+      } else {
+        msgBadge.classList.add('hidden');
+      }
+
+      // Badge de updates
+      const hasUnreadUpdates = state.updates.some(u => u.unread);
+      document.getElementById('updates-badge').classList.toggle('hidden', !hasUnreadUpdates);
+
+      // Contador de guardados en drawer
+      document.getElementById('saved-count-badge').textContent = state.savedWorkerIds.length;
+    }
+
+    // =========================================================================
+    // PANTALLA 1: EXPLORA (FIEL A FIGMA)
+    // =========================================================================
+
+    function toggleCategory(catId) {
+      state.selectedCategory = state.selectedCategory === catId ? null : catId;
+      render();
+    }
+
+    function renderExploreView() {
+      // Filtrar personas: sin filtro muestra las 4 principales (+ nuevas registradas), con filtro muestra las de esa categoría
+      const visibleWorkers = state.selectedCategory
+        ? state.workers.filter(w => w.category === state.selectedCategory)
+        : state.workers.filter(w => w.featured);
+
+      const activeCatObj = CATEGORIES.find(c => c.id === state.selectedCategory);
+
+      return `
+        <div class="px-5 pt-2 pb-6 flex flex-col min-h-full justify-between view-enter">
+          <div>
+            <!-- Barra de 4 categorías circulares -->
+            <div class="flex items-center justify-between gap-2 mb-5">
+              ${CATEGORIES.map(cat => {
+        const isSelected = state.selectedCategory === cat.id;
+        return `
+                  <button onclick="toggleCategory('${cat.id}')" aria-label="${cat.label}" title="${cat.label}"
+                    class="w-[68px] h-[68px] rounded-full bg-brand-primary flex items-center justify-center shadow-sm hover:opacity-95 active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : ''}">
+                    ${cat.icon}
+                  </button>
+                `;
+      }).join('')}
+            </div>
+
+            <!-- Indicador sutil si hay filtro activo -->
+            ${activeCatObj ? `
+              <div class="flex items-center justify-between bg-brand-surface px-3.5 py-2 rounded-2xl mb-4">
+                <span class="text-xs font-semibold text-brand-dark">Mostrando: <span class="text-brand-primary">${activeCatObj.label}</span></span>
+                <button onclick="toggleCategory('${activeCatObj.id}')" class="text-xs font-bold text-brand-primary hover:underline">Ver todos</button>
+              </div>
+            ` : ''}
+
+            <!-- Cuadrícula 2x2 de personas trabajadoras -->
+            <div class="grid grid-cols-2 gap-x-5 gap-y-5">
+              ${visibleWorkers.map(worker => `
+                <button onclick="navigateTo('profile', { workerId: '${worker.id}' })"
+                  class="flex flex-col items-center group focus:outline-none text-center">
+                  <div class="w-full aspect-square max-w-[154px] rounded-full overflow-hidden shadow-sm group-hover:scale-[1.03] group-active:scale-95 transition-transform duration-200">
+                    ${getAvatarSVG(worker.avatar)}
+                  </div>
+                  <!-- Calificación estilo Figma -->
+                  <div class="mt-2.5 flex items-center justify-center gap-1 text-[17px] font-medium text-brand-dark">
+                    <span>${worker.rating.toFixed(1)}</span>
+                    <svg class="w-4 h-4 text-brand-primary -mt-0.5" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                    <span>(${worker.reviewCount})</span>
+                  </div>
+                  <!-- Nombre y oficio sutiles -->
+                  <p class="text-[11px] font-semibold text-brand-dark/70 leading-tight mt-0.5 truncate w-full">${worker.name}</p>
+                  <p class="text-[10px] text-brand-primary/80 leading-tight truncate w-full">${worker.trade}</p>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Frase destacada inferior (Fiel a Figma) -->
+          <div class="mt-6 pt-2 text-center">
+            <h2 class="text-[22px] leading-[1.2] font-semibold text-brand-dark tracking-tight">
+              Personas confiables<br />recomendadas por ti
+            </h2>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // PANTALLA 2: PERFIL DETALLADO (FIEL A FIGMA)
+    // =========================================================================
+
+    function renderStarsRow(rating) {
+      const fullStars = Math.floor(rating);
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        if (i <= fullStars) {
+          html += `
+            <svg class="w-7 h-7 text-brand-primary" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>`;
+        } else {
+          html += `
+            <svg class="w-7 h-7 text-brand-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>`;
+        }
+      }
+      return html;
+    }
+
+    function setReviewIndex(idx) {
+      state.activeReviewIndex = idx;
+      render();
+    }
+
+    function toggleSaveWorker(workerId) {
+      const idx = state.savedWorkerIds.indexOf(workerId);
+      if (idx > -1) {
+        state.savedWorkerIds.splice(idx, 1);
+        showToast('Eliminado de Mis guardados');
+      } else {
+        state.savedWorkerIds.push(workerId);
+        showToast('Guardado en tu lista');
+      }
+      render();
+    }
+
+    function renderProfileView() {
+      const worker = state.workers.find(w => w.id === state.selectedWorkerId) || state.workers[1];
+      const review = worker.reviews[state.activeReviewIndex] || worker.reviews[0];
+      const isSaved = state.savedWorkerIds.includes(worker.id);
+
+      return `
+        <div class="px-6 pt-2 pb-8 flex flex-col items-center min-h-full justify-between view-enter">
+          <div class="w-full flex flex-col items-center">
+            <!-- Avatar circular grande centrado (~220px) -->
+            <div class="relative mb-4">
+              <div class="w-[216px] h-[216px] rounded-full overflow-hidden shadow-md">
+                ${getAvatarSVG(worker.avatar)}
+              </div>
+              <!-- Botón discreto de guardar -->
+              <button onclick="toggleSaveWorker('${worker.id}')" aria-label="Guardar perfil"
+                class="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center text-brand-primary hover:bg-brand-surface active:scale-95 transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Nombre grande centrado -->
+            <h1 class="text-[32px] font-bold text-brand-dark leading-tight text-center tracking-tight">
+              ${worker.name}
+            </h1>
+
+            <!-- Oficio -->
+            <p class="text-[20px] font-medium text-brand-dark mt-0.5 text-center">
+              ${worker.trade}
+            </p>
+
+            <!-- Fila de calificación centrada -->
+            <div class="flex items-center justify-center gap-2 mt-3 mb-6">
+              <span class="text-[24px] font-medium text-brand-dark mr-1">${worker.rating.toFixed(1)}</span>
+              <div class="flex items-center gap-0.5">
+                ${renderStarsRow(worker.rating)}
+              </div>
+              <span class="text-[24px] font-medium text-brand-dark ml-1">(${worker.reviewCount})</span>
+            </div>
+
+            <!-- Bloque de reseña / recomendación horizontal (Fiel a Figma) -->
+            <div class="w-full flex items-center gap-4 px-1">
+              <div class="w-[76px] h-[76px] rounded-full overflow-hidden shrink-0 shadow-sm">
+                ${getAvatarSVG(review.clientAvatar)}
+              </div>
+              <div class="flex-1 text-center">
+                <p class="text-[15px] font-semibold text-brand-dark leading-snug">
+                  “${review.text}”
+                </p>
+                <p class="text-[11px] text-brand-primary/80 mt-1 font-medium">— ${review.author}</p>
+              </div>
+            </div>
+
+            <!-- Controles de reseñas (puntos + botón discreto) -->
+            <div class="w-full flex items-center justify-between mt-4 px-2">
+              <div class="flex items-center gap-1.5">
+                ${worker.reviews.map((_, idx) => `
+                  <button onclick="setReviewIndex(${idx})" aria-label="Reseña ${idx + 1}"
+                    class="h-2 rounded-full transition-all ${idx === state.activeReviewIndex ? 'w-5 bg-brand-primary' : 'w-2 bg-purple-200 hover:bg-purple-300'}"></button>
+                `).join('')}
+              </div>
+              <button onclick="openReviewModal()"
+                class="text-xs font-semibold text-brand-primary hover:underline py-1 px-2 rounded-lg hover:bg-brand-surface transition">
+                + Dejar recomendación
+              </button>
+            </div>
+          </div>
+
+          <!-- Botón principal grande tipo píldora: Contratar -->
+          <div class="w-full mt-7">
+            <button onclick="openHireSheet('${worker.id}')"
+              class="w-full py-4 rounded-full bg-brand-primary text-white text-[24px] font-bold shadow-md hover:bg-brand-dark active:scale-[0.98] transition">
+              Contratar
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // PESTAÑA MENSAJES Y VISTA DE CHAT INTERACTIVO
+    // =========================================================================
+
+    function renderMessagesView() {
+      return `
+        <div class="px-5 pt-2 pb-6 view-enter">
+          <h2 class="text-xl font-bold text-brand-dark mb-4">Mensajes</h2>
+          ${state.chats.length === 0 ? `
+            <div class="text-center py-14">
+              <p class="text-sm text-brand-dark/60">Aún no tienes conversaciones.<br/>Contrata a una persona desde Explora para iniciar.</p>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${state.chats.map(chat => {
+        const worker = state.workers.find(w => w.id === chat.workerId);
+        const lastMsg = chat.messages[chat.messages.length - 1];
+        return `
+                  <button onclick="navigateTo('chat', { chatId: '${chat.id}' })"
+                    class="w-full flex items-center gap-3.5 p-3 rounded-2xl bg-brand-surface/60 hover:bg-brand-surface active:scale-[0.99] transition text-left">
+                    <div class="w-14 h-14 rounded-full overflow-hidden shrink-0 shadow-sm">
+                      ${getAvatarSVG(worker.avatar)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between">
+                        <span class="font-bold text-sm text-brand-dark truncate">${worker.name}</span>
+                        <span class="text-[11px] text-brand-dark/50">${lastMsg.time}</span>
+                      </div>
+                      <p class="text-xs text-brand-primary font-medium">${worker.trade}</p>
+                      <p class="text-xs text-brand-dark/75 truncate mt-0.5">${lastMsg.text}</p>
+                    </div>
+                    ${chat.unread > 0 ? `<span class="w-5 h-5 rounded-full bg-brand-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0">${chat.unread}</span>` : ''}
+                  </button>
+                `;
+      }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderChatView() {
+      const chat = state.chats.find(c => c.id === state.selectedChatId);
+      if (!chat) return '';
+      const worker = state.workers.find(w => w.id === chat.workerId);
+
+      return `
+        <div class="flex flex-col h-full view-enter">
+          <!-- Info de la persona en chat -->
+          <div class="px-5 py-2.5 border-b border-purple-100 flex items-center gap-3 bg-white shrink-0">
+            <div class="w-10 h-10 rounded-full overflow-hidden shrink-0">
+              ${getAvatarSVG(worker.avatar)}
+            </div>
+            <div>
+              <h3 class="font-bold text-sm text-brand-dark leading-tight">${worker.name}</h3>
+              <p class="text-[11px] text-brand-primary font-medium">${worker.trade} • En línea</p>
+            </div>
+          </div>
+
+          <!-- Lista de mensajes -->
+          <div id="chat-messages-box" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-brand-bg/40">
+            ${chat.messages.map(m => `
+              <div class="flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-snug ${m.sender === 'user'
+          ? 'bg-brand-primary text-white rounded-br-sm'
+          : 'bg-white text-brand-dark border border-purple-100 rounded-bl-sm shadow-sm'
+        }">
+                  <p>${m.text}</p>
+                  <span class="block text-[10px] mt-1 ${m.sender === 'user' ? 'text-purple-200 text-right' : 'text-brand-dark/45'}">${m.time}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Input para escribir mensaje -->
+          <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-purple-100 flex items-center gap-2 shrink-0">
+            <input id="chat-input" type="text" required placeholder="Escribe un mensaje..."
+              class="flex-1 rounded-full bg-brand-surface px-4 py-2.5 text-sm text-brand-dark placeholder-brand-dark/45 focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+            <button type="submit" aria-label="Enviar"
+              class="w-10 h-10 rounded-full bg-brand-primary text-white flex items-center justify-center hover:bg-brand-dark active:scale-95 transition shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function scrollChatToBottom() {
+      setTimeout(() => {
+        const box = document.getElementById('chat-messages-box');
+        if (box) box.scrollTop = box.scrollHeight;
+      }, 50);
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const chat = state.chats.find(c => c.id === state.selectedChatId);
+      if (!chat) return;
+
+      chat.messages.push({ sender: 'user', text, time: 'Ahora' });
+      input.value = '';
+      render();
+
+      // Respuesta simulada natural
+      const replies = [
+        '¡Perfecto! Me queda muy bien ese horario. ¿Me compartes tu colonia aproximada?',
+        'Claro que sí, llevo toda la herramienta necesaria para revisarlo sin costo extra.',
+        '¡Muchas gracias por escribir! Te confirmo en unos minutos mi hora exacta de llegada.'
+      ];
+      const randomReply = replies[Math.floor(Math.random() * replies.length)];
+
+      setTimeout(() => {
+        chat.messages.push({ sender: 'worker', text: randomReply, time: 'Ahora' });
+        if (state.view === 'chat' && state.selectedChatId === chat.id) {
+          render();
+        } else {
+          chat.unread += 1;
+          updateBadgesAndNav();
+        }
+      }, 950);
+    }
+
+    // =========================================================================
+    // PESTAÑA UPDATES Y GUARDADOS
+    // =========================================================================
+
+    function renderUpdatesView() {
+      return `
+        <div class="px-5 pt-2 pb-6 view-enter">
+          <h2 class="text-xl font-bold text-brand-dark mb-4">Updates</h2>
+          <div class="space-y-3">
+            ${state.updates.map(u => `
+              <div class="p-4 rounded-2xl bg-brand-surface/70 border border-purple-100 flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full bg-brand-accent text-brand-primary flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <h4 class="font-bold text-sm text-brand-dark">${u.title}</h4>
+                    <span class="text-[11px] text-brand-dark/50 shrink-0">${u.time}</span>
+                  </div>
+                  <p class="text-xs text-brand-dark/75 mt-1 leading-relaxed">${u.body}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSavedView() {
+      const saved = state.workers.filter(w => state.savedWorkerIds.includes(w.id));
+      return `
+        <div class="px-5 pt-2 pb-6 view-enter">
+          <h2 class="text-xl font-bold text-brand-dark mb-4">Mis guardados</h2>
+          ${saved.length === 0 ? `
+            <p class="text-sm text-brand-dark/60 text-center py-12">Aún no has guardado ningún perfil.</p>
+          ` : `
+            <div class="space-y-3">
+              ${saved.map(w => `
+                <button onclick="navigateTo('profile', { workerId: '${w.id}' })"
+                  class="w-full flex items-center gap-3.5 p-3 rounded-2xl bg-brand-surface/60 hover:bg-brand-surface transition text-left">
+                  <div class="w-14 h-14 rounded-full overflow-hidden shrink-0">${getAvatarSVG(w.avatar)}</div>
+                  <div class="flex-1">
+                    <h4 class="font-bold text-sm text-brand-dark">${w.name}</h4>
+                    <p class="text-xs text-brand-primary font-medium">${w.trade}</p>
+                    <p class="text-xs text-brand-dark/70 mt-0.5">${w.rating.toFixed(1)} ★ (${w.reviewCount})</p>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // FLUJOS INTERACTIVOS: CONTRATAR, RESEÑAR, REGISTRAR, DRAWER
+    // =========================================================================
+
+    function openDrawer() {
+      const overlay = document.getElementById('drawer-overlay');
+      const panel = document.getElementById('drawer-panel');
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => panel.classList.remove('translate-x-full'));
+    }
+
+    function closeDrawer() {
+      const overlay = document.getElementById('drawer-overlay');
+      const panel = document.getElementById('drawer-panel');
+      panel.classList.add('translate-x-full');
+      setTimeout(() => overlay.classList.add('hidden'), 260);
+    }
+
+    function openHireSheet(workerId) {
+      const worker = state.workers.find(w => w.id === workerId);
+      if (!worker) return;
+      state.selectedWorkerId = workerId;
+      document.getElementById('hire-worker-name').textContent = worker.name;
+      document.getElementById('hire-worker-trade').textContent = worker.trade;
+      document.getElementById('hire-description').value = '';
+      selectUrgency('Hoy');
+
+      const overlay = document.getElementById('hire-overlay');
+      const sheet = document.getElementById('hire-sheet');
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => sheet.classList.remove('translate-y-full'));
+    }
+
+    function closeHireSheet() {
+      const overlay = document.getElementById('hire-overlay');
+      const sheet = document.getElementById('hire-sheet');
+      sheet.classList.add('translate-y-full');
+      setTimeout(() => overlay.classList.add('hidden'), 280);
+    }
+
+    function selectUrgency(value) {
+      state.hireUrgency = value;
+      document.querySelectorAll('.urgency-btn').forEach(btn => {
+        const active = btn.dataset.urgency === value;
+        btn.className = `urgency-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition ${active
+            ? 'bg-brand-accent border-brand-primary text-brand-dark'
+            : 'bg-white border-purple-200 text-brand-dark/80 hover:bg-brand-surface'
+          }`;
+      });
+    }
+
+    function submitHireForm(e) {
+      e.preventDefault();
+      const desc = document.getElementById('hire-description').value.trim();
+      const worker = state.workers.find(w => w.id === state.selectedWorkerId);
+      if (!worker || !desc) return;
+
+      // Crear o actualizar conversación en Mensajes
+      let chat = state.chats.find(c => c.workerId === worker.id);
+      const userMsg = `Hola ${worker.name.split(' ')[0]}, necesito ayuda (${state.hireUrgency}): ${desc}`;
+
+      if (!chat) {
+        chat = {
+          id: 'chat-' + worker.id + '-' + Date.now(),
+          workerId: worker.id,
+          unread: 0,
+          messages: [{ sender: 'user', text: userMsg, time: 'Ahora' }]
+        };
+        state.chats.unshift(chat);
+      } else {
+        chat.messages.push({ sender: 'user', text: userMsg, time: 'Ahora' });
+      }
+
+      // Agregar notificación en Updates
+      state.updates.unshift({
+        id: 'upd-' + Date.now(),
+        type: 'hire',
+        title: `Solicitud enviada a ${worker.name}`,
+        body: `Urgencia: ${state.hireUrgency}. "${desc}"`,
+        time: 'Ahora',
+        unread: true
+      });
+
+      closeHireSheet();
+      showToast('¡Solicitud enviada! Abriendo chat...');
+
+      // Simular respuesta de la persona trabajadora
+      setTimeout(() => {
+        chat.messages.push({
+          sender: 'worker',
+          text: `¡Hola! Recibí tu solicitud para "${state.hireUrgency}". Con mucho gusto te atiendo, ¿a qué hora te viene bien?`,
+          time: 'Ahora'
+        });
+        if (state.view === 'chat' && state.selectedChatId === chat.id) {
+          render();
+        } else {
+          chat.unread += 1;
+          updateBadgesAndNav();
+        }
+      }, 1100);
+
+      setTimeout(() => {
+        navigateTo('chat', { chatId: chat.id });
+      }, 320);
+    }
+
+    // Modal: Dejar recomendación
+    function openReviewModal() {
+      state.newReviewStars = 5;
+      document.getElementById('new-review-text').value = '';
+      renderStarPicker();
+      document.getElementById('review-modal').classList.remove('hidden');
+    }
+
+    function closeReviewModal() {
+      document.getElementById('review-modal').classList.add('hidden');
+    }
+
+    function renderStarPicker() {
+      const container = document.getElementById('star-picker');
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        const filled = i <= state.newReviewStars;
+        html += `
+          <button type="button" onclick="state.newReviewStars = ${i}; renderStarPicker();" class="p-1 focus:outline-none">
+            <svg class="w-7 h-7 text-brand-primary" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+          </button>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function submitNewReview(e) {
+      e.preventDefault();
+      const text = document.getElementById('new-review-text').value.trim();
+      const worker = state.workers.find(w => w.id === state.selectedWorkerId);
+      if (!worker || !text) return;
+
+      worker.reviews.unshift({
+        clientAvatar: 'client_alt',
+        author: 'Tú',
+        text
+      });
+      worker.reviewCount += 1;
+      worker.rating = Number((((worker.rating * (worker.reviewCount - 1)) + state.newReviewStars) / worker.reviewCount).toFixed(1));
+      state.activeReviewIndex = 0;
+
+      state.updates.unshift({
+        id: 'upd-' + Date.now(),
+        type: 'recommendation',
+        title: '¡Gracias por recomendar!',
+        body: `Publicaste una reseña de ${state.newReviewStars} estrellas para ${worker.name}.`,
+        time: 'Ahora',
+        unread: true
+      });
+
+      closeReviewModal();
+      showToast('Recomendación publicada');
+      render();
+    }
+
+    // Modal: Registrar un oficio
+    function openRegisterModal() {
+      document.getElementById('register-modal').classList.remove('hidden');
+    }
+
+    function closeRegisterModal() {
+      document.getElementById('register-modal').classList.add('hidden');
+    }
+
+    function submitRegisterWorker(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const trade = document.getElementById('reg-trade').value.trim();
+      const category = document.getElementById('reg-category').value;
+      const reviewText = document.getElementById('reg-review').value.trim();
+
+      if (!name || !trade || !reviewText) return;
+
+      const newWorker = {
+        id: 'worker-' + Date.now(),
+        name,
+        trade,
+        category,
+        rating: 5.0,
+        reviewCount: 1,
+        avatar: category === 'carpinteria' ? 'mateo' : 'lucia',
+        featured: true,
+        reviews: [
+          {
+            clientAvatar: 'client_alt',
+            author: 'Recomendación comunitaria',
+            text: reviewText
+          }
+        ]
+      };
+
+      state.workers.unshift(newWorker);
+      state.updates.unshift({
+        id: 'upd-' + Date.now(),
+        type: 'community',
+        title: 'Nuevo oficio registrado',
+        body: `${name} (${trade}) ya es visible en Explora.`,
+        time: 'Ahora',
+        unread: true
+      });
+
+      document.getElementById('reg-name').value = '';
+      document.getElementById('reg-trade').value = '';
+      document.getElementById('reg-review').value = '';
+
+      closeRegisterModal();
+      state.selectedCategory = null;
+      navigateTo('explore');
+      showToast(`¡${name} fue añadido a Explora!`);
+    }
+
+    // Modal: Acerca de
+    function openAboutModal() {
+      document.getElementById('about-modal').classList.remove('hidden');
+    }
+    function closeAboutModal() {
+      document.getElementById('about-modal').classList.add('hidden');
+    }
+
+    // Toast reutilizable
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    // Inicialización
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+
+</html>

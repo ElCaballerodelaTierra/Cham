@@ -1,0 +1,93 @@
+/* Estilos base y comportamiento mobile-first */
+* {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: #FFFFFF;
+  color: #493B6B;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  overscroll-behavior-y: none;
+}
+
+@media (min-width: 640px) {
+  body {
+    background-color: #F4F1F8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+}
+
+/* Marco móvil estilizado solo en pantallas grandes */
+#app-shell {
+  width: 100%;
+  height: 100dvh;
+  background-color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  #app-shell {
+    max-width: 412px;
+    height: 820px;
+    max-height: 94vh;
+    min-height: 760px;
+    border-radius: 36px;
+    box-shadow: 0 24px 60px rgba(73, 59, 107, 0.16), 0 0 0 6px #D7D0DF;
+  }
+}
+
+/* Ocultar scrollbar en áreas desplazables */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animaciones suaves */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view-enter {
+  animation: fadeSlideUp 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* Transiciones de Drawer y Bottom Sheet */
+.drawer-backdrop {
+  transition: opacity 0.25s ease;
+}
+
+.drawer-panel {
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sheet-panel {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Aro activo para categorías */
+.category-active {
+  box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px #65558F;
+  transform: scale(1.04);
+}
