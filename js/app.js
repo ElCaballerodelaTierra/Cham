@@ -20,6 +20,33 @@ const state = {
 };
 
 const BASE_TITLE = 'Oficios Confiables — Personas recomendadas por ti';
+const THEME_STORAGE_KEY = 'oficios_theme';
+
+// =========================================================================
+// TEMA CLARO / OSCURO
+// =========================================================================
+
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.classList.toggle('dark', isDark);
+
+  const meta = document.getElementById('meta-theme-color');
+  if (meta) {
+    meta.setAttribute('content', isDark ? '#14121B' : '#65558F');
+  }
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+  } catch {
+    // Ignorar si almacenamiento local no está disponible
+  }
+}
+
+function toggleTheme() {
+  const nextIsDark = !document.documentElement.classList.contains('dark');
+  applyTheme(nextIsDark ? 'dark' : 'light');
+  showToast(nextIsDark ? 'Tema oscuro activado' : 'Tema claro activado');
+}
 
 // =========================================================================
 // UTILIDADES DE SEGURIDAD Y URLS PÚBLICAS
@@ -182,15 +209,24 @@ function updateBadgesAndNav() {
     const tab = btn.dataset.tab;
     const isActive = (state.view === tab) || (state.view === 'chat' && tab === 'messages');
     const pill = btn.querySelector('.nav-pill');
+    const icon = btn.querySelector('svg');
     const label = btn.querySelector('.nav-label');
     if (isActive) {
-      pill.classList.add('bg-brand-accent');
-      label.classList.remove('font-medium', 'text-brand-dark/80');
-      label.classList.add('font-semibold', 'text-brand-dark');
+      pill.classList.add('bg-brand-accent', 'dark:bg-brand-d-accent');
+      if (icon) {
+        icon.classList.remove('text-brand-dark/80', 'dark:text-brand-d-muted');
+        icon.classList.add('text-brand-dark', 'dark:text-brand-d-primary');
+      }
+      label.classList.remove('font-medium', 'text-brand-dark/80', 'dark:text-brand-d-muted');
+      label.classList.add('font-semibold', 'text-brand-dark', 'dark:text-brand-d-text');
     } else {
-      pill.classList.remove('bg-brand-accent');
-      label.classList.remove('font-semibold', 'text-brand-dark');
-      label.classList.add('font-medium', 'text-brand-dark/80');
+      pill.classList.remove('bg-brand-accent', 'dark:bg-brand-d-accent');
+      if (icon) {
+        icon.classList.remove('text-brand-dark', 'dark:text-brand-d-primary');
+        icon.classList.add('text-brand-dark/80', 'dark:text-brand-d-muted');
+      }
+      label.classList.remove('font-semibold', 'text-brand-dark', 'dark:text-brand-d-text');
+      label.classList.add('font-medium', 'text-brand-dark/80', 'dark:text-brand-d-muted');
     }
   });
 
@@ -232,7 +268,7 @@ function renderExploreView() {
             const isSelected = state.selectedCategory === cat.id;
             return `
               <button onclick="toggleCategory('${cat.id}')" aria-label="${cat.label}" title="${cat.label}"
-                class="w-[68px] h-[68px] rounded-full bg-brand-primary flex items-center justify-center shadow-sm hover:opacity-95 active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : ''}">
+                class="w-[68px] h-[68px] rounded-full bg-brand-primary dark:bg-brand-d-cta dark:ring-1 dark:ring-white/10 flex items-center justify-center shadow-sm hover:opacity-95 active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : ''}">
                 ${cat.icon}
               </button>
             `;
@@ -240,9 +276,9 @@ function renderExploreView() {
         </div>
 
         ${activeCatObj ? `
-          <div class="flex items-center justify-between bg-brand-surface px-3.5 py-2 rounded-2xl mb-4">
-            <span class="text-xs font-semibold text-brand-dark">Mostrando: <span class="text-brand-primary">${escapeHtml(activeCatObj.label)}</span></span>
-            <button onclick="toggleCategory('${activeCatObj.id}')" class="text-xs font-bold text-brand-primary hover:underline">Ver todos</button>
+          <div class="flex items-center justify-between bg-brand-surface dark:bg-brand-d-surface dark:border dark:border-brand-d-border px-3.5 py-2 rounded-2xl mb-4">
+            <span class="text-xs font-semibold text-brand-dark dark:text-brand-d-text">Mostrando: <span class="text-brand-primary dark:text-brand-d-primary">${escapeHtml(activeCatObj.label)}</span></span>
+            <button onclick="toggleCategory('${activeCatObj.id}')" class="text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:underline">Ver todos</button>
           </div>
         ` : ''}
 
@@ -250,25 +286,25 @@ function renderExploreView() {
           ${visibleWorkers.map(worker => `
             <button onclick="navigateTo('profile', { workerId: '${escapeHtml(worker.id)}' })"
               class="flex flex-col items-center group focus:outline-none text-center">
-              <div class="w-full aspect-square max-w-[154px] rounded-full overflow-hidden shadow-sm group-hover:scale-[1.03] group-active:scale-95 transition-transform duration-200">
+              <div class="w-full aspect-square max-w-[154px] rounded-full overflow-hidden shadow-sm dark:ring-2 dark:ring-white/10 group-hover:scale-[1.03] group-active:scale-95 transition-transform duration-200">
                 ${getAvatarSVG(worker.avatar)}
               </div>
-              <div class="mt-2.5 flex items-center justify-center gap-1 text-[17px] font-medium text-brand-dark">
+              <div class="mt-2.5 flex items-center justify-center gap-1 text-[17px] font-medium text-brand-dark dark:text-brand-d-text">
                 <span>${worker.rating.toFixed(1)}</span>
-                <svg class="w-4 h-4 text-brand-primary -mt-0.5" viewBox="0 0 24 24" fill="currentColor">
+                <svg class="w-4 h-4 text-brand-primary dark:text-brand-d-primary -mt-0.5" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                 </svg>
                 <span>(${worker.reviewCount})</span>
               </div>
-              <p class="text-[11px] font-semibold text-brand-dark/70 leading-tight mt-0.5 truncate w-full">${escapeHtml(worker.name)}</p>
-              <p class="text-[10px] text-brand-primary/80 leading-tight truncate w-full">${escapeHtml(worker.trade)}</p>
+              <p class="text-[11px] font-semibold text-brand-dark/70 dark:text-brand-d-text/90 leading-tight mt-0.5 truncate w-full">${escapeHtml(worker.name)}</p>
+              <p class="text-[10px] text-brand-primary/80 dark:text-brand-d-muted leading-tight truncate w-full">${escapeHtml(worker.trade)}</p>
             </button>
           `).join('')}
         </div>
       </div>
 
       <div class="mt-6 pt-2 text-center">
-        <h2 class="text-[22px] leading-[1.2] font-semibold text-brand-dark tracking-tight">
+        <h2 class="text-[22px] leading-[1.2] font-semibold text-brand-dark dark:text-brand-d-text tracking-tight">
           Personas confiables<br />recomendadas por ti
         </h2>
       </div>
@@ -286,12 +322,12 @@ function renderStarsRow(rating) {
   for (let i = 1; i <= 5; i++) {
     if (i <= fullStars) {
       html += `
-        <svg class="w-7 h-7 text-brand-primary" viewBox="0 0 24 24" fill="currentColor">
+        <svg class="w-7 h-7 text-brand-primary dark:text-brand-d-primary" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
         </svg>`;
     } else {
       html += `
-        <svg class="w-7 h-7 text-brand-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+        <svg class="w-7 h-7 text-brand-primary dark:text-brand-d-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
         </svg>`;
     }
@@ -353,12 +389,12 @@ function renderProfileView() {
     <div class="px-6 pt-2 pb-8 flex flex-col items-center min-h-full justify-between view-enter">
       <div class="w-full flex flex-col items-center">
         <div class="relative mb-4">
-          <div class="w-[216px] h-[216px] rounded-full overflow-hidden shadow-md">
+          <div class="w-[216px] h-[216px] rounded-full overflow-hidden shadow-md dark:ring-2 dark:ring-white/10">
             ${getAvatarSVG(worker.avatar)}
           </div>
           <!-- Botón compartir perfil público -->
           <button onclick="shareProfile('${escapeHtml(worker.id)}')" aria-label="Compartir perfil público" title="Compartir perfil público"
-            class="absolute bottom-2 left-2 w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center text-brand-primary hover:bg-brand-surface active:scale-95 transition">
+            class="absolute bottom-2 left-2 w-10 h-10 rounded-full bg-white dark:bg-brand-d-surface dark:border dark:border-brand-d-border shadow-md flex items-center justify-center text-brand-primary dark:text-brand-d-primary hover:bg-brand-surface dark:hover:bg-brand-d-elevated active:scale-95 transition">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="18" cy="5" r="3"/>
               <circle cx="6" cy="12" r="3"/>
@@ -369,45 +405,45 @@ function renderProfileView() {
           </button>
           <!-- Botón discreto de guardar -->
           <button onclick="toggleSaveWorker('${escapeHtml(worker.id)}')" aria-label="Guardar perfil" title="Guardar perfil"
-            class="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center text-brand-primary hover:bg-brand-surface active:scale-95 transition">
+            class="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-white dark:bg-brand-d-surface dark:border dark:border-brand-d-border shadow-md flex items-center justify-center text-brand-primary dark:text-brand-d-primary hover:bg-brand-surface dark:hover:bg-brand-d-elevated active:scale-95 transition">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
             </svg>
           </button>
         </div>
 
-        <h1 class="text-[32px] font-bold text-brand-dark leading-tight text-center tracking-tight">
+        <h1 class="text-[32px] font-bold text-brand-dark dark:text-brand-d-text leading-tight text-center tracking-tight">
           ${escapeHtml(worker.name)}
         </h1>
 
-        <p class="text-[20px] font-medium text-brand-dark mt-0.5 text-center">
+        <p class="text-[20px] font-medium text-brand-dark dark:text-brand-d-muted mt-0.5 text-center">
           ${escapeHtml(worker.trade)}
         </p>
 
         ${worker.zone ? `
-          <span class="mt-1.5 inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-brand-surface text-xs font-semibold text-brand-primary">
+          <span class="mt-1.5 inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-brand-surface dark:bg-brand-d-surface dark:border dark:border-brand-d-border text-xs font-semibold text-brand-primary dark:text-brand-d-primary">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
             ${escapeHtml(worker.zone)}
           </span>
         ` : ''}
 
         <div class="flex items-center justify-center gap-2 mt-3 mb-6">
-          <span class="text-[24px] font-medium text-brand-dark mr-1">${worker.rating.toFixed(1)}</span>
+          <span class="text-[24px] font-medium text-brand-dark dark:text-brand-d-text mr-1">${worker.rating.toFixed(1)}</span>
           <div class="flex items-center gap-0.5">
             ${renderStarsRow(worker.rating)}
           </div>
-          <span class="text-[24px] font-medium text-brand-dark ml-1">(${worker.reviewCount})</span>
+          <span class="text-[24px] font-medium text-brand-dark dark:text-brand-d-text ml-1">(${worker.reviewCount})</span>
         </div>
 
         <div class="w-full flex items-center gap-4 px-1">
-          <div class="w-[76px] h-[76px] rounded-full overflow-hidden shrink-0 shadow-sm">
+          <div class="w-[76px] h-[76px] rounded-full overflow-hidden shrink-0 shadow-sm dark:ring-2 dark:ring-white/10">
             ${getAvatarSVG(review.clientAvatar)}
           </div>
           <div class="flex-1 text-center">
-            <p class="text-[15px] font-semibold text-brand-dark leading-snug">
+            <p class="text-[15px] font-semibold text-brand-dark dark:text-brand-d-text leading-snug">
               “${escapeHtml(review.text)}”
             </p>
-            <p class="text-[11px] text-brand-primary/80 mt-1 font-medium">— ${escapeHtml(review.author)}</p>
+            <p class="text-[11px] text-brand-primary/80 dark:text-brand-d-muted mt-1 font-medium">— ${escapeHtml(review.author)}</p>
           </div>
         </div>
 
@@ -415,11 +451,11 @@ function renderProfileView() {
           <div class="flex items-center gap-1.5">
             ${worker.reviews.map((_, idx) => `
               <button onclick="setReviewIndex(${idx})" aria-label="Reseña ${idx + 1}"
-                class="h-2 rounded-full transition-all ${idx === state.activeReviewIndex ? 'w-5 bg-brand-primary' : 'w-2 bg-purple-200 hover:bg-purple-300'}"></button>
+                class="h-2 rounded-full transition-all ${idx === state.activeReviewIndex ? 'w-5 bg-brand-primary dark:bg-brand-d-primary' : 'w-2 bg-purple-200 dark:bg-brand-d-border hover:bg-purple-300 dark:hover:bg-brand-d-accent'}"></button>
             `).join('')}
           </div>
           <button onclick="openReviewModal()"
-            class="text-xs font-semibold text-brand-primary hover:underline py-1 px-2 rounded-lg hover:bg-brand-surface transition">
+            class="text-xs font-semibold text-brand-primary dark:text-brand-d-primary hover:underline py-1 px-2 rounded-lg hover:bg-brand-surface dark:hover:bg-brand-d-surface transition">
             + Dejar recomendación
           </button>
         </div>
@@ -427,7 +463,7 @@ function renderProfileView() {
 
       <div class="w-full mt-7">
         <button onclick="openHireSheet('${escapeHtml(worker.id)}')"
-          class="w-full py-4 rounded-full bg-brand-primary text-white text-[24px] font-bold shadow-md hover:bg-brand-dark active:scale-[0.98] transition">
+          class="w-full py-4 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-[24px] font-bold shadow-md hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-[0.98] transition">
           Contratar
         </button>
       </div>
@@ -442,10 +478,10 @@ function renderProfileView() {
 function renderMessagesView() {
   return `
     <div class="px-5 pt-2 pb-6 view-enter">
-      <h2 class="text-xl font-bold text-brand-dark mb-4">Mensajes</h2>
+      <h2 class="text-xl font-bold text-brand-dark dark:text-brand-d-text mb-4">Mensajes</h2>
       ${state.chats.length === 0 ? `
         <div class="text-center py-14">
-          <p class="text-sm text-brand-dark/60">Aún no tienes conversaciones.<br/>Contrata a una persona desde Explora para iniciar.</p>
+          <p class="text-sm text-brand-dark/60 dark:text-brand-d-muted">Aún no tienes conversaciones.<br/>Contrata a una persona desde Explora para iniciar.</p>
         </div>
       ` : `
         <div class="space-y-3">
@@ -455,19 +491,19 @@ function renderMessagesView() {
             const lastMsg = chat.messages[chat.messages.length - 1];
             return `
               <button onclick="navigateTo('chat', { chatId: '${escapeHtml(chat.id)}' })"
-                class="w-full flex items-center gap-3.5 p-3 rounded-2xl bg-brand-surface/60 hover:bg-brand-surface active:scale-[0.99] transition text-left">
-                <div class="w-14 h-14 rounded-full overflow-hidden shrink-0 shadow-sm">
+                class="w-full flex items-center gap-3.5 p-3 rounded-2xl bg-brand-surface/60 dark:bg-brand-d-surface dark:border dark:border-brand-d-border hover:bg-brand-surface dark:hover:bg-brand-d-elevated active:scale-[0.99] transition text-left">
+                <div class="w-14 h-14 rounded-full overflow-hidden shrink-0 shadow-sm dark:ring-1 dark:ring-white/10">
                   ${getAvatarSVG(worker.avatar)}
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between">
-                    <span class="font-bold text-sm text-brand-dark truncate">${escapeHtml(worker.name)}</span>
-                    <span class="text-[11px] text-brand-dark/50">${escapeHtml(lastMsg.time)}</span>
+                    <span class="font-bold text-sm text-brand-dark dark:text-brand-d-text truncate">${escapeHtml(worker.name)}</span>
+                    <span class="text-[11px] text-brand-dark/50 dark:text-brand-d-muted/80">${escapeHtml(lastMsg.time)}</span>
                   </div>
-                  <p class="text-xs text-brand-primary font-medium">${escapeHtml(worker.trade)}</p>
-                  <p class="text-xs text-brand-dark/75 truncate mt-0.5">${escapeHtml(lastMsg.text)}</p>
+                  <p class="text-xs text-brand-primary dark:text-brand-d-primary font-medium">${escapeHtml(worker.trade)}</p>
+                  <p class="text-xs text-brand-dark/75 dark:text-brand-d-muted truncate mt-0.5">${escapeHtml(lastMsg.text)}</p>
                 </div>
-                ${chat.unread > 0 ? `<span class="w-5 h-5 rounded-full bg-brand-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0">${chat.unread}</span>` : ''}
+                ${chat.unread > 0 ? `<span class="w-5 h-5 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-[10px] font-bold flex items-center justify-center shrink-0">${chat.unread}</span>` : ''}
               </button>
             `;
           }).join('')}
@@ -485,36 +521,36 @@ function renderChatView() {
 
   return `
     <div class="flex flex-col h-full view-enter">
-      <div class="px-5 py-2.5 border-b border-purple-100 flex items-center gap-3 bg-white shrink-0">
-        <div class="w-10 h-10 rounded-full overflow-hidden shrink-0">
+      <div class="px-5 py-2.5 border-b border-purple-100 dark:border-brand-d-border flex items-center gap-3 bg-white dark:bg-brand-d-bg shrink-0">
+        <div class="w-10 h-10 rounded-full overflow-hidden shrink-0 dark:ring-1 dark:ring-white/10">
           ${getAvatarSVG(worker.avatar)}
         </div>
         <div>
-          <h3 class="font-bold text-sm text-brand-dark leading-tight">${escapeHtml(worker.name)}</h3>
-          <p class="text-[11px] text-brand-primary font-medium">${escapeHtml(worker.trade)} • En línea</p>
+          <h3 class="font-bold text-sm text-brand-dark dark:text-brand-d-text leading-tight">${escapeHtml(worker.name)}</h3>
+          <p class="text-[11px] text-brand-primary dark:text-brand-d-primary font-medium">${escapeHtml(worker.trade)} • En línea</p>
         </div>
       </div>
 
-      <div id="chat-messages-box" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-brand-bg/40">
+      <div id="chat-messages-box" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-brand-bg/40 dark:bg-brand-d-bg">
         ${chat.messages.map(m => `
           <div class="flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}">
             <div class="max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-snug ${
               m.sender === 'user'
-                ? 'bg-brand-primary text-white rounded-br-sm'
-                : 'bg-white text-brand-dark border border-purple-100 rounded-bl-sm shadow-sm'
+                ? 'bg-brand-primary dark:bg-brand-d-cta text-white rounded-br-sm'
+                : 'bg-white dark:bg-brand-d-surface text-brand-dark dark:text-brand-d-text border border-purple-100 dark:border-brand-d-border rounded-bl-sm shadow-sm'
             }">
               <p>${escapeHtml(m.text)}</p>
-              <span class="block text-[10px] mt-1 ${m.sender === 'user' ? 'text-purple-200 text-right' : 'text-brand-dark/45'}">${escapeHtml(m.time)}</span>
+              <span class="block text-[10px] mt-1 ${m.sender === 'user' ? 'text-purple-200 text-right' : 'text-brand-dark/45 dark:text-brand-d-muted/70'}">${escapeHtml(m.time)}</span>
             </div>
           </div>
         `).join('')}
       </div>
 
-      <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-purple-100 flex items-center gap-2 shrink-0">
+      <form onsubmit="sendChatMessage(event)" class="p-3 bg-white dark:bg-brand-d-surface border-t border-purple-100 dark:border-brand-d-border flex items-center gap-2 shrink-0">
         <input id="chat-input" type="text" required placeholder="Escribe un mensaje..."
-          class="flex-1 rounded-full bg-brand-surface px-4 py-2.5 text-sm text-brand-dark placeholder-brand-dark/45 focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+          class="flex-1 rounded-full bg-brand-surface dark:bg-brand-d-elevated px-4 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/45 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
         <button type="submit" aria-label="Enviar"
-          class="w-10 h-10 rounded-full bg-brand-primary text-white flex items-center justify-center hover:bg-brand-dark active:scale-95 transition shrink-0">
+          class="w-10 h-10 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white flex items-center justify-center hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-95 transition shrink-0">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
         </button>
       </form>
@@ -570,11 +606,11 @@ function sendChatMessage(e) {
 function renderUpdatesView() {
   return `
     <div class="px-5 pt-2 pb-6 view-enter">
-      <h2 class="text-xl font-bold text-brand-dark mb-4">Updates</h2>
+      <h2 class="text-xl font-bold text-brand-dark dark:text-brand-d-text mb-4">Updates</h2>
       <div class="space-y-3">
         ${state.updates.map(u => `
-          <div class="p-4 rounded-2xl bg-brand-surface/70 border border-purple-100 flex items-start gap-3">
-            <div class="w-9 h-9 rounded-full bg-brand-accent text-brand-primary flex items-center justify-center shrink-0 mt-0.5">
+          <div class="p-4 rounded-2xl bg-brand-surface/70 dark:bg-brand-d-surface border border-purple-100 dark:border-brand-d-border flex items-start gap-3">
+            <div class="w-9 h-9 rounded-full bg-brand-accent dark:bg-brand-d-accent text-brand-primary dark:text-brand-d-primary flex items-center justify-center shrink-0 mt-0.5">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
                 <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -582,10 +618,10 @@ function renderUpdatesView() {
             </div>
             <div class="flex-1">
               <div class="flex items-center justify-between gap-2">
-                <h4 class="font-bold text-sm text-brand-dark">${escapeHtml(u.title)}</h4>
-                <span class="text-[11px] text-brand-dark/50 shrink-0">${escapeHtml(u.time)}</span>
+                <h4 class="font-bold text-sm text-brand-dark dark:text-brand-d-text">${escapeHtml(u.title)}</h4>
+                <span class="text-[11px] text-brand-dark/50 dark:text-brand-d-muted/80 shrink-0">${escapeHtml(u.time)}</span>
               </div>
-              <p class="text-xs text-brand-dark/75 mt-1 leading-relaxed">${escapeHtml(u.body)}</p>
+              <p class="text-xs text-brand-dark/75 dark:text-brand-d-muted mt-1 leading-relaxed">${escapeHtml(u.body)}</p>
             </div>
           </div>
         `).join('')}
@@ -598,19 +634,19 @@ function renderSavedView() {
   const saved = state.workers.filter(w => state.savedWorkerIds.includes(w.id));
   return `
     <div class="px-5 pt-2 pb-6 view-enter">
-      <h2 class="text-xl font-bold text-brand-dark mb-4">Mis guardados</h2>
+      <h2 class="text-xl font-bold text-brand-dark dark:text-brand-d-text mb-4">Mis guardados</h2>
       ${saved.length === 0 ? `
-        <p class="text-sm text-brand-dark/60 text-center py-12">Aún no has guardado ningún perfil.</p>
+        <p class="text-sm text-brand-dark/60 dark:text-brand-d-muted text-center py-12">Aún no has guardado ningún perfil.</p>
       ` : `
         <div class="space-y-3">
           ${saved.map(w => `
             <button onclick="navigateTo('profile', { workerId: '${escapeHtml(w.id)}' })"
-              class="w-full flex items-center gap-3.5 p-3 rounded-2xl bg-brand-surface/60 hover:bg-brand-surface transition text-left">
-              <div class="w-14 h-14 rounded-full overflow-hidden shrink-0">${getAvatarSVG(w.avatar)}</div>
+              class="w-full flex items-center gap-3.5 p-3 rounded-2xl bg-brand-surface/60 dark:bg-brand-d-surface dark:border dark:border-brand-d-border hover:bg-brand-surface dark:hover:bg-brand-d-elevated transition text-left">
+              <div class="w-14 h-14 rounded-full overflow-hidden shrink-0 dark:ring-1 dark:ring-white/10">${getAvatarSVG(w.avatar)}</div>
               <div class="flex-1">
-                <h4 class="font-bold text-sm text-brand-dark">${escapeHtml(w.name)}</h4>
-                <p class="text-xs text-brand-primary font-medium">${escapeHtml(w.trade)}</p>
-                <p class="text-xs text-brand-dark/70 mt-0.5">${w.rating.toFixed(1)} ★ (${w.reviewCount})</p>
+                <h4 class="font-bold text-sm text-brand-dark dark:text-brand-d-text">${escapeHtml(w.name)}</h4>
+                <p class="text-xs text-brand-primary dark:text-brand-d-primary font-medium">${escapeHtml(w.trade)}</p>
+                <p class="text-xs text-brand-dark/70 dark:text-brand-d-muted mt-0.5">${w.rating.toFixed(1)} ★ (${w.reviewCount})</p>
               </div>
             </button>
           `).join('')}
@@ -666,8 +702,8 @@ function selectUrgency(value) {
     const active = btn.dataset.urgency === value;
     btn.className = `urgency-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition ${
       active
-        ? 'bg-brand-accent border-brand-primary text-brand-dark'
-        : 'bg-white border-purple-200 text-brand-dark/80 hover:bg-brand-surface'
+        ? 'bg-brand-accent dark:bg-brand-d-accent border-brand-primary dark:border-brand-d-primary text-brand-dark dark:text-brand-d-text'
+        : 'bg-white dark:bg-brand-d-elevated border-purple-200 dark:border-brand-d-border text-brand-dark/80 dark:text-brand-d-muted hover:bg-brand-surface dark:hover:bg-brand-d-accent/50'
     }`;
   });
 }
@@ -753,7 +789,7 @@ function renderStarPicker() {
     const filled = i <= state.newReviewStars;
     html += `
       <button type="button" onclick="state.newReviewStars = ${i}; renderStarPicker();" class="p-1 focus:outline-none">
-        <svg class="w-7 h-7 text-brand-primary" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+        <svg class="w-7 h-7 text-brand-primary dark:text-brand-d-primary" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
         </svg>
       </button>`;
