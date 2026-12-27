@@ -14,6 +14,7 @@ const state = {
   hireUrgency: 'Hoy',
   newReviewStars: 5,
   isLoadingCloud: isSupabaseConfigured(),
+  currentUser: null,
   savedWorkerIds: persisted.savedWorkerIds,
   workers: persisted.workers,
   requests: persisted.requests,
@@ -123,7 +124,9 @@ function renderWorkerVisual(worker) {
 // RUTEO POR HASH (PERFILES PÚBLICOS COMPARTIBLES)
 // =========================================================================
 
-function syncUrlHash() {
+let internalHistoryDepth = 0;
+
+function syncUrlHash(replace = false) {
   let targetHash = '#explora';
   if (state.view === 'profile' && state.selectedWorkerId) {
     targetHash = `#perfil/${encodeURIComponent(state.selectedWorkerId)}`;
@@ -136,7 +139,17 @@ function syncUrlHash() {
   }
 
   if (window.location.hash !== targetHash) {
-    history.replaceState(null, '', targetHash);
+    const historyState = {
+      cham: true,
+      view: state.view,
+      workerId: state.selectedWorkerId
+    };
+    if (replace) {
+      history.replaceState(historyState, '', targetHash);
+    } else {
+      history.pushState(historyState, '', targetHash);
+      internalHistoryDepth += 1;
+    }
   }
 }
 
@@ -182,12 +195,17 @@ function navigateTo(view, params = {}) {
   }
 
   saveAppData(state);
-  syncUrlHash();
+  syncUrlHash(false);
   render();
 }
 
 function goBack() {
-  navigateTo('explore');
+  if (internalHistoryDepth > 0) {
+    internalHistoryDepth = Math.max(0, internalHistoryDepth - 1);
+    history.back();
+  } else {
+    navigateTo('explore');
+  }
 }
 
 function destroyProfileMap() {
@@ -261,6 +279,12 @@ function updateBadgesAndNav() {
       label.classList.add('font-medium', 'text-brand-dark/80', 'dark:text-brand-d-muted');
     }
   });
+
+  // Mostrar navegación de escritorio únicamente con sesión iniciada
+  const desktopNav = document.getElementById('desktop-nav');
+  if (desktopNav) {
+    desktopNav.classList.toggle('lg:flex', Boolean(state.currentUser));
+  }
 
   // Sincronizar navegación de escritorio
   document.querySelectorAll('.desktop-nav-item').forEach(btn => {
@@ -449,7 +473,7 @@ function getExploreCategories() {
     list.push({
       id: catId,
       label: fallbackLabel,
-      icon: DEFAULT_EXTRA_TRADE_ICON
+      icon: (knownExtra && knownExtra.icon) ? knownExtra.icon : DEFAULT_EXTRA_TRADE_ICON
     });
   });
 
@@ -466,7 +490,7 @@ function renderExploreView() {
         <!-- Título + Buscador centrado -->
         <div class="max-w-2xl mx-auto mb-5 lg:mb-6">
           <h1 class="hidden lg:block text-center text-2xl xl:text-3xl font-extrabold text-brand-dark dark:text-brand-d-text tracking-tight mb-4">
-            Encuentra personas confiables para tus oficios
+            Personas confiables en sus oficios
           </h1>
           <div class="relative">
             <svg class="w-4 h-4 text-brand-primary/70 dark:text-brand-d-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -513,32 +537,14 @@ function renderExploreView() {
           ` : ''}
         </div>
 
-        <!-- Chips de ordenamiento: centrados y completos sin recortarse -->
-        <div class="mb-5 lg:mb-6">
-          <div class="flex flex-nowrap items-center justify-center gap-1.5 sm:gap-2">
-            ${[
-      { id: 'default', label: 'Destacados' },
-      { id: 'rating', label: 'Mejor calificados' },
-      { id: 'reviews', label: 'Más recomendados' }
-    ].map(opt => `
-              <button onclick="setSortBy('${opt.id}')"
-                class="px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition whitespace-nowrap shrink-0 ${state.sortBy === opt.id
-        ? 'bg-brand-accent dark:bg-brand-d-accent text-brand-dark dark:text-brand-d-primary'
-        : 'bg-brand-surface/60 dark:bg-brand-d-surface text-brand-dark/70 dark:text-brand-d-muted hover:bg-brand-surface dark:hover:bg-brand-d-elevated'
-      }">
-                ${opt.label}
-              </button>
-            `).join('')}
+        <!-- Botón discreto solo cuando hay un oficio filtrado -->
+        ${activeCatObj ? `
+          <div class="mb-5 text-center">
+            <button onclick="toggleCategory('${activeCatObj.id}')" class="text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:underline">
+              Quitar filtro: ${escapeHtml(activeCatObj.label)} ×
+            </button>
           </div>
-
-          ${activeCatObj ? `
-            <div class="mt-2 text-center">
-              <button onclick="toggleCategory('${activeCatObj.id}')" class="text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:underline">
-                Quitar filtro: ${escapeHtml(activeCatObj.label)} ×
-              </button>
-            </div>
-          ` : ''}
-        </div>
+        ` : '<div class="mb-2"></div>'}
 
         <!-- Cuadrícula de personas -->
         <div id="workers-grid-container">
@@ -1674,9 +1680,13 @@ async function syncFromSupabase() {
   }
 }
 
-// Inicialización y soporte para enlaces directos a perfiles públicos
+// Inicialización y soporte para botón Atrás/Adelante del navegador y enlaces directos
+window.addEventListener('popstate', applyRouteFromHash);
 window.addEventListener('hashchange', applyRouteFromHash);
 window.addEventListener('DOMContentLoaded', () => {
+  if (!window.location.hash) {
+    history.replaceState({ cham: true, view: 'explore' }, '', '#explora');
+  }
   applyRouteFromHash();
   syncFromSupabase();
 });

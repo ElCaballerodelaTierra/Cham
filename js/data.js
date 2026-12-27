@@ -9,35 +9,41 @@ const CATEGORIES = [
   {
     id: 'carpinteria',
     label: 'Carpintería',
-    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="currentColor">
-      <path d="M25.8 7.4L28.6 10.2C29.4 11 29.4 12.2 28.6 13L25.4 16.2L19.8 10.6L23 7.4C23.8 6.6 25 6.6 25.8 7.4ZM24.2 10.2L22.6 11.8L24.2 13.4L25.8 11.8L24.2 10.2ZM18.4 12L24 17.6L11.8 29.8L8.2 26.2L9.4 25L8 23.6L9.4 22.2L8 20.8L9.4 19.4L8 18L18.4 12Z"/>
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(0 1) rotate(-28 18 18)">
+        <path d="M5 15.8L22.5 13V21.2L20.5 23.2L19 21.2L17 23.2L15.5 21.2L13.5 23.2L12 21.2L10 23.2L8.5 21.2L6.5 23.2L5 21.2Z"/>
+        <path d="M22 12H28C29.6 12 30.8 13.2 30.8 14.8V20.8C30.8 22.4 29.6 23.6 28 23.6H23.8C22.8 23.6 22 22.8 22 21.8V12Z" fill="currentColor" stroke="none"/>
+        <rect x="24.5" y="15" width="3.6" height="5.6" rx="1.4" class="fill-brand-primary dark:fill-brand-d-cta" stroke="none"/>
+      </g>
     </svg>`
   },
   {
     id: 'plomeria',
     label: 'Plomería',
-    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="currentColor">
-      <path d="M16 9H24V11.5H21.5V15H23V27H19.5V18.5H15C13.6 18.5 12.5 19.6 12.5 21V22H9.5V21C9.5 18 12 15.5 15 15.5H18.5V11.5H16V9ZM11 24C11 24 8.5 26.6 8.5 28.2C8.5 29.6 9.6 30.7 11 30.7C12.4 30.7 13.5 29.6 13.5 28.2C13.5 26.6 11 24 11 24Z"/>
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 8H24"/>
+      <path d="M19 8V13.5"/>
+      <path d="M27.5 14H17C13.7 14 11 16.7 11 20V20.5"/>
+      <path d="M27.5 11.5V16.5"/>
+      <path d="M11 23.2C11 23.2 8 26.2 8 28C8 29.7 9.3 31 11 31C12.7 31 14 29.7 14 28C14 26.2 11 23.2 11 23.2Z" fill="currentColor" stroke="none"/>
     </svg>`
   },
   {
     id: 'electricidad',
     label: 'Electricidad',
-    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M13 24.5H23M14.5 28H21.5M18 6C13.3 6 9.5 9.8 9.5 14.5C9.5 17.5 11.1 20.1 13.5 21.5V23.5H22.5V21.5C24.9 20.1 26.5 17.5 26.5 14.5C26.5 9.8 22.7 6 18 6Z"/>
-      <path d="M18.8 10.5L15.5 15.5H18.5L17.2 20L20.8 14.5H17.8L18.8 10.5Z" fill="currentColor" stroke="none"/>
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6.5C13 6.5 9 10.4 9 15.2C9 18.4 10.8 21.1 13.4 22.5V24.8C13.4 25.5 14 26 14.7 26H21.3C22 26 22.6 25.5 22.6 24.8V22.5C25.2 21.1 27 18.4 27 15.2C27 10.4 23 6.5 18 6.5Z"/>
+      <path d="M14.5 29.5H21.5"/>
+      <path d="M19.2 10.8L14.6 16.8H18.2L16.8 21.5L21.6 15.2H18L19.2 10.8Z" fill="currentColor" stroke="none"/>
     </svg>`
   },
   {
     id: 'albanileria',
     label: 'Albañilería',
-    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-white" viewBox="0 0 36 36" fill="currentColor">
-      <rect x="6" y="23" width="11" height="4.5" rx="1"/>
-      <rect x="19" y="23" width="11" height="4.5" rx="1"/>
-      <rect x="12" y="17" width="11" height="4.5" rx="1"/>
-      <rect x="25" y="17" width="5" height="4.5" rx="1"/>
-      <rect x="18" y="11" width="11" height="4.5" rx="1"/>
-      <path d="M10.5 7.5L14.5 13.5L10.5 16.5L6.5 13.5L10.5 7.5Z"/>
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6.5" y="9" width="23" height="18" rx="2.5"/>
+      <path d="M6.5 15H29.5M6.5 21H29.5"/>
+      <path d="M18 9V15M12.5 15V21M23.5 15V21M18 21V27"/>
     </svg>`
   },
   {
@@ -76,11 +82,47 @@ const DEFAULT_EXTRA_TRADE_ICON = `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-
 </svg>`;
 
 const EXTRA_TRADES = [
-  { id: 'cerrajeria', label: 'Cerrajería' },
-  { id: 'limpieza', label: 'Limpieza' },
-  { id: 'mecanica', label: 'Mecánica' },
-  { id: 'clima', label: 'Aire acondicionado' },
-  { id: 'tapiceria', label: 'Tapicería' },
+  {
+    id: 'cerrajeria',
+    label: 'Cerrajería',
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9.5" y="16.5" width="17" height="12.5" rx="3.2" fill="currentColor" stroke="none"/>
+      <path d="M13 16.5V12.5C13 9.7 15.2 7.5 18 7.5C20.8 7.5 23 9.7 23 12.5V16.5"/>
+      <circle cx="18" cy="22.5" r="1.8" class="fill-brand-primary dark:fill-brand-d-cta" stroke="none"/>
+    </svg>`
+  },
+  {
+    id: 'limpieza',
+    label: 'Limpieza',
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 7L18 14L25 16L18 18L16 25L14 18L7 16L14 14L16 7Z" fill="currentColor" stroke="none"/>
+      <path d="M25.5 20L26.7 23.3L30 24.5L26.7 25.7L25.5 29L24.3 25.7L21 24.5L24.3 23.3L25.5 20Z" fill="currentColor" stroke="none" opacity="0.88"/>
+    </svg>`
+  },
+  {
+    id: 'mecanica',
+    label: 'Mecánica',
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M26.5 9.5C24.8 8.7 22.7 9 21.3 10.4C20 11.7 19.7 13.5 20.3 15.1L10.3 25.1C9.4 26 9.4 27.4 10.3 28.3C11.2 29.2 12.6 29.2 13.5 28.3L23.5 18.3C25.1 18.9 26.9 18.6 28.2 17.3C29.6 15.9 29.9 13.8 29.1 12.1L26.4 14.8L23.8 12.2L26.5 9.5Z" fill="currentColor" stroke="none"/>
+    </svg>`
+  },
+  {
+    id: 'clima',
+    label: 'Aire acondicionado',
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 7V29M7 18H29M10.5 10.5L25.5 25.5M25.5 10.5L10.5 25.5"/>
+      <circle cx="18" cy="18" r="2.5" fill="currentColor" stroke="none"/>
+    </svg>`
+  },
+  {
+    id: 'tapiceria',
+    label: 'Tapicería',
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 17V12.5C10 10.8 11.3 9.5 13 9.5H23C24.7 9.5 26 10.8 26 12.5V17"/>
+      <rect x="7" y="16.5" width="22" height="8.5" rx="3" fill="currentColor" stroke="none"/>
+      <path d="M10.5 25V28M25.5 25V28"/>
+    </svg>`
+  },
   { id: 'otro', label: 'Otro...' }
 ];
 

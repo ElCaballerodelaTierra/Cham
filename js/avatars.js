@@ -4,46 +4,58 @@
 
 function getAvatarSVG(type, sizeClass = 'w-full h-full') {
   switch (type) {
-    // 1. Elena Vargas (Carpintera / Maestra de taller)
+    // 1. Elena Vargas (Carpintera y Maestra de taller) — Taller de madera, suéter amarillo, mandil y serrucho
     case 'elena':
       return `
       <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="bgElena" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#80AC6D"/>
-            <stop offset="100%" stop-color="#5E894E"/>
+            <stop offset="0%" stop-color="#D9C29C"/>
+            <stop offset="100%" stop-color="#B9996B"/>
           </linearGradient>
           <linearGradient id="sweaterElena" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#FFE047"/>
             <stop offset="100%" stop-color="#E8B923"/>
           </linearGradient>
-          <linearGradient id="pantsElena" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3C9A46"/>
-            <stop offset="100%" stop-color="#22682B"/>
-          </linearGradient>
         </defs>
         <circle cx="100" cy="100" r="100" fill="url(#bgElena)"/>
-        <rect x="148" y="0" width="52" height="200" fill="#F3EEDB"/>
-        <rect x="0" y="140" width="150" height="7" fill="#B5563B"/>
-        <rect x="18" y="136" width="22" height="5" rx="2" fill="#F2C94C"/>
-        <text x="58" y="34" fill="#D4E8C7" font-size="14" font-family="serif" font-style="italic" opacity="0.85">E=mc²</text>
-        <text x="16" y="96" fill="#D4E8C7" font-size="12" font-family="sans-serif" opacity="0.8">3+3</text>
-        <text x="20" y="109" fill="#D4E8C7" font-size="12" font-family="sans-serif" opacity="0.8">=6</text>
-        <path d="M72 135 L130 135 L146 200 L114 200 L102 162 L90 200 L56 200 Z" fill="url(#pantsElena)"/>
-        <path d="M76 92 C58 92 48 76 48 62 C48 54 60 54 62 62 C64 72 72 78 82 78 Z" fill="url(#sweaterElena)"/>
-        <circle cx="52" cy="54" r="10" fill="#7A4426"/>
-        <path d="M126 84 C148 84 156 106 144 122 C136 130 124 126 122 118 C128 112 136 108 134 100 C132 94 126 94 124 94 Z" fill="url(#sweaterElena)"/>
-        <circle cx="122" cy="122" r="9" fill="#7A4426"/>
-        <rect x="74" y="76" width="54" height="62" rx="24" fill="url(#sweaterElena)"/>
-        <path d="M94 76 L102 118 L110 76" fill="none" stroke="#FFFFFF" stroke-width="2"/>
-        <rect x="96" y="114" width="12" height="16" rx="2" fill="#FFFFFF"/>
-        <rect x="94" y="64" width="14" height="16" rx="6" fill="#6E3B20"/>
-        <circle cx="104" cy="52" r="19" fill="#7A4426"/>
-        <path d="M90 36 C100 28 120 34 122 48 C114 44 102 44 92 44 Z" fill="#D99B38"/>
-        <circle cx="123" cy="40" r="8" fill="#C48629"/>
-        <circle cx="96" cy="50" r="2.2" fill="#2A160C"/>
-        <circle cx="106" cy="50" r="2.2" fill="#2A160C"/>
-        <path d="M96 58 Q101 63 108 57" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Panel perforado de taller de carpintería al fondo -->
+        <rect x="16" y="24" width="60" height="74" rx="8" fill="#8C6239" opacity="0.35"/>
+        <circle cx="30" cy="40" r="2.2" fill="#5C3D22" opacity="0.5"/>
+        <circle cx="46" cy="40" r="2.2" fill="#5C3D22" opacity="0.5"/>
+        <circle cx="62" cy="40" r="2.2" fill="#5C3D22" opacity="0.5"/>
+        <circle cx="30" cy="58" r="2.2" fill="#5C3D22" opacity="0.5"/>
+        <circle cx="46" cy="58" r="2.2" fill="#5C3D22" opacity="0.5"/>
+        <!-- Escuadra metálica colgada -->
+        <path d="M150 38 H172 V80" fill="none" stroke="#64748B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Suéter amarillo -->
+        <path d="M26 144 C36 110 66 102 100 102 C134 102 164 110 174 144 L174 200 L26 200 Z" fill="url(#sweaterElena)"/>
+        <!-- Mandil de carpintería verde taller con bolsillo de herramientas -->
+        <path d="M62 118 L138 118 L146 200 L54 200 Z" fill="#2D7A47"/>
+        <rect x="76" y="142" width="48" height="24" rx="6" fill="#215E35"/>
+        <rect x="84" y="130" width="7" height="16" rx="2" fill="#F2C94C"/>
+        <rect x="96" y="128" width="6" height="18" rx="2" fill="#CBD5E1"/>
+        <!-- Cuello y cabeza -->
+        <rect x="89" y="84" width="22" height="20" rx="9" fill="#6E3B20"/>
+        <circle cx="100" cy="66" r="25" fill="#7A4426"/>
+        <!-- Cabello dorado recogido en chongo -->
+        <path d="M76 58 C82 36 118 36 124 58 C114 48 86 48 76 58 Z" fill="#D99B38"/>
+        <circle cx="122" cy="44" r="10" fill="#C48629"/>
+        <!-- Lentes de seguridad claros -->
+        <rect x="82" y="59" width="15" height="10" rx="4" fill="#FFFFFF" fill-opacity="0.35" stroke="#F8FAFC" stroke-width="2"/>
+        <rect x="103" y="59" width="15" height="10" rx="4" fill="#FFFFFF" fill-opacity="0.35" stroke="#F8FAFC" stroke-width="2"/>
+        <circle cx="90" cy="64" r="2.3" fill="#2A160C"/>
+        <circle cx="110" cy="64" r="2.3" fill="#2A160C"/>
+        <path d="M91 75 Q100 81 109 75" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Banco / tablón de madera adelante -->
+        <rect x="12" y="172" width="176" height="28" rx="6" fill="#A46434"/>
+        <line x1="24" y1="184" x2="176" y2="184" stroke="#7E4A22" stroke-width="2" opacity="0.5"/>
+        <!-- Serrucho en mano derecha trabajando la madera -->
+        <path d="M138 148 L178 134 L182 146 L142 162 Z" fill="#CBD5E1"/>
+        <path d="M126 144 C126 138 138 136 142 144 L144 162 C140 166 128 164 126 158 Z" fill="#C95232"/>
+        <circle cx="134" cy="152" r="9" fill="#7A4426"/>
+        <!-- Mano izquierda sosteniendo la tabla -->
+        <circle cx="62" cy="172" r="10" fill="#7A4426"/>
       </svg>`;
 
     // 2. María Martínez (Plomera)
@@ -88,7 +100,7 @@ function getAvatarSVG(type, sizeClass = 'w-full h-full') {
         <path d="M138 148 C154 142 174 152 178 172 L170 200 L132 200 C128 182 128 156 138 148 Z" fill="url(#gloveMaria)"/>
       </svg>`;
 
-    // 3. Rosa Morales (Albañilería y mantenimiento)
+    // 3. Rosa Morales (Albañilería y mantenimiento) — Muro de ladrillos, cuchara de albañil con mezcla, blusa azul y cabello plateado
     case 'rosa':
       return `
       <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
@@ -103,22 +115,40 @@ function getAvatarSVG(type, sizeClass = 'w-full h-full') {
           </linearGradient>
         </defs>
         <circle cx="100" cy="100" r="100" fill="url(#bgRosa)"/>
-        <path d="M168 148 L156 114 M172 148 L174 106 M176 148 L188 118" stroke="#2D7A47" stroke-width="7" stroke-linecap="round"/>
-        <path d="M150 144 L190 144 L184 190 L156 190 Z" fill="#C45735"/>
-        <path d="M14 142 C24 104 60 94 104 94 C142 94 164 114 168 148 L168 200 L14 200 Z" fill="url(#blouseRosa)"/>
-        <path d="M62 42 C46 54 44 90 50 116 C54 130 68 134 74 120 C80 104 82 86 82 68 Z" fill="#D9DCE2"/>
-        <path d="M58 40 C72 22 108 24 114 48 C118 66 112 88 100 94 L68 92 Z" fill="#E6E8ED"/>
-        <circle cx="88" cy="64" r="22" fill="#A66B36"/>
-        <rect x="74" y="57" width="12" height="8" rx="3" fill="none" stroke="#4D7A3C" stroke-width="2"/>
-        <rect x="90" y="57" width="12" height="8" rx="3" fill="none" stroke="#4D7A3C" stroke-width="2"/>
-        <circle cx="80" cy="61" r="2" fill="#2A180A"/>
-        <circle cx="96" cy="61" r="2" fill="#2A180A"/>
-        <path d="M84 72 Q90 76 96 72" fill="none" stroke="#4A2A10" stroke-width="2" stroke-linecap="round"/>
-        <path d="M114 134 C114 118 142 118 148 124 L164 112 L152 136 C152 156 144 170 130 170 C118 170 114 156 114 134 Z" fill="#C95232"/>
-        <path d="M86 156 C98 142 114 136 124 142 C130 146 126 164 114 176 L92 200 L68 200 Z" fill="#A66B36"/>
+        <!-- Muro de ladrillos en construcción al lado derecho -->
+        <rect x="136" y="150" width="32" height="14" rx="2.5" fill="#C95232" stroke="#F3E5D8" stroke-width="2"/>
+        <rect x="168" y="150" width="26" height="14" rx="2.5" fill="#B54427" stroke="#F3E5D8" stroke-width="2"/>
+        <rect x="148" y="135" width="32" height="14" rx="2.5" fill="#D45D3B" stroke="#F3E5D8" stroke-width="2"/>
+        <rect x="136" y="165" width="26" height="15" rx="2.5" fill="#B54427" stroke="#F3E5D8" stroke-width="2"/>
+        <rect x="162" y="165" width="32" height="15" rx="2.5" fill="#C95232" stroke="#F3E5D8" stroke-width="2"/>
+        <!-- Blusa azul de trabajo y tirantes de overol -->
+        <path d="M18 144 C28 108 60 100 96 100 C132 100 156 116 160 148 L160 200 L18 200 Z" fill="url(#blouseRosa)"/>
+        <rect x="64" y="114" width="10" height="86" fill="#3B4D6B"/>
+        <rect x="114" y="114" width="10" height="86" fill="#3B4D6B"/>
+        <rect x="60" y="144" width="68" height="56" rx="8" fill="#3B4D6B"/>
+        <!-- Cabello plateado suave -->
+        <path d="M62 46 C46 58 44 92 50 116 C54 128 68 130 74 116 C80 102 82 86 82 68 Z" fill="#D9DCE2"/>
+        <path d="M60 44 C74 26 112 28 118 52 C122 68 116 90 104 96 L70 94 Z" fill="#E6E8ED"/>
+        <!-- Rostro piel morena cálida -->
+        <circle cx="92" cy="66" r="23" fill="#A66B36"/>
+        <!-- Lentes verdes -->
+        <rect x="76" y="59" width="13" height="9" rx="3.5" fill="#FFFFFF" fill-opacity="0.3" stroke="#3F7A38" stroke-width="2.2"/>
+        <rect x="94" y="59" width="13" height="9" rx="3.5" fill="#FFFFFF" fill-opacity="0.3" stroke="#3F7A38" stroke-width="2.2"/>
+        <line x1="89" y1="63" x2="94" y2="63" stroke="#3F7A38" stroke-width="2"/>
+        <circle cx="82" cy="63" r="2.1" fill="#2A180A"/>
+        <circle cx="100" cy="63" r="2.1" fill="#2A180A"/>
+        <path d="M85 76 Q92 81 99 76" fill="none" stroke="#4A2A10" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Casco amarillo de obra arriba -->
+        <path d="M64 48 C66 24 120 24 122 48 Z" fill="#F59E0B"/>
+        <rect x="60" y="45" width="66" height="6" rx="3" fill="#D97706"/>
+        <!-- Cuchara de albañil con mezcla en mano -->
+        <path d="M126 122 L152 108 L146 132 L126 122 Z" fill="#94A3B8"/>
+        <ellipse cx="143" cy="118" rx="7" ry="4" fill="#CBD5E1"/>
+        <rect x="108" y="128" width="22" height="8" rx="4" transform="rotate(-26 108 128)" fill="#B45309"/>
+        <circle cx="112" cy="138" r="10" fill="#A66B36"/>
       </svg>`;
 
-    // 4. Sofía Herrera (Electricista / Instalaciones)
+    // 4. Sofía Herrera (Electricista e Instalaciones) — Silla de ruedas, suéter verde, foco LED encendido, multímetro y destornillador aislado
     case 'sofia':
       return `
       <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
@@ -133,52 +163,122 @@ function getAvatarSVG(type, sizeClass = 'w-full h-full') {
           </linearGradient>
         </defs>
         <circle cx="100" cy="100" r="100" fill="url(#bgSofia)"/>
-        <rect x="66" y="28" width="52" height="90" rx="16" fill="#2A2A2D"/>
-        <ellipse cx="44" cy="126" rx="22" ry="34" transform="rotate(-12 44 126)" fill="#E08B32"/>
-        <path d="M46 106 C50 80 76 72 108 72 C142 72 168 84 172 116 L172 178 L46 178 Z" fill="url(#sweaterSofia)"/>
-        <path d="M56 172 L162 172 L162 200 L56 200 Z" fill="#2448B3"/>
-        <rect x="92" y="64" width="18" height="14" rx="6" fill="#F2C9A8"/>
-        <rect x="82" y="28" width="38" height="42" rx="18" fill="#F9D5B8"/>
-        <path d="M82 42 C82 24 118 24 120 42 C110 36 94 36 82 42 Z" fill="#C47D3B"/>
-        <path d="M84 48 C70 60 66 86 72 104 C80 108 90 98 92 84 Z" fill="#C47D3B"/>
-        <circle cx="94" cy="48" r="2.2" fill="#2D2016"/>
-        <circle cx="108" cy="48" r="2.2" fill="#2D2016"/>
-        <path d="M96 58 Q101 62 106 58" fill="none" stroke="#8C5B3C" stroke-width="2" stroke-linecap="round"/>
-        <path d="M86 122 L134 118 L128 170 L92 170 Z" fill="#E3972D"/>
-        <rect x="98" y="96" width="16" height="26" rx="8" fill="#F7E6B7"/>
-        <path d="M122 120 L132 94 M126 120 L140 100" stroke="#3B8C45" stroke-width="4" stroke-linecap="round"/>
-        <rect x="44" y="156" width="54" height="12" rx="6" fill="#2B2B2E"/>
-        <circle cx="106" cy="146" r="8" fill="#2B2B2E"/>
-        <circle cx="106" cy="158" r="10" fill="#F9D5B8"/>
+        <!-- Foco LED encendido arriba a la derecha -->
+        <circle cx="154" cy="54" r="15" fill="#FDE047" opacity="0.35"/>
+        <circle cx="154" cy="54" r="10" fill="#FACC15"/>
+        <rect x="149" y="64" width="10" height="6" rx="2" fill="#64748B"/>
+        <path d="M154 32 V36 M174 54 H170 M168 40 L165 43 M140 40 L143 43" stroke="#EAB308" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Respaldo silla de ruedas -->
+        <rect x="64" y="34" width="52" height="92" rx="16" fill="#2A2A2D"/>
+        <!-- Cuerpo suéter verde -->
+        <path d="M44 108 C48 82 74 74 106 74 C140 74 166 86 170 118 L170 178 L44 178 Z" fill="url(#sweaterSofia)"/>
+        <!-- Pantalón azul sentado -->
+        <path d="M54 172 L160 172 L160 200 L54 200 Z" fill="#2448B3"/>
+        <!-- Rostro y cuello -->
+        <rect x="90" y="66" width="18" height="14" rx="6" fill="#F2C9A8"/>
+        <rect x="80" y="30" width="38" height="42" rx="18" fill="#F9D5B8"/>
+        <!-- Cabello castaño con coleta lateral -->
+        <path d="M80 44 C80 26 116 26 118 44 C108 38 92 38 80 44 Z" fill="#C47D3B"/>
+        <path d="M82 50 C68 62 64 88 70 106 C78 110 88 100 90 86 Z" fill="#C47D3B"/>
+        <!-- Ojos y sonrisa -->
+        <circle cx="92" cy="50" r="2.2" fill="#2D2016"/>
+        <circle cx="106" cy="50" r="2.2" fill="#2D2016"/>
+        <path d="M94 60 Q99 64 104 60" fill="none" stroke="#8C5B3C" stroke-width="2" stroke-linecap="round"/>
+        <!-- Multímetro digital amarillo en mano -->
+        <rect x="92" y="114" width="34" height="50" rx="7" fill="#F59E0B"/>
+        <rect x="98" y="121" width="22" height="14" rx="3" fill="#DCFCE7"/>
+        <circle cx="109" cy="147" r="7" fill="#1F2937"/>
+        <line x1="109" y1="147" x2="113" y2="143" stroke="#F8FAFC" stroke-width="2" stroke-linecap="round"/>
+        <!-- Cables rojo y negro del multímetro -->
+        <path d="M126 146 C144 146 150 132 146 118" fill="none" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+        <path d="M126 156 C148 160 160 144 156 126" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+        <!-- Destornillador aislado en mano derecha -->
+        <rect x="142" y="100" width="8" height="22" rx="4" fill="#DC2626"/>
+        <line x1="146" y1="100" x2="146" y2="82" stroke="#94A3B8" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Apoyabrazos silla de ruedas -->
+        <rect x="42" y="156" width="48" height="12" rx="6" fill="#2B2B2E"/>
+        <circle cx="92" cy="156" r="9" fill="#F9D5B8"/>
       </svg>`;
 
-    // 5. Mateo Cruz (Carpintero adicional)
+    // 5. Mateo Cruz (Carpintero de puertas) — Puerta de madera atrás, mandil azul, martillo y flexómetro amarillo
     case 'mateo':
       return `
       <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="100" cy="100" r="100" fill="#D9E6F7"/>
-        <path d="M36 146 C44 112 72 106 100 106 C128 106 156 112 164 146 L164 200 L36 200 Z" fill="#B55B34"/>
-        <rect x="74" y="116" width="52" height="84" rx="10" fill="#3B4D6B"/>
-        <rect x="88" y="88" width="24" height="22" rx="10" fill="#E5B18A"/>
-        <circle cx="100" cy="68" r="28" fill="#EBB994"/>
-        <path d="M72 62 C72 34 128 34 128 62 C116 52 84 52 72 62 Z" fill="#3D2B24"/>
-        <circle cx="90" cy="68" r="2.6" fill="#2A1D18"/>
-        <circle cx="110" cy="68" r="2.6" fill="#2A1D18"/>
-        <path d="M92 80 Q100 86 108 80" fill="none" stroke="#5A392B" stroke-width="2.5" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="bgMateo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#DCE9FA"/>
+            <stop offset="100%" stop-color="#BBD3F2"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgMateo)"/>
+        <!-- Puerta de madera recién restaurada al fondo izquierdo -->
+        <rect x="16" y="42" width="46" height="114" rx="5" fill="#B6723B"/>
+        <rect x="23" y="52" width="32" height="36" rx="3" fill="#9A5B2A"/>
+        <rect x="23" y="96" width="32" height="44" rx="3" fill="#9A5B2A"/>
+        <circle cx="54" cy="96" r="3.5" fill="#F59E0B"/>
+        <!-- Camisa terracota y mandil azul de carpintero -->
+        <path d="M32 144 C42 110 70 104 100 104 C130 104 158 110 168 144 L168 200 L32 200 Z" fill="#B55B34"/>
+        <rect x="70" y="116" width="60" height="84" rx="10" fill="#3B4D6B"/>
+        <rect x="82" y="148" width="36" height="20" rx="5" fill="#2A3852"/>
+        <!-- Cuello y rostro -->
+        <rect x="88" y="86" width="24" height="22" rx="10" fill="#E5B18A"/>
+        <circle cx="100" cy="66" r="27" fill="#EBB994"/>
+        <!-- Lápiz amarillo de carpintero detrás de la oreja -->
+        <rect x="122" y="52" width="18" height="4.5" rx="2" transform="rotate(-24 122 52)" fill="#FACC15"/>
+        <!-- Cabello castaño oscuro -->
+        <path d="M72 60 C72 32 128 32 128 60 C116 50 84 50 72 60 Z" fill="#3D2B24"/>
+        <circle cx="90" cy="66" r="2.6" fill="#2A1D18"/>
+        <circle cx="110" cy="66" r="2.6" fill="#2A1D18"/>
+        <path d="M92 78 Q100 84 108 78" fill="none" stroke="#5A392B" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Martillo en mano derecha -->
+        <rect x="144" y="102" width="9" height="48" rx="4" transform="rotate(14 144 102)" fill="#C2814B"/>
+        <path d="M136 90 H168 C172 90 174 96 170 102 H138 C134 102 134 90 136 90 Z" transform="rotate(14 152 96)" fill="#475569"/>
+        <circle cx="144" cy="144" r="10" fill="#EBB994"/>
+        <!-- Flexómetro amarillo en bolsillo/mano izquierda -->
+        <rect x="52" y="142" width="26" height="24" rx="7" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+        <circle cx="65" cy="154" r="5" fill="#1F2937"/>
       </svg>`;
 
-    // 6. Lucía Paredes (Electricista adicional)
+    // 6. Lucía Paredes (Técnica Electricista) — Casco amarillo, guantes aislantes, pinzas y foco encendido
     case 'lucia':
       return `
       <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="100" cy="100" r="100" fill="#E8DEF8"/>
-        <path d="M36 146 C44 112 72 106 100 106 C128 106 156 112 164 146 L164 200 L36 200 Z" fill="#65558F"/>
-        <rect x="88" y="88" width="24" height="22" rx="10" fill="#D99B72"/>
-        <circle cx="100" cy="68" r="28" fill="#E3A67D"/>
-        <path d="M70 68 C70 32 130 32 130 68 C130 84 124 94 118 96 L118 60 C108 50 92 50 82 60 L82 96 C76 94 70 84 70 68 Z" fill="#2B2138"/>
-        <circle cx="90" cy="68" r="2.6" fill="#241914"/>
-        <circle cx="110" cy="68" r="2.6" fill="#241914"/>
-        <path d="M92 80 Q100 86 108 80" fill="none" stroke="#5A392B" stroke-width="2.5" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="bgLucia" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#EDE4FA"/>
+            <stop offset="100%" stop-color="#D7C7F2"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgLucia)"/>
+        <!-- Centro de carga / tablero eléctrico al fondo izquierdo -->
+        <rect x="18" y="66" width="38" height="58" rx="6" fill="#64748B"/>
+        <rect x="24" y="74" width="26" height="42" rx="3" fill="#CBD5E1"/>
+        <rect x="29" y="82" width="16" height="6" rx="1.5" fill="#1E293B"/>
+        <rect x="29" y="92" width="16" height="6" rx="1.5" fill="#1E293B"/>
+        <rect x="29" y="102" width="16" height="6" rx="1.5" fill="#EF4444"/>
+        <!-- Rayo brillante amarillo a la derecha -->
+        <path d="M164 44 L148 70 H160 L152 92 L174 62 H161 L164 44 Z" fill="#FACC15"/>
+        <!-- Uniforme morado técnico con cinturón de herramientas -->
+        <path d="M30 144 C40 110 70 104 100 104 C130 104 160 110 170 144 L170 200 L30 200 Z" fill="#65558F"/>
+        <rect x="52" y="162" width="96" height="12" rx="4" fill="#3B2E58"/>
+        <rect x="92" y="160" width="16" height="16" rx="3" fill="#FACC15"/>
+        <!-- Cuello y rostro -->
+        <rect x="88" y="86" width="24" height="22" rx="10" fill="#D99B72"/>
+        <circle cx="100" cy="68" r="26" fill="#E3A67D"/>
+        <!-- Cabello oscuro bob -->
+        <path d="M72 68 C72 34 128 34 128 68 C128 84 122 94 116 96 L116 60 C108 50 92 50 84 60 L84 96 C78 94 72 84 72 68 Z" fill="#2B2138"/>
+        <!-- Casco amarillo de electricista -->
+        <path d="M70 54 C72 26 128 26 130 54 Z" fill="#FACC15"/>
+        <rect x="66" y="51" width="68" height="6" rx="3" fill="#EAB308"/>
+        <!-- Ojos y sonrisa -->
+        <circle cx="90" cy="69" r="2.6" fill="#241914"/>
+        <circle cx="110" cy="69" r="2.6" fill="#241914"/>
+        <path d="M92 81 Q100 86 108 81" fill="none" stroke="#5A392B" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Pinzas de electricista con mango rojo/amarillo -->
+        <path d="M142 128 L154 104 L162 108 L152 132 Z" fill="#475569"/>
+        <path d="M138 130 L132 154 M152 132 L162 154" stroke="#EF4444" stroke-width="6.5" stroke-linecap="round"/>
+        <!-- Guante aislante amarillo -->
+        <circle cx="146" cy="146" r="11" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>
       </svg>`;
 
     // 7. Javier Ramírez (Pintor e Impermeabilizante)
@@ -287,7 +387,7 @@ function getAvatarSVG(type, sizeClass = 'w-full h-full') {
         <path d="M86 78 Q100 72 114 78 Q100 84 86 78 Z" fill="#4A4E59"/>
       </svg>`;
 
-    // 10. Diana Ortiz (Plomera y Gas)
+    // 10. Diana Ortiz (Plomera y Gas) — Chaleco de trabajo, llave Stillson roja, tubería de cobre y llama azul de gas
     case 'diana':
       return `
       <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
@@ -298,6 +398,12 @@ function getAvatarSVG(type, sizeClass = 'w-full h-full') {
           </linearGradient>
         </defs>
         <circle cx="100" cy="100" r="100" fill="url(#bgDiana)"/>
+        <!-- Tubería de cobre y válvula de gas a la izquierda -->
+        <path d="M22 150 V106 C22 96 30 90 40 90 H54" fill="none" stroke="#D97736" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="38" cy="90" r="7" fill="#EAB308"/>
+        <!-- Llama azul de gas limpia arriba izquierda -->
+        <path d="M38 56 C38 56 48 67 48 74 C48 80 43.5 84 38 84 C32.5 84 28 80 28 74 C28 67 38 56 38 56 Z" fill="#2563EB"/>
+        <path d="M38 66 C38 66 43 72 43 76 C43 79 40.8 81 38 81 C35.2 81 33 79 33 76 C33 72 38 66 38 66 Z" fill="#93C5FD"/>
         <!-- Cabello rizado oscuro atrás -->
         <circle cx="72" cy="68" r="18" fill="#2A1E2E"/>
         <circle cx="128" cy="68" r="18" fill="#2A1E2E"/>
@@ -316,6 +422,13 @@ function getAvatarSVG(type, sizeClass = 'w-full h-full') {
         <circle cx="91" cy="68" r="2.5" fill="#1F1614"/>
         <circle cx="109" cy="68" r="2.5" fill="#1F1614"/>
         <path d="M92 78 Q100 84 108 78" fill="none" stroke="#6B3B28" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Llave Stillson roja de plomería en mano derecha -->
+        <g transform="rotate(18 152 128)">
+          <rect x="148" y="102" width="11" height="58" rx="5" fill="#DC2626"/>
+          <path d="M142 84 H166 V98 H158 V92 H148 V102 H142 Z" fill="#475569"/>
+          <rect x="145" y="100" width="16" height="7" rx="2" fill="#64748B"/>
+        </g>
+        <circle cx="148" cy="146" r="10" fill="#E6AB84"/>
       </svg>`;
 
     // Avatar de cliente que recomienda
