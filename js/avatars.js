@@ -181,6 +181,143 @@ function getAvatarSVG(type, sizeClass = 'w-full h-full') {
         <path d="M92 80 Q100 86 108 80" fill="none" stroke="#5A392B" stroke-width="2.5" stroke-linecap="round"/>
       </svg>`;
 
+    // 7. Javier Ramírez (Pintor e Impermeabilizante)
+    case 'javier':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgJavier" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#A8D8F0"/>
+            <stop offset="100%" stop-color="#76B7DC"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgJavier)"/>
+        <!-- Rodillo de pintura -->
+        <rect x="142" y="54" width="32" height="16" rx="7" fill="#FFD166" transform="rotate(-14 142 54)"/>
+        <path d="M158 68 L148 118" stroke="#4A5568" stroke-width="5" stroke-linecap="round"/>
+        <rect x="141" y="114" width="12" height="28" rx="5" fill="#E05A47" transform="rotate(10 141 114)"/>
+        <!-- Camisa celeste y overol blanco de pintor -->
+        <path d="M26 142 C36 110 66 104 100 104 C134 104 164 110 174 142 L174 200 L26 200 Z" fill="#3B82C4"/>
+        <rect x="64" y="122" width="72" height="78" rx="12" fill="#F8FAFC"/>
+        <rect x="68" y="106" width="12" height="32" rx="4" fill="#F8FAFC"/>
+        <rect x="120" y="106" width="12" height="32" rx="4" fill="#F8FAFC"/>
+        <circle cx="74" cy="128" r="3" fill="#CBD5E1"/>
+        <circle cx="126" cy="128" r="3" fill="#CBD5E1"/>
+        <!-- Salpicaduras discretas de pintura -->
+        <circle cx="84" cy="156" r="4" fill="#FFD166"/>
+        <circle cx="112" cy="166" r="3" fill="#65558F"/>
+        <circle cx="96" cy="146" r="2.5" fill="#52B788"/>
+        <!-- Cuello y rostro -->
+        <rect x="88" y="84" width="24" height="22" rx="10" fill="#C98A5B"/>
+        <circle cx="100" cy="68" r="27" fill="#D89A6C"/>
+        <!-- Barba suave -->
+        <path d="M76 72 C78 92 122 92 124 72 C116 84 84 84 76 72 Z" fill="#3E2B22"/>
+        <!-- Gorra de pintor -->
+        <path d="M72 56 C74 34 126 34 128 56 Z" fill="#F8FAFC"/>
+        <rect x="70" y="52" width="66" height="8" rx="4" fill="#E2E8F0"/>
+        <!-- Ojos y sonrisa -->
+        <circle cx="90" cy="66" r="2.6" fill="#231712"/>
+        <circle cx="110" cy="66" r="2.6" fill="#231712"/>
+        <path d="M92 77 Q100 83 108 77" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>`;
+
+    // 8. Carmen Delgado (Jardinera y Paisajismo)
+    case 'carmen':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgCarmen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FAD4C0"/>
+            <stop offset="100%" stop-color="#F2B496"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgCarmen)"/>
+        <!-- Hojas decorativas -->
+        <ellipse cx="40" cy="126" rx="12" ry="22" transform="rotate(-24 40 126)" fill="#40916C"/>
+        <ellipse cx="162" cy="120" rx="11" ry="20" transform="rotate(22 162 120)" fill="#52B788"/>
+        <!-- Camisa crema y mandil verde oliva -->
+        <path d="M28 144 C38 112 68 106 100 106 C132 106 162 112 172 144 L172 200 L28 200 Z" fill="#FFF8EE"/>
+        <path d="M64 118 L136 118 L142 200 L58 200 Z" fill="#3A7D44"/>
+        <rect x="78" y="148" width="44" height="24" rx="8" fill="#2D6A37"/>
+        <!-- Trenzas oscuras -->
+        <circle cx="70" cy="96" r="10" fill="#2C1D18"/>
+        <circle cx="130" cy="96" r="10" fill="#2C1D18"/>
+        <!-- Cuello y rostro -->
+        <rect x="89" y="86" width="22" height="20" rx="9" fill="#BA7B4D"/>
+        <circle cx="100" cy="68" r="26" fill="#C9895B"/>
+        <!-- Sombrero de paja -->
+        <ellipse cx="100" cy="48" rx="46" ry="11" fill="#E9C46A"/>
+        <path d="M70 46 C74 22 126 22 130 46 Z" fill="#F4D58D"/>
+        <rect x="72" y="42" width="56" height="5" rx="2.5" fill="#C95232"/>
+        <!-- Ojos y sonrisa -->
+        <circle cx="90" cy="67" r="2.5" fill="#231610"/>
+        <circle cx="110" cy="67" r="2.5" fill="#231610"/>
+        <path d="M91 78 Q100 84 109 78" fill="none" stroke="#5E351F" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>`;
+
+    // 9. Héctor Soto (Herrero y Cerrajero)
+    case 'hector':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgHector" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F2C894"/>
+            <stop offset="100%" stop-color="#D99B58"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgHector)"/>
+        <!-- Llave metálica grande a la derecha -->
+        <circle cx="160" cy="96" r="13" fill="none" stroke="#475569" stroke-width="6"/>
+        <path d="M160 109 L160 156 M160 140 L172 140 M160 150 L170 150" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+        <!-- Camisa mezclilla y mandil de cuero -->
+        <path d="M24 142 C36 108 66 104 100 104 C134 104 164 108 176 142 L176 200 L24 200 Z" fill="#3B5B8A"/>
+        <path d="M64 122 L136 122 L144 200 L56 200 Z" fill="#5C3A21"/>
+        <!-- Cuello y rostro -->
+        <rect x="88" y="84" width="24" height="22" rx="10" fill="#B5754A"/>
+        <circle cx="100" cy="66" r="27" fill="#C48356"/>
+        <!-- Cabello canoso en los lados -->
+        <path d="M72 60 C72 34 128 34 128 60 C118 48 82 48 72 60 Z" fill="#4A4E59"/>
+        <!-- Lentes -->
+        <rect x="80" y="60" width="16" height="11" rx="4" fill="#FFFFFF" fill-opacity="0.35" stroke="#2D3748" stroke-width="2.4"/>
+        <rect x="104" y="60" width="16" height="11" rx="4" fill="#FFFFFF" fill-opacity="0.35" stroke="#2D3748" stroke-width="2.4"/>
+        <line x1="96" y1="65" x2="104" y2="65" stroke="#2D3748" stroke-width="2.4"/>
+        <circle cx="88" cy="65" r="2.2" fill="#1A202C"/>
+        <circle cx="112" cy="65" r="2.2" fill="#1A202C"/>
+        <!-- Bigote amigable -->
+        <path d="M86 78 Q100 72 114 78 Q100 84 86 78 Z" fill="#4A4E59"/>
+      </svg>`;
+
+    // 10. Diana Ortiz (Plomera y Gas)
+    case 'diana':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgDiana" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#C7EAE4"/>
+            <stop offset="100%" stop-color="#8FD3C7"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgDiana)"/>
+        <!-- Cabello rizado oscuro atrás -->
+        <circle cx="72" cy="68" r="18" fill="#2A1E2E"/>
+        <circle cx="128" cy="68" r="18" fill="#2A1E2E"/>
+        <circle cx="76" cy="90" r="14" fill="#2A1E2E"/>
+        <circle cx="124" cy="90" r="14" fill="#2A1E2E"/>
+        <!-- Polo coral y chaleco de trabajo -->
+        <path d="M28 144 C38 112 68 106 100 106 C132 106 162 112 172 144 L172 200 L28 200 Z" fill="#E76F51"/>
+        <path d="M58 114 L84 114 L84 200 L52 200 Z" fill="#264653"/>
+        <path d="M116 114 L142 114 L148 200 L116 200 Z" fill="#264653"/>
+        <!-- Cuello y rostro -->
+        <rect x="89" y="86" width="22" height="20" rx="9" fill="#D99B72"/>
+        <circle cx="100" cy="68" r="25" fill="#E6AB84"/>
+        <!-- Cabello arriba -->
+        <path d="M74 62 C76 34 124 34 126 62 C114 48 86 48 74 62 Z" fill="#2A1E2E"/>
+        <!-- Ojos y sonrisa -->
+        <circle cx="91" cy="68" r="2.5" fill="#1F1614"/>
+        <circle cx="109" cy="68" r="2.5" fill="#1F1614"/>
+        <path d="M92 78 Q100 84 108 78" fill="none" stroke="#6B3B28" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>`;
+
     // Avatar de cliente que recomienda
     case 'client_blue':
       return `

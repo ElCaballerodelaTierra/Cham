@@ -39,17 +39,48 @@ const CATEGORIES = [
       <rect x="18" y="11" width="11" height="4.5" rx="1"/>
       <path d="M10.5 7.5L14.5 13.5L10.5 16.5L6.5 13.5L10.5 7.5Z"/>
     </svg>`
+  },
+  {
+    id: 'pintura',
+    label: 'Pintura',
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="7" y="8" width="18" height="7" rx="2.5" fill="currentColor" stroke="none"/>
+      <path d="M25 11.5H28V16.5L18 19.5V22.5"/>
+      <rect x="15.5" y="22.5" width="5" height="7.5" rx="2" fill="currentColor" stroke="none"/>
+    </svg>`
+  },
+  {
+    id: 'jardineria',
+    label: 'Jardinería',
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 29V15"/>
+      <path d="M18 21C18 14 23 9 29 9C29 15 24.5 21 18 21Z" fill="currentColor" stroke="none"/>
+      <path d="M18 18C18 12.5 13.5 8.5 8 8.5C8 14 12 18 18 18Z" fill="currentColor" stroke="none" opacity="0.88"/>
+      <path d="M12 29H24"/>
+    </svg>`
+  },
+  {
+    id: 'herreria',
+    label: 'Herrería',
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="13" cy="14" r="5.5"/>
+      <path d="M17.2 18.2L27.5 28.5"/>
+      <path d="M23.5 24.5L26.5 21.5"/>
+      <path d="M26 27L29 24"/>
+    </svg>`
   }
 ];
 
+const DEFAULT_EXTRA_TRADE_ICON = `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 7L20.8 13.5L28 14.3L22.6 19L24.2 26L18 22.3L11.8 26L13.4 19L8 14.3L15.2 13.5L18 7Z" fill="currentColor" stroke="none"/>
+</svg>`;
+
 const EXTRA_TRADES = [
-  { id: 'pintura', label: 'Pintura' },
-  { id: 'jardineria', label: 'Jardinería' },
-  { id: 'herreria', label: 'Herrería' },
   { id: 'cerrajeria', label: 'Cerrajería' },
   { id: 'limpieza', label: 'Limpieza' },
   { id: 'mecanica', label: 'Mecánica' },
   { id: 'clima', label: 'Aire acondicionado' },
+  { id: 'tapiceria', label: 'Tapicería' },
   { id: 'otro', label: 'Otro...' }
 ];
 
@@ -256,6 +287,160 @@ const INITIAL_DATA = {
           rating: 5,
           dateLabel: 'Reciente',
           text: 'Instaló lámparas LED y revisó el centro de carga en una tarde.'
+        }
+      ]
+    },
+    {
+      id: 'javier',
+      name: 'Javier Ramírez',
+      nickname: 'Don Javi',
+      trade: 'Pintor e Impermeabilizante',
+      zone: 'Colonia Narvarte',
+      category: 'pintura',
+      bio: 'Pintura interior y exterior, acabados en pasta, resanes finos e impermeabilización garantizada sin manchar muebles.',
+      availability: 'Lun – Sáb · 8:30 a 18:00',
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 19.3948,
+      lng: -99.1528,
+      rating: 4.7,
+      reviewCount: 3,
+      avatar: 'javier',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_blue',
+          author: 'Mariana V.',
+          rating: 5,
+          dateLabel: 'Hace 3 días',
+          text: 'Pintó toda la sala y comedor en un fin de semana, cubrió cada mueble y dejó impecable.'
+        },
+        {
+          clientAvatar: 'client_alt',
+          author: 'Arturo S.',
+          rating: 5,
+          dateLabel: 'Hace 1 semana',
+          text: 'Impermeabilizó la azotea antes de lluvias y cero goteras desde entonces.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Laura G.',
+          rating: 4,
+          dateLabel: 'Hace 2 semanas',
+          text: 'Muy puntual y cumplidor con el presupuesto acordado.'
+        }
+      ]
+    },
+    {
+      id: 'carmen',
+      name: 'Carmen Delgado',
+      nickname: 'Carmi',
+      trade: 'Jardinera y Paisajismo',
+      zone: 'Coyoacán',
+      category: 'jardineria',
+      bio: 'Diseño y cuidado de jardines, poda profesional, huertos en casa, riego por goteo y recuperación de plantas.',
+      availability: 'Mar – Dom · 8:00 a 16:00',
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 19.3467,
+      lng: -99.1617,
+      rating: 5.0,
+      reviewCount: 2,
+      avatar: 'carmen',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_alt',
+          author: 'Beatriz H.',
+          rating: 5,
+          dateLabel: 'Hace 4 días',
+          text: 'Revivió las plantas de mi terraza y nos armó un huerto de hierbas precioso.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Daniel P.',
+          rating: 5,
+          dateLabel: 'Hace 2 semanas',
+          text: 'Sabe muchísimo de plantas y siempre deja todo barrido y ordenado.'
+        }
+      ]
+    },
+    {
+      id: 'hector',
+      name: 'Héctor Soto',
+      nickname: 'El Maestro Soto',
+      trade: 'Herrero y Cerrajero',
+      zone: 'Zona Norte',
+      category: 'herreria',
+      bio: 'Fabricación y reparación de portones, protecciones, soldadura eléctrica y cambio de chapas de alta seguridad.',
+      availability: 'Lun – Sáb · 9:00 a 19:00',
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 19.482,
+      lng: -99.126,
+      rating: 4.5,
+      reviewCount: 2,
+      avatar: 'hector',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_blue',
+          author: 'Óscar M.',
+          rating: 5,
+          dateLabel: 'Hace 5 días',
+          text: 'Arregló las bisagras del zaguán y reforzó la chapa en menos de dos horas.'
+        },
+        {
+          clientAvatar: 'client_alt',
+          author: 'Claudia N.',
+          rating: 4,
+          dateLabel: 'Hace 3 semanas',
+          text: 'Trabajo muy sólido y duradero, totalmente de confianza.'
+        }
+      ]
+    },
+    {
+      id: 'diana',
+      name: 'Diana Ortiz',
+      nickname: 'Didi',
+      trade: 'Plomera y Gas',
+      zone: 'Colonia Del Valle',
+      category: 'plomeria',
+      bio: 'Instalación de estufas, boilers de paso, líneas de gas certificadas, llaves mezcladoras y mantenimiento preventivo.',
+      availability: 'Lun – Sáb · 9:00 a 18:30',
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 19.3834,
+      lng: -99.1672,
+      rating: 4.7,
+      reviewCount: 3,
+      avatar: 'diana',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_alt',
+          author: 'Gaby R.',
+          rating: 5,
+          dateLabel: 'Hace 2 días',
+          text: 'Instaló nuestro boiler de paso y revisó todas las conexiones de gas con mucha calma y seguridad.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Eduardo F.',
+          rating: 5,
+          dateLabel: 'Hace 1 semana',
+          text: 'Súper clara para explicar el problema y cobró exactamente lo cotizado.'
+        },
+        {
+          clientAvatar: 'client_alt',
+          author: 'Paola T.',
+          rating: 4,
+          dateLabel: 'Hace 2 semanas',
+          text: 'Excelente atención y puntualidad.'
         }
       ]
     }

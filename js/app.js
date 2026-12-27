@@ -206,13 +206,9 @@ function render() {
 
   const main = document.getElementById('main-content');
   const btnBack = document.getElementById('btn-back');
-  const bottomNav = document.getElementById('bottom-nav');
 
-  const showBack = ['profile', 'saved'].includes(state.view);
+  const showBack = ['profile', 'saved', 'requests', 'updates'].includes(state.view);
   btnBack.classList.toggle('hidden', !showBack);
-
-  const hideBottomNav = state.view === 'profile';
-  bottomNav.classList.toggle('hidden', hideBottomNav);
 
   updateBadgesAndNav();
 
@@ -279,9 +275,9 @@ function updateBadgesAndNav() {
     }
   });
 
-  const reqBadge = document.getElementById('req-badge');
+  const drawerReqBadge = document.getElementById('drawer-req-badge');
   const desktopReqBadge = document.getElementById('desktop-req-badge');
-  [reqBadge, desktopReqBadge].forEach(el => {
+  [drawerReqBadge, desktopReqBadge].forEach(el => {
     if (!el) return;
     if (state.requests.length > 0) {
       el.textContent = state.requests.length;
@@ -292,7 +288,7 @@ function updateBadgesAndNav() {
   });
 
   const hasUnreadUpdates = state.updates.some(u => u.unread);
-  document.getElementById('updates-badge')?.classList.toggle('hidden', !hasUnreadUpdates);
+  document.getElementById('drawer-updates-badge')?.classList.toggle('hidden', !hasUnreadUpdates);
   document.getElementById('desktop-updates-badge')?.classList.toggle('hidden', !hasUnreadUpdates);
   document.getElementById('saved-count-badge').textContent = state.savedWorkerIds.length;
   const desktopSaved = document.getElementById('desktop-saved-badge');
@@ -405,33 +401,64 @@ function renderWorkersGridHTML() {
             ${renderWorkerVisual(worker)}
           </div>
           ${worker.reviewCount > 0 ? `
-            <div class="mt-3 flex items-center justify-center gap-1.5 text-[18px] font-medium text-brand-dark dark:text-brand-d-text">
+            <div class="mt-3 flex items-center justify-center gap-1.5 text-[18px] md:text-[19px] font-semibold text-brand-dark dark:text-brand-d-text">
               <span>${worker.rating.toFixed(1)}</span>
-              <svg class="w-4 h-4 text-brand-primary dark:text-brand-d-primary -mt-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <svg class="w-4 h-4 md:w-5 md:h-5 text-brand-primary dark:text-brand-d-primary -mt-0.5" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
               </svg>
               <span>(${worker.reviewCount})</span>
             </div>
           ` : `
-            <span class="mt-3 inline-block px-2.5 py-0.5 rounded-full bg-brand-accent dark:bg-brand-d-accent text-[11px] font-bold text-brand-primary dark:text-brand-d-primary">
+            <span class="mt-3 inline-block px-3 py-0.5 rounded-full bg-brand-accent dark:bg-brand-d-accent text-xs font-bold text-brand-primary dark:text-brand-d-primary">
               Nuevo en Cham
             </span>
           `}
-          <p class="text-[13px] md:text-[14px] font-bold text-brand-dark dark:text-brand-d-text leading-tight mt-1 truncate w-full max-w-[190px]">
-            ${escapeHtml(worker.name)}
-          </p>
           ${worker.nickname ? `
-            <p class="text-[11px] font-medium text-brand-dark/65 dark:text-brand-d-muted leading-tight truncate w-full max-w-[190px]">“${escapeHtml(worker.nickname)}”</p>
-          ` : ''}
-          <p class="text-xs text-brand-primary/85 dark:text-brand-d-muted leading-tight mt-0.5 truncate w-full max-w-[190px]">${escapeHtml(worker.trade)}</p>
+            <p class="text-[17px] md:text-[18px] font-extrabold text-brand-dark dark:text-brand-d-text leading-snug mt-1 truncate w-full max-w-[210px]">
+              ${escapeHtml(worker.nickname)}
+            </p>
+            <p class="text-[14px] md:text-[15px] font-semibold text-brand-dark/75 dark:text-brand-d-text/80 leading-snug mt-0.5 truncate w-full max-w-[210px]">
+              ${escapeHtml(worker.name)}
+            </p>
+          ` : `
+            <p class="text-[16px] md:text-[17px] font-extrabold text-brand-dark dark:text-brand-d-text leading-snug mt-1 truncate w-full max-w-[210px]">
+              ${escapeHtml(worker.name)}
+            </p>
+          `}
+          <p class="text-[13px] md:text-[14px] font-medium text-brand-primary dark:text-brand-d-primary leading-snug mt-0.5 truncate w-full max-w-[210px]">
+            ${escapeHtml(worker.trade)}
+          </p>
         </button>
       `).join('')}
     </div>
   `;
 }
 
+function getExploreCategories() {
+  const list = [...CATEGORIES];
+  const seen = new Set(list.map(c => c.id));
+
+  state.workers.forEach(w => {
+    const catId = (w.category || '').trim();
+    if (!catId || seen.has(catId)) return;
+    seen.add(catId);
+    const knownExtra = EXTRA_TRADES.find(t => t.id === catId);
+    const fallbackLabel = knownExtra
+      ? knownExtra.label
+      : (w.trade ? w.trade.split(' ')[0] : catId.charAt(0).toUpperCase() + catId.slice(1));
+    list.push({
+      id: catId,
+      label: fallbackLabel,
+      icon: DEFAULT_EXTRA_TRADE_ICON
+    });
+  });
+
+  return list;
+}
+
 function renderExploreView() {
-  const activeCatObj = CATEGORIES.find(c => c.id === state.selectedCategory);
+  const exploreCategories = getExploreCategories();
+  const activeCatObj = exploreCategories.find(c => c.id === state.selectedCategory);
 
   return `
     <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 lg:px-10 pt-5 lg:pt-7 pb-10 flex flex-col min-h-full justify-between view-enter">
@@ -457,45 +484,59 @@ function renderExploreView() {
           </div>
         </div>
 
-        <!-- 4 oficios principales centrados debajo del buscador -->
-        <div class="grid grid-cols-4 gap-3 sm:gap-6 max-w-md mx-auto mb-5 lg:mb-6">
-          ${CATEGORIES.map(cat => {
-            const isSelected = state.selectedCategory === cat.id;
-            return `
-              <button onclick="toggleCategory('${cat.id}')" aria-label="${cat.label}"
-                class="flex flex-col items-center gap-1.5 group focus:outline-none">
-                <div class="w-[62px] h-[62px] md:w-[68px] md:h-[68px] rounded-full bg-brand-primary dark:bg-brand-d-cta dark:ring-1 dark:ring-white/10 flex items-center justify-center shadow-sm group-hover:opacity-95 group-active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : ''}">
-                  ${cat.icon}
-                </div>
-                <span class="text-[11px] md:text-xs font-semibold ${isSelected ? 'text-brand-primary dark:text-brand-d-primary' : 'text-brand-dark/80 dark:text-brand-d-muted'} leading-tight text-center">${cat.label}</span>
-              </button>
-            `;
-          }).join('')}
+        <!-- Botones principales de oficios: exactamente 4 visibles y simétricos en móvil (deslizables), todos centrados en escritorio -->
+        <div class="mb-4 lg:mb-6">
+          <div id="trades-rail" onscroll="syncTradesRailDots(this)"
+            class="flex flex-nowrap items-start md:justify-center md:gap-7 overflow-x-auto no-scrollbar snap-x snap-mandatory py-1.5">
+            ${exploreCategories.map(cat => {
+    const isSelected = state.selectedCategory === cat.id;
+    return `
+                <button onclick="toggleCategory('${escapeHtml(cat.id)}')" aria-label="${escapeHtml(cat.label)}"
+                  class="flex flex-col items-center gap-1.5 w-1/4 md:w-auto shrink-0 snap-start px-1 md:px-0 group focus:outline-none">
+                  <div class="w-[62px] h-[62px] sm:w-[66px] sm:h-[66px] md:w-[68px] md:h-[68px] rounded-full bg-brand-primary dark:bg-brand-d-cta dark:ring-1 dark:ring-white/10 flex items-center justify-center shadow-sm group-hover:opacity-95 group-active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : ''}">
+                    ${cat.icon}
+                  </div>
+                  <span class="text-[11px] md:text-xs font-semibold ${isSelected ? 'text-brand-primary dark:text-brand-d-primary' : 'text-brand-dark/80 dark:text-brand-d-muted'} leading-tight text-center truncate w-full">${escapeHtml(cat.label)}</span>
+                </button>
+              `;
+  }).join('')}
+          </div>
+
+          <!-- Indicador discreto en móvil para deslizar a más oficios -->
+          ${exploreCategories.length > 4 ? `
+            <div class="flex md:hidden items-center justify-center gap-1.5 mt-1.5">
+              <button type="button" onclick="scrollTradesRail(0)" aria-label="Ver primeros oficios"
+                class="trades-rail-dot h-1.5 w-4 rounded-full bg-brand-primary dark:bg-brand-d-primary transition-all duration-200"></button>
+              <button type="button" onclick="scrollTradesRail(1)" aria-label="Ver más oficios"
+                class="trades-rail-dot h-1.5 w-1.5 rounded-full bg-purple-200 dark:bg-brand-d-border transition-all duration-200"></button>
+            </div>
+          ` : ''}
         </div>
 
-        <!-- Chips de ordenamiento centrados -->
-        <div class="flex flex-col items-center justify-center gap-2 mb-6">
-          <div class="flex items-center justify-center gap-2 flex-wrap">
+        <!-- Chips de ordenamiento: centrados y completos sin recortarse -->
+        <div class="mb-5 lg:mb-6">
+          <div class="flex flex-nowrap items-center justify-center gap-1.5 sm:gap-2">
             ${[
-              { id: 'default', label: 'Destacados' },
-              { id: 'rating', label: 'Mejor calificados' },
-              { id: 'reviews', label: 'Más recomendados' }
-            ].map(opt => `
+      { id: 'default', label: 'Destacados' },
+      { id: 'rating', label: 'Mejor calificados' },
+      { id: 'reviews', label: 'Más recomendados' }
+    ].map(opt => `
               <button onclick="setSortBy('${opt.id}')"
-                class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap ${
-                  state.sortBy === opt.id
-                    ? 'bg-brand-accent dark:bg-brand-d-accent text-brand-dark dark:text-brand-d-primary'
-                    : 'bg-brand-surface/60 dark:bg-brand-d-surface text-brand-dark/70 dark:text-brand-d-muted hover:bg-brand-surface dark:hover:bg-brand-d-elevated'
-                }">
+                class="px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition whitespace-nowrap shrink-0 ${state.sortBy === opt.id
+        ? 'bg-brand-accent dark:bg-brand-d-accent text-brand-dark dark:text-brand-d-primary'
+        : 'bg-brand-surface/60 dark:bg-brand-d-surface text-brand-dark/70 dark:text-brand-d-muted hover:bg-brand-surface dark:hover:bg-brand-d-elevated'
+      }">
                 ${opt.label}
               </button>
             `).join('')}
           </div>
 
           ${activeCatObj ? `
-            <button onclick="toggleCategory('${activeCatObj.id}')" class="text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:underline">
-              Quitar filtro: ${escapeHtml(activeCatObj.label)} ×
-            </button>
+            <div class="mt-2 text-center">
+              <button onclick="toggleCategory('${activeCatObj.id}')" class="text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:underline">
+                Quitar filtro: ${escapeHtml(activeCatObj.label)} ×
+              </button>
+            </div>
           ` : ''}
         </div>
 
@@ -665,17 +706,20 @@ function renderProfileView() {
             </button>
           </div>
 
-          <h1 class="text-[28px] md:text-[32px] font-bold text-brand-dark dark:text-brand-d-text leading-tight tracking-tight">
-            ${escapeHtml(worker.name)}
-          </h1>
-
           ${worker.nickname ? `
-            <p class="text-sm font-semibold text-brand-dark/65 dark:text-brand-d-muted mt-0.5">
-              Conocido como “${escapeHtml(worker.nickname)}”
+            <h1 class="text-[32px] md:text-[36px] font-extrabold text-brand-dark dark:text-brand-d-text leading-tight tracking-tight">
+              ${escapeHtml(worker.nickname)}
+            </h1>
+            <p class="text-[19px] md:text-[21px] font-semibold text-brand-dark/80 dark:text-brand-d-text/85 mt-0.5">
+              ${escapeHtml(worker.name)}
             </p>
-          ` : ''}
+          ` : `
+            <h1 class="text-[30px] md:text-[34px] font-extrabold text-brand-dark dark:text-brand-d-text leading-tight tracking-tight">
+              ${escapeHtml(worker.name)}
+            </h1>
+          `}
 
-          <p class="text-[18px] font-semibold text-brand-primary dark:text-brand-d-primary mt-1">
+          <p class="text-[18px] md:text-[20px] font-semibold text-brand-primary dark:text-brand-d-primary mt-1">
             ${escapeHtml(worker.trade)}
           </p>
 
@@ -841,9 +885,9 @@ function renderRequestsView() {
       ` : `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           ${state.requests.map(req => {
-            const worker = state.workers.find(w => w.id === req.workerId);
-            const waUrl = worker ? getWhatsAppContactUrl(worker, `Hola ${worker.name}, te envié una solicitud en Cham (${req.urgency}): ${req.description}`) : '';
-            return `
+    const worker = state.workers.find(w => w.id === req.workerId);
+    const waUrl = worker ? getWhatsAppContactUrl(worker, `Hola ${worker.name}, te envié una solicitud en Cham (${req.urgency}): ${req.description}`) : '';
+    return `
               <div class="p-4 rounded-2xl bg-brand-surface/65 dark:bg-brand-d-surface border border-purple-100 dark:border-brand-d-border space-y-2.5">
                 <div class="flex items-center gap-3">
                   ${worker ? `<div class="w-12 h-12 rounded-full overflow-hidden shrink-0 dark:ring-1 dark:ring-white/10">${renderWorkerVisual(worker)}</div>` : ''}
@@ -877,7 +921,7 @@ function renderRequestsView() {
                 </div>
               </div>
             `;
-          }).join('')}
+  }).join('')}
         </div>
       `}
     </div>
@@ -925,10 +969,13 @@ function renderSavedView() {
               class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-brand-surface/60 dark:bg-brand-d-surface dark:border dark:border-brand-d-border hover:bg-brand-surface dark:hover:bg-brand-d-elevated transition text-left">
               <div class="w-14 h-14 rounded-full overflow-hidden shrink-0 dark:ring-1 dark:ring-white/10">${renderWorkerVisual(w)}</div>
               <div class="flex-1 min-w-0">
-                <h4 class="font-bold text-sm text-brand-dark dark:text-brand-d-text truncate">
-                  ${escapeHtml(w.name)} ${w.nickname ? `<span class="font-normal text-brand-dark/65 dark:text-brand-d-muted">“${escapeHtml(w.nickname)}”</span>` : ''}
-                </h4>
-                <p class="text-xs text-brand-primary dark:text-brand-d-primary font-medium truncate">${escapeHtml(w.trade)}</p>
+                ${w.nickname ? `
+                  <h4 class="font-extrabold text-base text-brand-dark dark:text-brand-d-text truncate">${escapeHtml(w.nickname)}</h4>
+                  <p class="text-sm font-semibold text-brand-dark/75 dark:text-brand-d-text/80 truncate">${escapeHtml(w.name)}</p>
+                ` : `
+                  <h4 class="font-extrabold text-base text-brand-dark dark:text-brand-d-text truncate">${escapeHtml(w.name)}</h4>
+                `}
+                <p class="text-sm text-brand-primary dark:text-brand-d-primary font-medium truncate">${escapeHtml(w.trade)}</p>
                 <p class="text-xs text-brand-dark/70 dark:text-brand-d-muted mt-0.5 truncate">
                   ${w.reviewCount > 0 ? `${w.rating.toFixed(1)} ★ (${w.reviewCount})` : 'Nuevo en Cham'}${w.zone ? ` · ${escapeHtml(w.zone)}` : ''}
                 </p>
@@ -987,11 +1034,10 @@ function selectUrgency(value) {
   state.hireUrgency = value;
   document.querySelectorAll('.urgency-btn').forEach(btn => {
     const active = btn.dataset.urgency === value;
-    btn.className = `urgency-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition ${
-      active
-        ? 'bg-brand-accent dark:bg-brand-d-accent border-brand-primary dark:border-brand-d-primary text-brand-dark dark:text-brand-d-text'
-        : 'bg-white dark:bg-brand-d-elevated border-purple-200 dark:border-brand-d-border text-brand-dark/80 dark:text-brand-d-muted hover:bg-brand-surface dark:hover:bg-brand-d-accent/50'
-    }`;
+    btn.className = `urgency-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition ${active
+      ? 'bg-brand-accent dark:bg-brand-d-accent border-brand-primary dark:border-brand-d-primary text-brand-dark dark:text-brand-d-text'
+      : 'bg-white dark:bg-brand-d-elevated border-purple-200 dark:border-brand-d-border text-brand-dark/80 dark:text-brand-d-muted hover:bg-brand-surface dark:hover:bg-brand-d-accent/50'
+      }`;
   });
 }
 
@@ -1154,8 +1200,8 @@ function renderRegisterTradePicker() {
 
   picker.innerHTML = `
     ${CATEGORIES.map(cat => {
-      const active = state.regTradeId === cat.id && !state.regShowExtraTrades;
-      return `
+    const active = state.regTradeId === cat.id && !state.regShowExtraTrades;
+    return `
         <button type="button" onclick="selectPrimaryTrade('${cat.id}', '${escapeHtml(cat.label)}')"
           class="flex flex-col items-center gap-1 focus:outline-none group">
           <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-brand-primary dark:bg-brand-d-cta flex items-center justify-center shadow-sm transition-all duration-150 ${active ? 'trade-choice-active' : 'opacity-80 group-hover:opacity-100'}">
@@ -1166,7 +1212,7 @@ function renderRegisterTradePicker() {
           </span>
         </button>
       `;
-    }).join('')}
+  }).join('')}
 
     <!-- 5to círculo: + Agregar -->
     <button type="button" onclick="toggleExtraTradesPanel()"
@@ -1195,11 +1241,10 @@ function renderRegisterTradePicker() {
       const selected = state.regTradeId === item.id;
       return `
         <button type="button" onclick="selectExtraTrade('${item.id}', '${escapeHtml(item.label)}')"
-          class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-            selected
-              ? 'bg-brand-primary dark:bg-brand-d-cta text-white border-transparent'
-              : 'bg-white dark:bg-brand-d-surface text-brand-dark dark:text-brand-d-text border-purple-200 dark:border-brand-d-border hover:bg-brand-accent/50 dark:hover:bg-brand-d-accent/50'
-          }">
+          class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${selected
+          ? 'bg-brand-primary dark:bg-brand-d-cta text-white border-transparent'
+          : 'bg-white dark:bg-brand-d-surface text-brand-dark dark:text-brand-d-text border-purple-200 dark:border-brand-d-border hover:bg-brand-accent/50 dark:hover:bg-brand-d-accent/50'
+        }">
           ${escapeHtml(item.label)}
         </button>
       `;
@@ -1405,9 +1450,13 @@ async function submitRegisterWorker(e) {
 
   const avatarByCategory = {
     carpinteria: 'mateo',
-    plomeria: 'maria',
+    plomeria: 'diana',
     electricidad: 'lucia',
-    albanileria: 'rosa'
+    albanileria: 'rosa',
+    pintura: 'javier',
+    jardineria: 'carmen',
+    herreria: 'hector',
+    cerrajeria: 'hector'
   };
 
   let photoUrl = '';
@@ -1563,6 +1612,29 @@ function showToast(message) {
     toast.classList.remove('opacity-100', 'translate-y-0');
     toast.classList.add('opacity-0', 'translate-y-2');
   }, 2600);
+}
+
+// Indicador discreto de páginas en la fila deslizable de oficios (móvil)
+function syncTradesRailDots(el) {
+  const dots = document.querySelectorAll('.trades-rail-dot');
+  if (!dots.length || !el) return;
+  const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
+  const page = el.scrollLeft > maxScroll * 0.4 ? 1 : 0;
+  dots.forEach((dot, idx) => {
+    const active = idx === page;
+    dot.className = `trades-rail-dot h-1.5 rounded-full transition-all duration-200 ${
+      active
+        ? 'w-4 bg-brand-primary dark:bg-brand-d-primary'
+        : 'w-1.5 bg-purple-200 dark:bg-brand-d-border'
+    }`;
+  });
+}
+
+function scrollTradesRail(page) {
+  const rail = document.getElementById('trades-rail');
+  if (!rail) return;
+  const targetLeft = page === 0 ? 0 : rail.clientWidth;
+  rail.scrollTo({ left: targetLeft, behavior: 'smooth' });
 }
 
 // Estado de conexión con Supabase en el menú lateral
