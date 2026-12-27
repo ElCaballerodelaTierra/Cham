@@ -7,10 +7,19 @@
 create table if not exists public.workers (
   id text primary key,
   name text not null check (char_length(trim(name)) >= 2),
+  nickname text,
   trade text not null check (char_length(trim(trade)) >= 2),
   zone text not null default 'Tu comunidad',
-  category text not null check (category in ('carpinteria', 'plomeria', 'electricidad', 'albanileria')),
+  category text not null check (char_length(trim(category)) >= 2),
   avatar text not null default 'lucia',
+  whatsapp text,
+  bio text,
+  availability text not null default 'Lun – Sáb',
+  free_quote boolean not null default false,
+  photo_url text,
+  gallery_urls text[] not null default '{}',
+  lat double precision,
+  lng double precision,
   featured boolean not null default true,
   created_at timestamptz not null default now()
 );

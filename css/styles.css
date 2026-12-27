@@ -1,4 +1,4 @@
-/* Estilos base y comportamiento mobile-first */
+/* Estilos base y comportamiento mobile-first + pantalla completa en escritorio */
 * {
   -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
@@ -8,6 +8,7 @@ html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
   height: 100%;
   background-color: #FFFFFF;
   color: #493B6B;
@@ -23,22 +24,7 @@ html.dark body {
   color-scheme: dark;
 }
 
-@media (min-width: 640px) {
-  body {
-    background-color: #F4F1F8;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  html.dark body {
-    background-color: #0B0911;
-    background-image: radial-gradient(circle at 50% 0%, rgba(124, 105, 179, 0.16), transparent 60%);
-  }
-}
-
-/* Marco móvil estilizado solo en pantallas grandes */
+/* Contenedor principal: 100% del viewport en móvil, tablet y escritorio */
 #app-shell {
   width: 100%;
   height: 100dvh;
@@ -47,29 +33,14 @@ html.dark body {
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  transition: background-color 0.25s ease;
 }
 
 html.dark #app-shell {
   background-color: #14121B;
 }
 
-@media (min-width: 640px) {
-  #app-shell {
-    max-width: 412px;
-    height: 820px;
-    max-height: 94vh;
-    min-height: 760px;
-    border-radius: 36px;
-    box-shadow: 0 24px 60px rgba(73, 59, 107, 0.16), 0 0 0 6px #D7D0DF;
-  }
-
-  html.dark #app-shell {
-    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 6px #2D273E;
-  }
-}
-
-/* Ocultar scrollbar en áreas desplazables */
+/* Ocultar scrollbar en áreas desplazables móviles */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -77,6 +48,32 @@ html.dark #app-shell {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Scrollbar sutil en escritorio */
+@media (min-width: 1024px) {
+  #main-content {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(101, 85, 143, 0.3) transparent;
+  }
+
+  #main-content::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+  }
+
+  #main-content::-webkit-scrollbar-thumb {
+    background-color: rgba(101, 85, 143, 0.3);
+    border-radius: 9999px;
+  }
+
+  html.dark #main-content {
+    scrollbar-color: rgba(196, 181, 253, 0.22) transparent;
+  }
+
+  html.dark #main-content::-webkit-scrollbar-thumb {
+    background-color: rgba(196, 181, 253, 0.22);
+  }
 }
 
 /* Animaciones suaves */
@@ -92,7 +89,21 @@ html.dark #app-shell {
 }
 
 .view-enter {
-  animation: fadeSlideUp 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation: fadeSlideUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* Skeleton shimmer */
+@keyframes skeletonPulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.skeleton-box {
+  animation: skeletonPulse 1.3s ease-in-out infinite;
 }
 
 /* Transiciones de Drawer y Bottom Sheet */
@@ -111,16 +122,57 @@ html.dark #app-shell {
 /* Aro activo para categorías */
 .category-active {
   box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px #65558F;
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 
 html.dark .category-active {
   box-shadow: 0 0 0 3px #14121B, 0 0 0 6px #C4B5FD;
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 
 /* Select options legibles en tema oscuro */
 html.dark select option {
   background-color: #1E1A29;
   color: #F4F0FA;
+}
+
+/* Estilos del mapa interactivo (Leaflet) */
+.cham-map-container {
+  width: 100%;
+  height: 170px;
+  border-radius: 18px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.cham-profile-map {
+  width: 100%;
+  height: 190px;
+  border-radius: 18px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+html.dark .leaflet-tile-pane {
+  filter: brightness(0.86) contrast(1.06) saturate(0.85);
+}
+
+html.dark .leaflet-control-attribution {
+  background: rgba(20, 18, 27, 0.78) !important;
+  color: #B8AEC9 !important;
+}
+
+html.dark .leaflet-control-attribution a {
+  color: #C4B5FD !important;
+}
+
+/* Anillo de selección de oficio en el modal Registrarme */
+.trade-choice-active {
+  box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px #65558F;
+  transform: scale(1.06);
+}
+
+html.dark .trade-choice-active {
+  box-shadow: 0 0 0 3px #1E1A29, 0 0 0 6px #C4B5FD;
+  transform: scale(1.06);
 }

@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Oficios Confiables — Personas recomendadas por ti</title>
-  <meta name="description" content="Conecta con personas confiables que trabajan en oficios locales y descubre sus perfiles públicos recomendados por tu comunidad." />
+  <title>Cham - Personas confiables</title>
+  <meta name="description" content="Encuentra y destaca a personas confiables que realizan oficios en tu comunidad." />
   <meta id="meta-theme-color" name="theme-color" content="#65558F" />
 
   <!-- Open Graph / Compartir en redes -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Oficios Confiables — Personas recomendadas por ti" />
-  <meta property="og:description" content="Explora oficios locales, recomienda talento confiable y comparte perfiles públicos en tu comunidad." />
+  <meta property="og:title" content="Cham - Personas confiables" />
+  <meta property="og:description" content="Descubre y recomienda a personas confiables para oficios en tu comunidad." />
 
   <!-- Favicon y Manifiesto PWA -->
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
@@ -36,6 +36,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet (Mapa interactivo gratuito con OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -77,61 +80,107 @@
 </head>
 <body>
 
-  <!-- Contenedor principal de la aplicación (Mobile Shell) -->
+  <!-- Contenedor principal responsive -->
   <div id="app-shell">
 
-    <!-- ENCABEZADO SUPERIOR (Header) -->
-    <header class="flex items-center justify-between px-5 pt-4 pb-2 bg-white dark:bg-brand-d-bg shrink-0 z-20 transition-colors duration-200">
-      <!-- Botón izquierdo: Volver -->
-      <div class="w-20 flex items-center justify-start">
-        <button id="btn-back" onclick="goBack()" aria-label="Volver"
-          class="hidden p-2 -ml-2 rounded-full text-brand-primary dark:text-brand-d-primary hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 12H5" />
-            <path d="M12 19l-7-7 7-7" />
-          </svg>
-        </button>
-      </div>
+    <!-- ENCABEZADO SUPERIOR (Header responsive: móvil centrado / escritorio full-width con navegación) -->
+    <header class="bg-white/95 dark:bg-brand-d-bg/95 backdrop-blur-md border-b border-purple-100/70 dark:border-brand-d-border/70 shrink-0 z-20 transition-colors duration-200">
+      <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 lg:px-10 py-3 flex items-center justify-between gap-3">
+        <!-- Izquierda: Volver (móvil/perfil) + Marca en escritorio -->
+        <div class="flex items-center gap-2 min-w-[76px] lg:min-w-[240px]">
+          <button id="btn-back" onclick="goBack()" aria-label="Volver"
+            class="hidden p-2 -ml-2 rounded-full text-brand-primary dark:text-brand-d-primary hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition flex items-center gap-1.5 shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5" />
+              <path d="M12 19l-7-7 7-7" />
+            </svg>
+            <span class="hidden md:inline text-sm font-semibold">Volver</span>
+          </button>
 
-      <!-- Logo centrado -->
-      <button onclick="navigateTo('explore')" aria-label="Ir a Explora"
-        class="p-2 rounded-2xl hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition flex items-center justify-center">
-        <svg class="w-8 h-8 text-brand-primary dark:text-brand-d-primary" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M26.5 7.2C25.1 6.6 23.4 6.9 22.3 8C21.2 9.1 21 10.6 21.4 12L10.3 23.1C9.5 23.9 9.5 25.1 10.3 25.9C11.1 26.7 12.3 26.7 13.1 25.9L24.2 14.8C25.6 15.2 27.1 15 28.2 13.9C29.3 12.8 29.6 11.1 29 9.7L26.7 12L24.2 9.5L26.5 7.2Z" fill="currentColor"/>
-          <path d="M14.3 11.5L16.8 9L14.5 6.7C13.6 5.8 11.8 5.5 10.3 6.2L12.1 8L9.6 10.5L7.8 8.7C7.1 10.2 7.4 12 8.3 12.9L10.6 15.2L11.8 14L23.5 25.7C24.3 26.5 25.5 26.5 26.3 25.7C27.1 24.9 27.1 23.7 26.3 22.9L14.3 11.5Z" fill="currentColor"/>
-        </svg>
-      </button>
+          <!-- Marca visible a la izquierda en pantallas anchas -->
+          <button onclick="navigateTo('explore')" aria-label="Ir a Explora"
+            class="hidden lg:flex items-center gap-2.5 px-2 py-1 rounded-2xl hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition">
+            <svg class="w-8 h-8 text-brand-primary dark:text-brand-d-primary shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M26.5 7.2C25.1 6.6 23.4 6.9 22.3 8C21.2 9.1 21 10.6 21.4 12L10.3 23.1C9.5 23.9 9.5 25.1 10.3 25.9C11.1 26.7 12.3 26.7 13.1 25.9L24.2 14.8C25.6 15.2 27.1 15 28.2 13.9C29.3 12.8 29.6 11.1 29 9.7L26.7 12L24.2 9.5L26.5 7.2Z" fill="currentColor"/>
+              <path d="M14.3 11.5L16.8 9L14.5 6.7C13.6 5.8 11.8 5.5 10.3 6.2L12.1 8L9.6 10.5L7.8 8.7C7.1 10.2 7.4 12 8.3 12.9L10.6 15.2L11.8 14L23.5 25.7C24.3 26.5 25.5 26.5 26.3 25.7C27.1 24.9 27.1 23.7 26.3 22.9L14.3 11.5Z" fill="currentColor"/>
+            </svg>
+            <div class="flex items-baseline gap-2 leading-none">
+              <span class="font-extrabold text-xl text-brand-dark dark:text-brand-d-text tracking-tight">Cham</span>
+              <span class="text-sm font-medium text-brand-primary dark:text-brand-d-muted">Personas confiables</span>
+            </div>
+          </button>
+        </div>
 
-      <!-- Botones derechos: Tema claro/oscuro + Menú hamburguesa -->
-      <div class="w-20 flex items-center justify-end gap-0.5">
-        <button id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema" title="Cambiar tema"
-          class="p-2 rounded-full text-brand-primary dark:text-brand-d-primary hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition">
-          <!-- Luna (visible en modo claro) -->
-          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        <!-- Centro: Marca en móvil/tablet OR Navegación principal en escritorio -->
+        <button onclick="navigateTo('explore')" aria-label="Ir a Explora"
+          class="lg:hidden px-2 py-1 rounded-2xl hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition flex items-center justify-center gap-2 min-w-0">
+          <svg class="w-7 h-7 text-brand-primary dark:text-brand-d-primary shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M26.5 7.2C25.1 6.6 23.4 6.9 22.3 8C21.2 9.1 21 10.6 21.4 12L10.3 23.1C9.5 23.9 9.5 25.1 10.3 25.9C11.1 26.7 12.3 26.7 13.1 25.9L24.2 14.8C25.6 15.2 27.1 15 28.2 13.9C29.3 12.8 29.6 11.1 29 9.7L26.7 12L24.2 9.5L26.5 7.2Z" fill="currentColor"/>
+            <path d="M14.3 11.5L16.8 9L14.5 6.7C13.6 5.8 11.8 5.5 10.3 6.2L12.1 8L9.6 10.5L7.8 8.7C7.1 10.2 7.4 12 8.3 12.9L10.6 15.2L11.8 14L23.5 25.7C24.3 26.5 25.5 26.5 26.3 25.7C27.1 24.9 27.1 23.7 26.3 22.9L14.3 11.5Z" fill="currentColor"/>
           </svg>
-          <!-- Sol (visible en modo oscuro) -->
-          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5"/>
-            <line x1="12" y1="1" x2="12" y2="3"/>
-            <line x1="12" y1="21" x2="12" y2="23"/>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-            <line x1="1" y1="12" x2="3" y2="12"/>
-            <line x1="21" y1="12" x2="23" y2="12"/>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-          </svg>
+          <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-1.5 text-left leading-none truncate">
+            <span class="font-extrabold text-base text-brand-dark dark:text-brand-d-text tracking-tight">Cham</span>
+            <span class="text-[10px] sm:text-xs font-medium text-brand-primary dark:text-brand-d-muted truncate">Personas confiables</span>
+          </div>
         </button>
 
-        <button onclick="openDrawer()" aria-label="Abrir menú"
-          class="p-2 -mr-2 rounded-full text-brand-primary dark:text-brand-d-primary hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition">
-          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-            <line x1="3" y1="6.5" x2="21" y2="6.5" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="17.5" x2="21" y2="17.5" />
-          </svg>
-        </button>
+        <!-- Navegación horizontal para escritorio (reemplaza la barra inferior en pantallas grandes) -->
+        <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-1.5 bg-brand-surface/75 dark:bg-brand-d-surface px-2 py-1.5 rounded-full border border-purple-100/80 dark:border-brand-d-border">
+          <button onclick="navigateTo('explore')" data-desktop-tab="explore"
+            class="desktop-nav-item px-4 py-1.5 rounded-full text-sm font-semibold transition flex items-center gap-1.5 bg-brand-accent dark:bg-brand-d-accent text-brand-dark dark:text-brand-d-primary">
+            Explora
+          </button>
+          <button onclick="navigateTo('requests')" data-desktop-tab="requests"
+            class="desktop-nav-item px-4 py-1.5 rounded-full text-sm font-medium transition flex items-center gap-1.5 text-brand-dark/75 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text">
+            Solicitudes
+            <span id="desktop-req-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <button onclick="navigateTo('updates')" data-desktop-tab="updates"
+            class="desktop-nav-item px-4 py-1.5 rounded-full text-sm font-medium transition flex items-center gap-1.5 text-brand-dark/75 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text relative">
+            Updates
+            <span id="desktop-updates-badge" class="hidden w-2 h-2 rounded-full bg-brand-primary dark:bg-brand-d-primary"></span>
+          </button>
+          <button onclick="navigateTo('saved')" data-desktop-tab="saved"
+            class="desktop-nav-item px-4 py-1.5 rounded-full text-sm font-medium transition flex items-center gap-1.5 text-brand-dark/75 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text">
+            Guardados
+            <span id="desktop-saved-badge" class="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-brand-accent/80 dark:bg-brand-d-elevated text-brand-dark dark:text-brand-d-primary">1</span>
+          </button>
+        </nav>
+
+        <!-- Derecha: Botón Registrarme, Tema claro/oscuro, Menú -->
+        <div class="flex items-center justify-end gap-1 min-w-[76px] lg:min-w-[240px]">
+          <button onclick="openRegisterModal()"
+            class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold shadow-sm hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-95 transition mr-1">
+            Registrarme
+          </button>
+
+          <button id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema" title="Cambiar tema"
+            class="p-2 rounded-full text-brand-primary dark:text-brand-d-primary hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition">
+            <svg class="w-5 h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="w-5 h-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+
+          <button onclick="openDrawer()" aria-label="Abrir menú"
+            class="p-2 -mr-1 rounded-full text-brand-primary dark:text-brand-d-primary hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="3" y1="6.5" x2="21" y2="6.5" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="17.5" x2="21" y2="17.5" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -140,10 +189,10 @@
       <!-- Renderizado por JavaScript -->
     </main>
 
-    <!-- BARRA DE NAVEGACIÓN INFERIOR -->
-    <nav id="bottom-nav" class="bg-brand-surface dark:bg-brand-d-surface px-4 pt-2 pb-3 flex items-center justify-around shrink-0 z-20 border-t border-purple-100/60 dark:border-brand-d-border transition-colors duration-200">
+    <!-- BARRA DE NAVEGACIÓN INFERIOR (Solo móvil y tablet; en escritorio vive en el header) -->
+    <nav id="bottom-nav" class="lg:hidden bg-brand-surface dark:bg-brand-d-surface px-4 pt-2 pb-3 flex items-center justify-around shrink-0 z-20 border-t border-purple-100/60 dark:border-brand-d-border transition-colors duration-200">
       <button onclick="navigateTo('explore')" data-tab="explore"
-        class="nav-item flex flex-col items-center gap-1 w-24 py-1 group focus:outline-none">
+        class="nav-item flex flex-col items-center gap-1 w-28 py-1 group focus:outline-none">
         <div class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors duration-200 bg-brand-accent dark:bg-brand-d-accent">
           <svg class="w-5 h-5 text-brand-dark dark:text-brand-d-primary" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
@@ -152,19 +201,22 @@
         <span class="nav-label text-xs font-semibold text-brand-dark dark:text-brand-d-text">Explora</span>
       </button>
 
-      <button onclick="navigateTo('messages')" data-tab="messages"
-        class="nav-item flex flex-col items-center gap-1 w-24 py-1 group focus:outline-none relative">
+      <button onclick="navigateTo('requests')" data-tab="requests"
+        class="nav-item flex flex-col items-center gap-1 w-28 py-1 group focus:outline-none relative">
         <div class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors duration-200 relative">
-          <svg class="w-5 h-5 text-brand-dark/80 dark:text-brand-d-muted" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+          <svg class="w-5 h-5 text-brand-dark/80 dark:text-brand-d-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
           </svg>
-          <span id="msg-badge" class="hidden absolute top-0.5 right-3.5 min-w-[16px] h-4 px-1 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-[10px] font-bold flex items-center justify-center">1</span>
+          <span id="req-badge" class="hidden absolute top-0.5 right-3.5 min-w-[16px] h-4 px-1 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </div>
-        <span class="nav-label text-xs font-medium text-brand-dark/80 dark:text-brand-d-muted">Mensajes</span>
+        <span class="nav-label text-xs font-medium text-brand-dark/80 dark:text-brand-d-muted">Solicitudes</span>
       </button>
 
       <button onclick="navigateTo('updates')" data-tab="updates"
-        class="nav-item flex flex-col items-center gap-1 w-24 py-1 group focus:outline-none relative">
+        class="nav-item flex flex-col items-center gap-1 w-28 py-1 group focus:outline-none relative">
         <div class="nav-pill w-16 h-8 rounded-full flex items-center justify-center transition-colors duration-200 relative">
           <svg class="w-5 h-5 text-brand-dark/80 dark:text-brand-d-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
@@ -188,7 +240,10 @@
                 <path d="M14.3 11.5L16.8 9L14.5 6.7C13.6 5.8 11.8 5.5 10.3 6.2L12.1 8L9.6 10.5L7.8 8.7C7.1 10.2 7.4 12 8.3 12.9L10.6 15.2L11.8 14L23.5 25.7C24.3 26.5 25.5 26.5 26.3 25.7C27.1 24.9 27.1 23.7 26.3 22.9L14.3 11.5Z"/>
               </svg>
             </div>
-            <span class="font-bold text-lg text-brand-dark dark:text-brand-d-text">Oficios</span>
+            <div>
+              <span class="block font-extrabold text-base text-brand-dark dark:text-brand-d-text leading-tight">Cham</span>
+              <span class="block text-[11px] text-brand-primary dark:text-brand-d-muted">Personas confiables</span>
+            </div>
           </div>
           <button onclick="closeDrawer()" aria-label="Cerrar menú" class="p-2 rounded-full hover:bg-brand-surface dark:hover:bg-brand-d-elevated text-brand-primary dark:text-brand-d-primary">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
@@ -202,14 +257,14 @@
             <span class="text-brand-primary dark:text-brand-d-primary">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
             </span>
-            Explorar oficios
+            Explorar personas
           </button>
 
           <button onclick="closeDrawer(); openRegisterModal()" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-surface dark:hover:bg-brand-d-elevated text-left transition">
             <span class="text-brand-primary dark:text-brand-d-primary">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
             </span>
-            Registrar un oficio
+            Registrarme
           </button>
 
           <button onclick="closeDrawer(); navigateTo('saved')" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-surface dark:hover:bg-brand-d-elevated text-left transition">
@@ -241,28 +296,28 @@
             <span class="text-brand-primary dark:text-brand-d-primary">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             </span>
-            Acerca de la plataforma
+            Acerca de Cham
           </button>
         </div>
 
         <div class="pt-4 border-t border-purple-100 dark:border-brand-d-border space-y-2">
           <div id="cloud-status" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-brand-surface dark:bg-brand-d-elevated text-brand-primary dark:text-brand-d-primary">
             <span class="w-2 h-2 rounded-full bg-brand-primary/60 dark:bg-brand-d-primary/60"></span>
-            Modo local
+            Conectando...
           </div>
           <p class="text-xs text-brand-dark/60 dark:text-brand-d-muted">
-            Visibilizando el talento local y oficios confiables en tu comunidad.
+            Encontrando y destacando a personas confiables en tu comunidad.
           </p>
         </div>
       </aside>
     </div>
 
-    <!-- BOTTOM SHEET: CONTRATAR -->
+    <!-- BOTTOM SHEET: ENVIAR SOLICITUD -->
     <div id="hire-overlay" class="hidden absolute inset-0 z-50">
       <div onclick="closeHireSheet()" class="absolute inset-0 bg-brand-dark/35 dark:bg-black/65 backdrop-blur-[2px]"></div>
-      <div id="hire-sheet" class="sheet-panel absolute bottom-0 left-0 right-0 bg-white dark:bg-brand-d-surface dark:border-t dark:border-brand-d-border rounded-t-3xl p-6 shadow-2xl translate-y-full">
+      <div id="hire-sheet" class="sheet-panel absolute bottom-0 left-0 right-0 md:left-1/2 md:-translate-x-1/2 md:max-w-lg bg-white dark:bg-brand-d-surface dark:border-t dark:border-brand-d-border rounded-t-3xl p-6 shadow-2xl translate-y-full">
         <div class="w-10 h-1.5 bg-purple-200 dark:bg-brand-d-border rounded-full mx-auto mb-5"></div>
-        <h3 class="text-xl font-bold text-brand-dark dark:text-brand-d-text mb-1">Contratar a <span id="hire-worker-name"></span></h3>
+        <h3 class="text-xl font-bold text-brand-dark dark:text-brand-d-text mb-1">Solicitar trabajo a <span id="hire-worker-name"></span></h3>
         <p id="hire-worker-trade" class="text-sm text-brand-primary dark:text-brand-d-primary font-medium mb-4"></p>
 
         <form id="hire-form" onsubmit="submitHireForm(event)" class="space-y-4">
@@ -293,57 +348,163 @@
 
           <button type="submit"
             class="w-full py-3.5 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white font-bold text-base shadow-md hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-[0.99] transition">
-            Enviar solicitud
+            Guardar y enviar solicitud
           </button>
         </form>
       </div>
     </div>
 
-    <!-- MODAL: REGISTRAR UN OFICIO -->
+    <!-- MODAL: REGISTRARME (SEGÚN BOCETO) -->
     <div id="register-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
       <div onclick="closeRegisterModal()" class="absolute inset-0 bg-brand-dark/35 dark:bg-black/65 backdrop-blur-[2px]"></div>
-      <div class="relative bg-white dark:bg-brand-d-surface dark:border dark:border-brand-d-border w-full max-w-sm rounded-3xl p-6 shadow-2xl view-enter">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-bold text-brand-dark dark:text-brand-d-text">Registrar un oficio</h3>
+      <div class="relative bg-white dark:bg-brand-d-surface dark:border dark:border-brand-d-border w-full max-w-md max-h-[92%] overflow-y-auto no-scrollbar rounded-3xl p-6 shadow-2xl view-enter">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xl font-bold text-brand-dark dark:text-brand-d-text">Registrarme</h3>
           <button onclick="closeRegisterModal()" aria-label="Cerrar" class="p-1.5 rounded-full hover:bg-brand-surface dark:hover:bg-brand-d-elevated text-brand-primary dark:text-brand-d-primary">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
           </button>
         </div>
 
-        <form onsubmit="submitRegisterWorker(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Nombre completo</label>
-            <input id="reg-name" type="text" required placeholder="Ej. Carlos Mendoza"
-              class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-3.5 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
+        <form id="register-form" onsubmit="submitRegisterWorker(event)" class="space-y-4">
+          <!-- Foto de perfil circular centrada -->
+          <div class="flex flex-col items-center">
+            <input id="reg-photo" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewProfilePhoto(event)" class="hidden" />
+            <button type="button" onclick="document.getElementById('reg-photo').click()" aria-label="Subir foto de perfil"
+              class="relative w-28 h-28 rounded-full border-[3px] border-brand-primary dark:border-brand-d-primary bg-brand-surface/70 dark:bg-brand-d-elevated flex flex-col items-center justify-center overflow-hidden hover:opacity-90 active:scale-95 transition group">
+              <img id="reg-photo-preview" alt="Foto de perfil" class="hidden w-full h-full object-cover" />
+              <div id="reg-photo-placeholder" class="flex flex-col items-center justify-center px-2 text-center">
+                <svg class="w-6 h-6 text-brand-primary dark:text-brand-d-primary mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+                <span class="text-[11px] font-bold text-brand-dark dark:text-brand-d-text leading-tight">Foto de perfil</span>
+              </div>
+              <span id="reg-photo-badge" class="hidden absolute bottom-1 right-1 w-7 h-7 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white flex items-center justify-center shadow">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </span>
+            </button>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Oficio o especialidad</label>
-            <input id="reg-trade" type="text" required placeholder="Ej. Carpintero de muebles"
-              class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-3.5 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
+
+          <!-- Únicas cajas de texto de identidad: Nombre completo y Apodo -->
+          <div class="space-y-3">
+            <div>
+              <label for="reg-name" class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Nombre completo *</label>
+              <input id="reg-name" type="text" required placeholder="Ej. Carlos Mendoza"
+                class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-4 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
+            </div>
+
+            <div>
+              <label for="reg-nickname" class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Apodo</label>
+              <input id="reg-nickname" type="text" placeholder="Ej. Don Carlos, Charly... (opcional)"
+                class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-4 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
+            </div>
           </div>
+
+          <!-- Selector visual de Oficio (4 íconos + Agregar) -->
           <div>
-            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Zona o colonia</label>
-            <input id="reg-zone" type="text" placeholder="Ej. Colonia Roma / Zona Norte"
-              class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-3.5 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold text-brand-dark dark:text-brand-d-text">Oficio *</label>
+              <span id="reg-selected-trade-label" class="text-xs font-bold text-brand-primary dark:text-brand-d-primary">Carpintería</span>
+            </div>
+
+            <div id="reg-trade-picker" class="grid grid-cols-5 gap-2">
+              <!-- Renderizado por JS: 4 círculos de oficio + círculo Agregar -->
+            </div>
+
+            <!-- Panel desplegable de oficios adicionales al tocar "+ Agregar" -->
+            <div id="reg-extra-trades" class="hidden mt-3 p-3 rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/60 dark:border-brand-d-border space-y-2.5">
+              <p class="text-[11px] font-semibold text-brand-dark/75 dark:text-brand-d-muted">Elige otro oficio:</p>
+              <div id="reg-extra-trade-chips" class="flex flex-wrap gap-1.5">
+                <!-- Chips generados por JS -->
+              </div>
+              <div id="reg-custom-trade-wrap" class="hidden pt-1">
+                <input id="reg-custom-trade" type="text" placeholder="Escribe tu oficio (ej. Tapicería)"
+                  oninput="updateCustomTradeLabel(this.value)"
+                  class="w-full rounded-xl bg-white dark:bg-brand-d-surface border border-purple-200 dark:border-brand-d-border px-3 py-2 text-xs text-brand-dark dark:text-brand-d-text focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
+              </div>
+            </div>
           </div>
+
+          <!-- ¿Cómo te pueden contactar? -> WhatsApp -->
           <div>
-            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Categoría</label>
-            <select id="reg-category" class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-3.5 py-2.5 text-sm text-brand-dark dark:text-brand-d-text focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary">
-              <option value="carpinteria">Carpintería</option>
-              <option value="plomeria">Plomería</option>
-              <option value="electricidad">Electricidad</option>
-              <option value="albanileria">Albañilería</option>
-            </select>
+            <label for="reg-whatsapp" class="block text-xs font-bold text-brand-dark dark:text-brand-d-text mb-1.5">¿Cómo te pueden contactar?</label>
+            <div class="relative flex items-center">
+              <span class="absolute left-3.5 text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 pointer-events-none">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+                <span class="text-xs font-semibold">WhatsApp</span>
+              </span>
+              <input id="reg-whatsapp" type="tel" placeholder="55 1234 5678"
+                class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border pl-28 pr-4 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
+            </div>
           </div>
+
+          <!-- Ubicación (opcional) + Mapa interactivo -->
           <div>
-            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Primera recomendación</label>
-            <textarea id="reg-review" rows="2" required placeholder="Ej. Muy puntual y dejó todo impecable."
-              class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-3.5 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary resize-none"></textarea>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-semibold text-brand-dark dark:text-brand-d-text">Ubicación <span class="font-normal text-brand-dark/60 dark:text-brand-d-muted">(opcional)</span></label>
+              <button type="button" onclick="locateUserOnRegisterMap()"
+                class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-primary dark:text-brand-d-primary hover:underline">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                </svg>
+                Usar mi ubicación
+              </button>
+            </div>
+            <div class="rounded-2xl border border-purple-200/80 dark:border-brand-d-border overflow-hidden bg-brand-surface/50 dark:bg-brand-d-elevated">
+              <div id="reg-map" class="cham-map-container"></div>
+            </div>
+            <div class="flex items-center justify-between mt-1.5 px-1">
+              <p id="reg-location-label" class="text-[11px] text-brand-dark/65 dark:text-brand-d-muted truncate">
+                Toca el mapa para marcar tu zona de trabajo
+              </p>
+              <button id="reg-location-clear" type="button" onclick="clearRegisterLocation()"
+                class="hidden text-[11px] font-bold text-brand-primary dark:text-brand-d-primary hover:underline ml-2 shrink-0">
+                Quitar
+              </button>
+            </div>
           </div>
-          <button type="submit" class="w-full py-3 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white font-bold text-sm shadow-md hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover transition">
-            Publicar perfil público
+
+          <button type="submit" class="w-full py-3.5 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white font-bold text-base shadow-md hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-[0.99] transition">
+            Registrarme
           </button>
         </form>
+      </div>
+    </div>
+
+    <!-- MODAL: ÉXITO AL CREAR PERFIL PÚBLICO -->
+    <div id="profile-created-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+      <div onclick="closeProfileCreatedModal()" class="absolute inset-0 bg-brand-dark/40 dark:bg-black/70 backdrop-blur-[2px]"></div>
+      <div class="relative bg-white dark:bg-brand-d-surface dark:border dark:border-brand-d-border w-full max-w-sm rounded-3xl p-6 shadow-2xl view-enter text-center">
+        <div class="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-brand-dark dark:text-brand-d-text mb-1">¡Tu perfil ya está en Cham!</h3>
+        <p class="text-sm text-brand-dark/70 dark:text-brand-d-muted mb-4">
+          Comparte el enlace de <strong id="created-worker-name" class="text-brand-dark dark:text-brand-d-text"></strong> con vecinos y clientes para recibir tus primeras recomendaciones.
+        </p>
+
+        <div class="flex items-center gap-2 bg-brand-surface dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border rounded-2xl px-3 py-2.5 mb-4">
+          <input id="created-profile-url" type="text" readonly
+            class="flex-1 bg-transparent text-xs font-medium text-brand-dark dark:text-brand-d-text focus:outline-none truncate" />
+          <button type="button" onclick="copyCreatedProfileUrl()"
+            class="px-3 py-1.5 rounded-xl bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold hover:opacity-90 transition shrink-0">
+            Copiar
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <a id="created-whatsapp-share" href="#" target="_blank" rel="noopener noreferrer"
+            class="w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+            Compartir por WhatsApp
+          </a>
+          <button type="button" onclick="closeProfileCreatedModal()"
+            class="w-full py-2.5 rounded-full bg-brand-surface dark:bg-brand-d-elevated text-brand-dark dark:text-brand-d-text font-semibold text-sm hover:bg-brand-accent dark:hover:bg-brand-d-accent transition">
+            Ver mi perfil ahora
+          </button>
+        </div>
       </div>
     </div>
 
@@ -365,7 +526,12 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Tu comentario</label>
+            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Tu nombre (opcional)</label>
+            <input id="new-review-author" type="text" placeholder="Ej. Sofía M."
+              class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-3.5 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Tu comentario *</label>
             <textarea id="new-review-text" rows="3" required placeholder="Cuéntale a la comunidad tu experiencia..."
               class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-3.5 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary resize-none"></textarea>
           </div>
@@ -376,7 +542,7 @@
       </div>
     </div>
 
-    <!-- MODAL: ACERCA DE LA PLATAFORMA -->
+    <!-- MODAL: ACERCA DE CHAM -->
     <div id="about-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
       <div onclick="closeAboutModal()" class="absolute inset-0 bg-brand-dark/35 dark:bg-black/65 backdrop-blur-[2px]"></div>
       <div class="relative bg-white dark:bg-brand-d-surface dark:border dark:border-brand-d-border w-full max-w-sm rounded-3xl p-6 shadow-2xl view-enter text-center">
@@ -386,13 +552,25 @@
             <path d="M14.3 11.5L16.8 9L14.5 6.7C13.6 5.8 11.8 5.5 10.3 6.2L12.1 8L9.6 10.5L7.8 8.7C7.1 10.2 7.4 12 8.3 12.9L10.6 15.2L11.8 14L23.5 25.7C24.3 26.5 25.5 26.5 26.3 25.7C27.1 24.9 27.1 23.7 26.3 22.9L14.3 11.5Z"/>
           </svg>
         </div>
-        <h3 class="text-lg font-bold text-brand-dark dark:text-brand-d-text mb-2">Personas confiables recomendadas por ti</h3>
+        <h3 class="text-lg font-bold text-brand-dark dark:text-brand-d-text mb-2">Cham - Personas confiables</h3>
         <p class="text-sm text-brand-dark/75 dark:text-brand-d-muted leading-relaxed mb-5">
-          Esta plataforma nace para dar visibilidad, reconocimiento y oportunidades directas a personas que trabajan en oficios esenciales, conectándolas con vecinos que valoran su labor.
+          Cham nace para encontrar y destacar a personas en las que puedes confiar para realizar oficios en tu comunidad, dándoles visibilidad y un perfil público directo.
         </p>
         <button onclick="closeAboutModal()" class="w-full py-2.5 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white font-semibold text-sm hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover transition">
           Entendido
         </button>
+      </div>
+    </div>
+
+    <!-- LIGHTBOX DE GALERÍA DE TRABAJOS -->
+    <div id="gallery-lightbox" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+      <div onclick="closeLightbox()" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
+      <div class="relative z-10 max-w-2xl w-full flex flex-col items-center">
+        <button onclick="closeLightbox()" aria-label="Cerrar imagen"
+          class="self-end mb-2 p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <img id="lightbox-img" src="" alt="Trabajo realizado" class="max-h-[75vh] w-auto max-w-full rounded-2xl shadow-2xl object-contain" />
       </div>
     </div>
 
@@ -403,7 +581,8 @@
 
   </div>
 
-  <!-- Supabase JS v2 + Scripts de la aplicación -->
+  <!-- Leaflet + Supabase JS v2 + Scripts de la aplicación -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/supabase-config.js"></script>
   <script src="./js/avatars.js"></script>

@@ -1,7 +1,7 @@
 {
-  "name": "Oficios Confiables — Personas recomendadas por ti",
-  "short_name": "Oficios",
-  "description": "Conecta con personas confiables que trabajan en oficios locales y descubre sus perfiles públicos recomendados por tu comunidad.",
+  "name": "Cham - Personas confiables",
+  "short_name": "Cham",
+  "description": "Encuentra y destaca a personas confiables que realizan oficios en tu comunidad.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FFFFFF",
