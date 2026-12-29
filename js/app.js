@@ -23,9 +23,15 @@ const state = {
   regTradeId: 'carpinteria',
   regTradeLabel: 'Carpintería',
   regShowExtraTrades: false,
+  regScheduleMode: 'custom', // 'custom' | '24_7' | 'appointment'
+  regDays: [], // índices 0 (Lun) .. 6 (Dom)
+  regHoursActive: false,
+  regStartTime: '09:00',
+  regEndTime: '18:30',
   regLat: null,
   regLng: null,
-  regZoneLabel: ''
+  regZoneLabel: '',
+  regRadiusKm: 5
 };
 
 const BASE_TITLE = 'Cham - Personas confiables';
@@ -34,6 +40,7 @@ const THEME_STORAGE_KEY = 'oficios_theme';
 // Referencias de mapas Leaflet
 let registerMap = null;
 let registerMarker = null;
+let registerCircle = null;
 let profileMap = null;
 
 // =========================================================================
@@ -239,7 +246,7 @@ function render() {
     document.title = worker ? `${worker.name} — ${worker.trade} | Cham` : BASE_TITLE;
     main.innerHTML = renderProfileView();
     if (worker && typeof worker.lat === 'number' && typeof worker.lng === 'number') {
-      requestAnimationFrame(() => initProfileMap(worker.lat, worker.lng));
+      requestAnimationFrame(() => initProfileMap(worker.lat, worker.lng, worker.serviceRadiusKm));
     }
   } else if (state.view === 'requests') {
     document.title = `Solicitudes | ${BASE_TITLE}`;
@@ -671,11 +678,15 @@ async function shareProfile(workerId) {
   }
 }
 
-function initProfileMap(lat, lng) {
+function initProfileMap(lat, lng, serviceRadiusKm = null) {
   const el = document.getElementById('profile-map');
   if (!el || typeof window.L === 'undefined') return;
 
   destroyProfileMap();
+  const radiusMeters = (typeof serviceRadiusKm === 'number' && serviceRadiusKm > 0)
+    ? serviceRadiusKm * 1000
+    : 1000;
+
   profileMap = L.map(el, {
     center: [lat, lng],
     zoom: 13,
@@ -689,8 +700,8 @@ function initProfileMap(lat, lng) {
     maxZoom: 18
   }).addTo(profileMap);
 
-  L.circle([lat, lng], {
-    radius: 750,
+  const circle = L.circle([lat, lng], {
+    radius: radiusMeters,
     color: '#65558F',
     fillColor: '#7C69B3',
     fillOpacity: 0.22,
@@ -704,6 +715,8 @@ function initProfileMap(lat, lng) {
     fillOpacity: 1,
     weight: 2
   }).addTo(profileMap);
+
+  profileMap.fitBounds(circle.getBounds(), { padding: [22, 22], maxZoom: 14 });
 }
 
 function renderProfileView() {
@@ -760,14 +773,19 @@ function renderProfileView() {
             ${escapeHtml(worker.trade)}
           </p>
 
-          ${(worker.zone || worker.availability) ? `
+          ${(worker.zone || worker.availability || worker.serviceRadiusKm) ? `
             <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
               ${worker.zone ? `
                 <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-surface dark:bg-brand-d-elevated border border-purple-200/60 dark:border-brand-d-border text-xs font-semibold text-brand-dark dark:text-brand-d-text">
                   <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-d-primary" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
-                  ${escapeHtml(worker.zone)}
+                  ${escapeHtml(worker.zone)}${worker.serviceRadiusKm ? ` · hasta ${worker.serviceRadiusKm} km` : ''}
                 </span>
-              ` : ''}
+              ` : (worker.serviceRadiusKm ? `
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-surface dark:bg-brand-d-elevated border border-purple-200/60 dark:border-brand-d-border text-xs font-semibold text-brand-dark dark:text-brand-d-text">
+                  <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-d-primary" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                  Cobertura de ${worker.serviceRadiusKm} km
+                </span>
+              ` : '')}
               ${worker.availability ? `
                 <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-surface dark:bg-brand-d-elevated border border-purple-200/60 dark:border-brand-d-border text-xs font-semibold text-brand-dark dark:text-brand-d-text">
                   <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-d-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
@@ -823,10 +841,17 @@ function renderProfileView() {
 
           ${hasCoords ? `
             <section>
-              <div class="flex items-center justify-between mb-2.5">
-                <h2 class="text-sm font-bold text-brand-dark dark:text-brand-d-text">Zona aproximada de trabajo</h2>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <h2 class="text-sm font-bold text-brand-dark dark:text-brand-d-text">Ubicación de trabajo</h2>
+                  ${worker.serviceRadiusKm ? `
+                    <span class="px-2.5 py-0.5 rounded-full bg-brand-accent dark:bg-brand-d-accent text-[11px] font-bold text-brand-primary dark:text-brand-d-primary">
+                      Radio ${worker.serviceRadiusKm} km
+                    </span>
+                  ` : ''}
+                </div>
                 <a href="https://www.google.com/maps?q=${worker.lat},${worker.lng}" target="_blank" rel="noopener noreferrer"
-                  class="text-xs font-semibold text-brand-primary dark:text-brand-d-primary hover:underline">
+                  class="text-xs font-semibold text-brand-primary dark:text-brand-d-primary hover:underline shrink-0">
                   Abrir en Google Maps
                 </a>
               </div>
@@ -1174,7 +1199,527 @@ async function submitNewReview(e) {
 function openRegisterModal() {
   document.getElementById('register-modal').classList.remove('hidden');
   renderRegisterTradePicker();
+  initRegisterScheduleControls();
+  renderRegisterRadiusControls();
   setTimeout(() => initRegisterMap(), 120);
+}
+
+const WEEK_DAYS = [
+  { idx: 0, pill: 'L', short: 'Lun' },
+  { idx: 1, pill: 'M', short: 'Mar' },
+  { idx: 2, pill: 'Mi', short: 'Mié' },
+  { idx: 3, pill: 'J', short: 'Jue' },
+  { idx: 4, pill: 'V', short: 'Vie' },
+  { idx: 5, pill: 'S', short: 'Sáb' },
+  { idx: 6, pill: 'D', short: 'Dom' }
+];
+
+const RADIUS_PRESETS_KM = [2, 5, 10, 15, 25];
+const DEFAULT_START_TIME = '09:00';
+const DEFAULT_END_TIME = '18:30';
+const WHEEL_SLOT_PX = 40;
+const WHEEL_OFFSETS = [-2, -1, 0, 1, 2];
+const TIME_SLOTS = [];
+for (let h = 0; h < 24; h++) {
+  const hh = String(h).padStart(2, '0');
+  TIME_SLOTS.push(`${hh}:00`, `${hh}:30`);
+}
+
+function getTimeSlotIndex(val, fallback) {
+  const idx = TIME_SLOTS.indexOf(val);
+  return idx >= 0 ? idx : TIME_SLOTS.indexOf(fallback);
+}
+
+function wrapTimeSlotIndex(idx) {
+  const len = TIME_SLOTS.length;
+  return ((idx % len) + len) % len;
+}
+
+const wheelMotion = {
+  start: { pos: getTimeSlotIndex(DEFAULT_START_TIME, DEFAULT_START_TIME), target: getTimeSlotIndex(DEFAULT_START_TIME, DEFAULT_START_TIME), raf: null, lastTs: 0, dragging: false },
+  end: { pos: getTimeSlotIndex(DEFAULT_END_TIME, DEFAULT_END_TIME), target: getTimeSlotIndex(DEFAULT_END_TIME, DEFAULT_END_TIME), raf: null, lastTs: 0, dragging: false }
+};
+
+function ensureTimeWheelSlots(which) {
+  const track = document.getElementById(`reg-wheel-track-${which}`);
+  if (!track) return null;
+  if (track.children.length !== WHEEL_OFFSETS.length || track.dataset.slotsReady !== '1') {
+    track.dataset.slotsReady = '1';
+    track.innerHTML = WHEEL_OFFSETS.map(offset => `<div class="cham-wheel-slot" data-offset="${offset}"></div>`).join('');
+  }
+  return track;
+}
+
+function paintTimeWheelAt(which, pos) {
+  const track = ensureTimeWheelSlots(which);
+  const card = document.getElementById(`reg-wheel-card-${which}`);
+  if (!track) return;
+
+  const baseIdx = Math.round(pos);
+  const frac = pos - baseIdx;
+  const slots = track.children;
+
+  for (let i = 0; i < WHEEL_OFFSETS.length; i++) {
+    const offset = WHEEL_OFFSETS[i];
+    const el = slots[i];
+    if (!el) continue;
+
+    const rel = offset - frac;
+    const yPx = rel * WHEEL_SLOT_PX;
+    const dist = Math.abs(rel);
+    const focus = Math.max(0, 1 - dist);
+    const scale = 0.78 + 0.22 * focus;
+    const opacity = Math.max(0, Math.min(1, 0.36 + 0.64 * focus - Math.max(0, dist - 1.05) * 0.48));
+    const slotText = TIME_SLOTS[wrapTimeSlotIndex(baseIdx + offset)];
+
+    if (el.textContent !== slotText) el.textContent = slotText;
+    el.style.transform = `translate3d(0, ${yPx.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
+    el.style.opacity = opacity.toFixed(3);
+  }
+
+  if (card) {
+    card.setAttribute('aria-valuetext', TIME_SLOTS[wrapTimeSlotIndex(baseIdx)]);
+  }
+}
+
+function commitWheelValue(which, targetIdx, activate = true) {
+  const nextVal = TIME_SLOTS[wrapTimeSlotIndex(targetIdx)];
+  if (which === 'start') state.regStartTime = nextVal;
+  else state.regEndTime = nextVal;
+
+  if (activate) {
+    state.regHoursActive = true;
+    if (state.regScheduleMode !== 'custom') state.regScheduleMode = 'custom';
+    updateRegisterScheduleSummaryOnly();
+  }
+}
+
+function startWheelAnimation(which) {
+  const m = wheelMotion[which];
+  if (m.raf) return;
+  m.lastTs = performance.now();
+
+  const tick = ts => {
+    const dt = Math.min(48, Math.max(4, ts - m.lastTs));
+    m.lastTs = ts;
+
+    if (m.dragging) {
+      m.raf = null;
+      return;
+    }
+
+    const diff = m.target - m.pos;
+    if (Math.abs(diff) < 0.004) {
+      m.pos = m.target;
+      paintTimeWheelAt(which, m.pos);
+      m.raf = null;
+      return;
+    }
+
+    // Constante de tiempo adaptativa: ágil en pasos cortos y deslizamiento suave con inercia en gestos rápidos
+    const tau = Math.min(125, 62 + Math.abs(diff) * 14);
+    const step = diff * (1 - Math.exp(-dt / tau));
+    m.pos += step;
+    paintTimeWheelAt(which, m.pos);
+    m.raf = requestAnimationFrame(tick);
+  };
+
+  m.raf = requestAnimationFrame(tick);
+}
+
+function renderTimeWheelVisual(which, animate = false) {
+  const m = wheelMotion[which];
+  const val = which === 'start' ? state.regStartTime : state.regEndTime;
+  const fallback = which === 'start' ? DEFAULT_START_TIME : DEFAULT_END_TIME;
+  const desiredIdx = getTimeSlotIndex(val, fallback);
+
+  // Encontrar el destino equivalente más cercano a la posición actual (evita saltos en vuelta 24h)
+  const currentWrapped = wrapTimeSlotIndex(Math.round(m.pos));
+  let delta = desiredIdx - currentWrapped;
+  const half = TIME_SLOTS.length / 2;
+  if (delta > half) delta -= TIME_SLOTS.length;
+  if (delta < -half) delta += TIME_SLOTS.length;
+
+  const nearestTarget = Math.round(m.pos) + delta;
+  m.target = nearestTarget;
+
+  if (animate) {
+    startWheelAnimation(which);
+  } else {
+    if (m.raf) {
+      cancelAnimationFrame(m.raf);
+      m.raf = null;
+    }
+    m.pos = nearestTarget;
+    paintTimeWheelAt(which, m.pos);
+  }
+}
+
+function stepTimeWheel(which, delta) {
+  const m = wheelMotion[which];
+  m.target = Math.round(m.target) + delta;
+  commitWheelValue(which, m.target, true);
+  startWheelAnimation(which);
+}
+
+function bindTimeWheels() {
+  ['start', 'end'].forEach(which => {
+    const card = document.getElementById(`reg-wheel-card-${which}`);
+    const track = ensureTimeWheelSlots(which);
+    if (!card || !track || card.dataset.bound === '1') return;
+    card.dataset.bound = '1';
+
+    const m = wheelMotion[which];
+    paintTimeWheelAt(which, m.pos);
+
+    let pointerId = null;
+    let startY = 0;
+    let lastY = 0;
+    let lastMoveTs = 0;
+    let velocity = 0; // ranuras por milisegundo
+    let didMove = false;
+    let wheelAccum = 0;
+
+    card.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (m.raf) {
+        cancelAnimationFrame(m.raf);
+        m.raf = null;
+      }
+      m.dragging = true;
+      pointerId = e.pointerId;
+      startY = e.clientY;
+      lastY = e.clientY;
+      lastMoveTs = performance.now();
+      velocity = 0;
+      didMove = false;
+      try {
+        card.setPointerCapture(pointerId);
+      } catch {
+        // Ignorar si no soporta captura
+      }
+    });
+
+    card.addEventListener('pointermove', e => {
+      if (!m.dragging || e.pointerId !== pointerId) return;
+      const now = performance.now();
+      const dy = e.clientY - lastY;
+      const dt = Math.max(4, now - lastMoveTs);
+      lastY = e.clientY;
+      lastMoveTs = now;
+
+      if (Math.abs(e.clientY - startY) > 5) {
+        didMove = true;
+      }
+
+      const dSlots = -dy / WHEEL_SLOT_PX;
+      m.pos += dSlots;
+      m.target = m.pos;
+
+      // Suavizado exponencial de velocidad para una inercia natural al soltar
+      const instVel = dSlots / dt;
+      velocity = velocity * 0.65 + instVel * 0.35;
+
+      paintTimeWheelAt(which, m.pos);
+      commitWheelValue(which, Math.round(m.pos), true);
+    });
+
+    const finishDrag = (e, allowTap) => {
+      if (!m.dragging) return;
+      m.dragging = false;
+      try {
+        if (pointerId !== null) card.releasePointerCapture(pointerId);
+      } catch {
+        // Ignorar
+      }
+      pointerId = null;
+
+      if (allowTap && !didMove && e && typeof e.clientY === 'number') {
+        const rect = card.getBoundingClientRect();
+        const relY = e.clientY - rect.top;
+        if (relY < rect.height / 3) {
+          stepTimeWheel(which, -1);
+        } else if (relY > (rect.height * 2) / 3) {
+          stepTimeWheel(which, 1);
+        } else {
+          m.target = Math.round(m.pos);
+          commitWheelValue(which, m.target, true);
+          startWheelAnimation(which);
+        }
+        return;
+      }
+
+      // Inercia suave al soltar un arrastre rápido (si el dedo se detuvo antes de soltar, frena a la ranura actual)
+      const sinceLastMove = performance.now() - lastMoveTs;
+      const effectiveVel = sinceLastMove > 75 ? 0 : velocity;
+      const momentumSlots = Math.max(-10, Math.min(10, effectiveVel * 155));
+      m.target = Math.round(m.pos + momentumSlots);
+      commitWheelValue(which, m.target, true);
+      startWheelAnimation(which);
+    };
+
+    card.addEventListener('pointerup', e => finishDrag(e, true));
+    card.addEventListener('pointercancel', e => finishDrag(e, false));
+
+    // Rueda del ratón / trackpad con acumulación fluida
+    card.addEventListener('wheel', e => {
+      e.preventDefault();
+      if (Math.abs(e.deltaY) < 2) return;
+      const normalized = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaY;
+      wheelAccum += normalized;
+      const threshold = 42;
+      if (Math.abs(wheelAccum) >= threshold) {
+        const steps = Math.trunc(wheelAccum / threshold);
+        wheelAccum -= steps * threshold;
+        const clampedSteps = Math.max(-3, Math.min(3, steps));
+        if (clampedSteps !== 0) {
+          stepTimeWheel(which, clampedSteps);
+        }
+      }
+    }, { passive: false });
+
+    // Accesibilidad con teclado (flechas arriba/abajo)
+    card.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        stepTimeWheel(which, -1);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        stepTimeWheel(which, 1);
+      }
+    });
+  });
+}
+
+function formatSelectedDaysLabel(days) {
+  if (!days || days.length === 0) return '';
+  const sorted = [...new Set(days)].sort((a, b) => a - b);
+  if (sorted.length === 7) return 'Todos los días';
+
+  const groups = [];
+  let start = sorted[0];
+  let prev = sorted[0];
+
+  for (let i = 1; i <= sorted.length; i++) {
+    const curr = sorted[i];
+    if (curr === prev + 1) {
+      prev = curr;
+    } else {
+      if (prev - start >= 2) {
+        groups.push(`${WEEK_DAYS[start].short} – ${WEEK_DAYS[prev].short}`);
+      } else if (prev - start === 1) {
+        groups.push(WEEK_DAYS[start].short, WEEK_DAYS[prev].short);
+      } else {
+        groups.push(WEEK_DAYS[start].short);
+      }
+      start = curr;
+      prev = curr;
+    }
+  }
+  return groups.join(', ');
+}
+
+function buildAvailabilityLabel() {
+  if (state.regScheduleMode === '24_7') {
+    return 'Disponible 24/7';
+  }
+
+  const daysText = formatSelectedDaysLabel(state.regDays);
+
+  if (state.regScheduleMode === 'appointment') {
+    return daysText ? `${daysText} · Solo por cita` : 'Solo por cita';
+  }
+
+  const hoursText = state.regHoursActive
+    ? `${state.regStartTime} a ${state.regEndTime}`
+    : '';
+
+  if (daysText && hoursText) return `${daysText} · ${hoursText}`;
+  return daysText || hoursText || '';
+}
+
+function updateRegisterScheduleSummaryOnly() {
+  const summaryEl = document.getElementById('reg-schedule-summary');
+  const clearBtn = document.getElementById('reg-schedule-clear');
+  const cardStart = document.getElementById('reg-wheel-card-start');
+  const cardEnd = document.getElementById('reg-wheel-card-end');
+
+  if (cardStart) cardStart.classList.toggle('is-idle', !state.regHoursActive);
+  if (cardEnd) cardEnd.classList.toggle('is-idle', !state.regHoursActive);
+
+  const summary = buildAvailabilityLabel();
+  if (summaryEl) {
+    if (summary) {
+      summaryEl.textContent = `Horario seleccionado: ${summary}`;
+      summaryEl.classList.remove('hidden');
+    } else {
+      summaryEl.textContent = '';
+      summaryEl.classList.add('hidden');
+    }
+  }
+  if (clearBtn) {
+    const showClear = Boolean(summary);
+    clearBtn.classList.toggle('hidden', !showClear);
+    clearBtn.classList.toggle('inline-flex', showClear);
+  }
+}
+
+function initRegisterScheduleControls() {
+  bindTimeWheels();
+  renderRegisterScheduleUI();
+}
+
+function renderRegisterScheduleUI(animateWheels = false) {
+  const btn247 = document.getElementById('reg-mode-24-7');
+  const btnAppt = document.getElementById('reg-mode-appointment');
+  const daysWrap = document.getElementById('reg-days-wrap');
+  const daysTitle = document.getElementById('reg-days-title');
+  const daysPicker = document.getElementById('reg-days-picker');
+  const hoursWrap = document.getElementById('reg-hours-wrap');
+
+  const is247 = state.regScheduleMode === '24_7';
+  const isAppt = state.regScheduleMode === 'appointment';
+
+  const activePillClass = 'py-2.5 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap border transition flex items-center justify-center gap-1.5 bg-brand-primary dark:bg-brand-d-cta border-transparent text-white shadow-sm';
+  const inactivePillClass = 'py-2.5 px-2.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap border transition flex items-center justify-center gap-1.5 bg-white dark:bg-brand-d-surface border-purple-200/80 dark:border-brand-d-border text-brand-dark dark:text-brand-d-text hover:bg-brand-accent/40 dark:hover:bg-brand-d-accent/50';
+
+  if (btn247) btn247.className = is247 ? activePillClass : inactivePillClass;
+  if (btnAppt) btnAppt.className = isAppt ? activePillClass : inactivePillClass;
+
+  if (daysWrap) daysWrap.classList.toggle('hidden', is247);
+  if (hoursWrap) hoursWrap.classList.toggle('hidden', is247 || isAppt);
+  if (daysTitle) {
+    daysTitle.textContent = isAppt ? 'Días para citas (opcional)' : 'Días disponibles';
+  }
+
+  if (daysPicker) {
+    daysPicker.innerHTML = WEEK_DAYS.map(d => {
+      const selected = state.regDays.includes(d.idx);
+      return `
+        <button type="button" onclick="toggleRegisterDay(${d.idx})" aria-label="${d.short}" aria-pressed="${selected}"
+          class="h-9 rounded-full text-xs font-bold border transition active:scale-95 ${selected
+            ? 'bg-brand-primary dark:bg-brand-d-cta text-white border-transparent shadow-sm'
+            : 'bg-white dark:bg-brand-d-surface text-brand-dark/80 dark:text-brand-d-muted border-purple-200/80 dark:border-brand-d-border hover:bg-brand-accent/50 dark:hover:bg-brand-d-accent/50'
+          }">
+          ${d.pill}
+        </button>
+      `;
+    }).join('');
+  }
+
+  renderTimeWheelVisual('start', animateWheels);
+  renderTimeWheelVisual('end', animateWheels);
+  updateRegisterScheduleSummaryOnly();
+}
+
+function toggleRegisterScheduleMode(mode) {
+  state.regScheduleMode = state.regScheduleMode === mode ? 'custom' : mode;
+  renderRegisterScheduleUI();
+}
+
+function toggleRegisterDay(dayIdx) {
+  if (state.regScheduleMode === '24_7') {
+    state.regScheduleMode = 'custom';
+  }
+  const pos = state.regDays.indexOf(dayIdx);
+  if (pos > -1) {
+    state.regDays.splice(pos, 1);
+  } else {
+    state.regDays.push(dayIdx);
+    state.regDays.sort((a, b) => a - b);
+  }
+  if (state.regScheduleMode === 'custom' && state.regDays.length > 0) {
+    state.regHoursActive = true;
+  }
+  renderRegisterScheduleUI();
+}
+
+function applyRegisterDaysPreset(preset) {
+  if (state.regScheduleMode === '24_7') {
+    state.regScheduleMode = 'custom';
+  }
+  if (preset === 'lv') state.regDays = [0, 1, 2, 3, 4];
+  else if (preset === 'ls') state.regDays = [0, 1, 2, 3, 4, 5];
+  else if (preset === 'all') state.regDays = [0, 1, 2, 3, 4, 5, 6];
+  if (state.regScheduleMode === 'custom') {
+    state.regHoursActive = true;
+  }
+  renderRegisterScheduleUI();
+}
+
+function clearRegisterSchedule() {
+  state.regScheduleMode = 'custom';
+  state.regDays = [];
+  state.regHoursActive = false;
+  state.regStartTime = DEFAULT_START_TIME;
+  state.regEndTime = DEFAULT_END_TIME;
+  renderRegisterScheduleUI(true);
+}
+
+function renderRegisterRadiusControls() {
+  const slider = document.getElementById('reg-radius-slider');
+  const valueEl = document.getElementById('reg-radius-value');
+  const presetsEl = document.getElementById('reg-radius-presets');
+
+  if (slider) slider.value = String(state.regRadiusKm);
+  if (valueEl) valueEl.textContent = `${state.regRadiusKm} km`;
+
+  if (presetsEl) {
+    presetsEl.innerHTML = RADIUS_PRESETS_KM.map(km => {
+      const active = state.regRadiusKm === km;
+      return `
+        <button type="button" onclick="setRegisterRadius(${km})"
+          class="flex-1 py-1 rounded-full text-[11px] font-bold border transition ${active
+            ? 'bg-brand-primary dark:bg-brand-d-cta text-white border-transparent shadow-sm'
+            : 'bg-white dark:bg-brand-d-surface text-brand-dark/75 dark:text-brand-d-muted border-purple-200/80 dark:border-brand-d-border hover:bg-brand-accent/50 dark:hover:bg-brand-d-accent/50'
+          }">
+          ${km} km
+        </button>
+      `;
+    }).join('');
+  }
+}
+
+function setRegisterRadius(val) {
+  const km = Math.max(1, Math.min(30, parseInt(val, 10) || 5));
+  state.regRadiusKm = km;
+  renderRegisterRadiusControls();
+  updateRegisterMapCircle(true);
+  updateRegisterLocationReadout();
+}
+
+function updateRegisterMapCircle(fitView = false) {
+  if (!registerMap || typeof window.L === 'undefined') return;
+  if (typeof state.regLat !== 'number' || typeof state.regLng !== 'number') return;
+
+  const radiusMeters = state.regRadiusKm * 1000;
+  if (!registerCircle) {
+    registerCircle = L.circle([state.regLat, state.regLng], {
+      radius: radiusMeters,
+      color: '#65558F',
+      fillColor: '#7C69B3',
+      fillOpacity: 0.22,
+      weight: 2
+    }).addTo(registerMap);
+  } else {
+    registerCircle.setLatLng([state.regLat, state.regLng]);
+    registerCircle.setRadius(radiusMeters);
+  }
+
+  if (fitView) {
+    registerMap.fitBounds(registerCircle.getBounds(), { padding: [18, 18], maxZoom: 15 });
+  }
+}
+
+function updateRegisterLocationReadout() {
+  const labelEl = document.getElementById('reg-location-label');
+  if (!labelEl) return;
+  if (typeof state.regLat !== 'number' || typeof state.regLng !== 'number') {
+    labelEl.textContent = 'Toca el mapa para marcar tu ubicación de trabajo';
+    return;
+  }
+  const base = state.regZoneLabel ? `Zona: ${state.regZoneLabel}` : 'Ubicación marcada en el mapa';
+  labelEl.textContent = `${base} · Radio ${state.regRadiusKm} km`;
 }
 
 function closeRegisterModal() {
@@ -1334,6 +1879,10 @@ async function setRegisterLocation(lat, lng) {
   if (registerMap && typeof window.L !== 'undefined') {
     if (!registerMarker) {
       registerMarker = L.marker([state.regLat, state.regLng], { draggable: true }).addTo(registerMap);
+      registerMarker.on('drag', ev => {
+        const pos = ev.target.getLatLng();
+        if (registerCircle) registerCircle.setLatLng([pos.lat, pos.lng]);
+      });
       registerMarker.on('dragend', ev => {
         const pos = ev.target.getLatLng();
         setRegisterLocation(pos.lat, pos.lng);
@@ -1341,13 +1890,16 @@ async function setRegisterLocation(lat, lng) {
     } else {
       registerMarker.setLatLng([state.regLat, state.regLng]);
     }
-    registerMap.setView([state.regLat, state.regLng], Math.max(registerMap.getZoom(), 14));
+    updateRegisterMapCircle(true);
   }
 
   const labelEl = document.getElementById('reg-location-label');
   const clearBtn = document.getElementById('reg-location-clear');
-  if (clearBtn) clearBtn.classList.remove('hidden');
-  if (labelEl) labelEl.textContent = 'Ubicación marcada en el mapa...';
+  if (clearBtn) {
+    clearBtn.classList.remove('hidden');
+    clearBtn.classList.add('inline-flex');
+  }
+  if (labelEl) labelEl.textContent = `Ubicación marcada · Radio ${state.regRadiusKm} km...`;
 
   // Geocodificación inversa opcional (OpenStreetMap Nominatim) para obtener nombre de colonia/ciudad
   try {
@@ -1362,7 +1914,7 @@ async function setRegisterLocation(lat, lng) {
         addr.city || addr.town || addr.municipality || addr.state
       ].filter(Boolean);
       state.regZoneLabel = parts.slice(0, 2).join(', ') || 'Ubicación en mapa';
-      if (labelEl) labelEl.textContent = `Zona: ${state.regZoneLabel}`;
+      updateRegisterLocationReadout();
       return;
     }
   } catch {
@@ -1370,7 +1922,7 @@ async function setRegisterLocation(lat, lng) {
   }
 
   state.regZoneLabel = 'Ubicación marcada en mapa';
-  if (labelEl) labelEl.textContent = state.regZoneLabel;
+  updateRegisterLocationReadout();
 }
 
 function locateUserOnRegisterMap() {
@@ -1398,10 +1950,16 @@ function clearRegisterLocation() {
     registerMap.removeLayer(registerMarker);
     registerMarker = null;
   }
-  const labelEl = document.getElementById('reg-location-label');
+  if (registerCircle && registerMap) {
+    registerMap.removeLayer(registerCircle);
+    registerCircle = null;
+  }
   const clearBtn = document.getElementById('reg-location-clear');
-  if (labelEl) labelEl.textContent = 'Toca el mapa para marcar tu zona de trabajo';
-  if (clearBtn) clearBtn.classList.add('hidden');
+  updateRegisterLocationReadout();
+  if (clearBtn) {
+    clearBtn.classList.add('hidden');
+    clearBtn.classList.remove('inline-flex');
+  }
 }
 
 async function submitRegisterWorker(e) {
@@ -1460,6 +2018,9 @@ async function submitRegisterWorker(e) {
     }
   }
 
+  const availability = buildAvailabilityLabel();
+  const hasLocation = typeof state.regLat === 'number' && typeof state.regLng === 'number';
+
   const newWorker = {
     id: uniqueId,
     name,
@@ -1467,12 +2028,13 @@ async function submitRegisterWorker(e) {
     trade: finalTrade,
     zone: state.regZoneLabel || '',
     whatsapp,
-    availability: '',
+    availability,
     bio: '',
     photoUrl,
     galleryUrls: [],
     lat: state.regLat,
     lng: state.regLng,
+    serviceRadiusKm: hasLocation ? state.regRadiusKm : null,
     category: finalCategory,
     rating: 0,
     reviewCount: 0,
@@ -1502,8 +2064,11 @@ async function submitRegisterWorker(e) {
   state.regTradeId = 'carpinteria';
   state.regTradeLabel = 'Carpintería';
   state.regShowExtraTrades = false;
+  state.regRadiusKm = 5;
   document.getElementById('reg-custom-trade-wrap')?.classList.add('hidden');
+  clearRegisterSchedule();
   clearRegisterLocation();
+  renderRegisterRadiusControls();
 
   if (submitBtn) {
     submitBtn.disabled = false;
@@ -1662,5 +2227,6 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   applyRouteFromHash();
   updateHeaderScrollState();
+  bindTimeWheels();
   syncFromSupabase();
 });

@@ -346,6 +346,7 @@ const INITIAL_DATA = {
       galleryUrls: [],
       lat: 19.3948,
       lng: -99.1528,
+      serviceRadiusKm: 5,
       rating: 4.7,
       reviewCount: 3,
       avatar: 'javier',
@@ -388,6 +389,7 @@ const INITIAL_DATA = {
       galleryUrls: [],
       lat: 19.3467,
       lng: -99.1617,
+      serviceRadiusKm: 5,
       rating: 5.0,
       reviewCount: 2,
       avatar: 'carmen',
@@ -423,6 +425,7 @@ const INITIAL_DATA = {
       galleryUrls: [],
       lat: 19.482,
       lng: -99.126,
+      serviceRadiusKm: 5,
       rating: 4.5,
       reviewCount: 2,
       avatar: 'hector',
@@ -458,6 +461,7 @@ const INITIAL_DATA = {
       galleryUrls: [],
       lat: 19.3834,
       lng: -99.1672,
+      serviceRadiusKm: 5,
       rating: 4.7,
       reviewCount: 3,
       avatar: 'diana',
@@ -565,6 +569,7 @@ function normalizeSupabaseWorker(row) {
     galleryUrls: Array.isArray(row.gallery_urls) ? row.gallery_urls.filter(Boolean) : [],
     lat: typeof row.lat === 'number' ? row.lat : null,
     lng: typeof row.lng === 'number' ? row.lng : null,
+    serviceRadiusKm: typeof row.service_radius_km === 'number' ? row.service_radius_km : null,
     rating: avgRating,
     reviewCount,
     avatar: row.avatar || 'lucia',
@@ -586,7 +591,7 @@ async function fetchWorkersFromSupabase() {
 
   const { data, error } = await client
     .from('workers')
-    .select('id, name, nickname, trade, zone, category, avatar, whatsapp, bio, availability, photo_url, gallery_urls, lat, lng, featured, created_at, reviews(id, author, client_avatar, rating, text, created_at)')
+    .select('id, name, nickname, trade, zone, category, avatar, whatsapp, bio, availability, photo_url, gallery_urls, lat, lng, service_radius_km, featured, created_at, reviews(id, author, client_avatar, rating, text, created_at)')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -640,12 +645,13 @@ async function createWorkerInSupabase(worker) {
     avatar: worker.avatar,
     whatsapp: worker.whatsapp || null,
     bio: worker.bio || null,
-    availability: worker.availability || 'Lun – Sáb',
+    availability: worker.availability || null,
     free_quote: false,
     photo_url: worker.photoUrl || null,
     gallery_urls: [],
     lat: typeof worker.lat === 'number' ? worker.lat : null,
     lng: typeof worker.lng === 'number' ? worker.lng : null,
+    service_radius_km: typeof worker.serviceRadiusKm === 'number' ? worker.serviceRadiusKm : null,
     featured: true
   });
 

@@ -76,7 +76,7 @@
   </script>
 
   <!-- Estilos propios -->
-  <link rel="stylesheet" href="./css/styles.css?v=20261228d" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261229f" />
 </head>
 <body>
 
@@ -342,8 +342,10 @@
             </div>
 
             <div>
-              <label for="reg-nickname" class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Apodo</label>
-              <input id="reg-nickname" type="text" placeholder="Ej. Don Carlos, Charly... (opcional)"
+              <label for="reg-nickname" class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">
+                Apodo <span class="font-normal text-brand-dark/60 dark:text-brand-d-muted">(opcional)</span>
+              </label>
+              <input id="reg-nickname" type="text" placeholder="Ej. Don Carlos, Charly..."
                 class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-4 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
             </div>
           </div>
@@ -386,30 +388,142 @@
             </div>
           </div>
 
-          <!-- Ubicación (opcional) + Mapa interactivo -->
+          <!-- Horario y días disponibles (opcional) -->
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="text-xs font-semibold text-brand-dark dark:text-brand-d-text">Ubicación <span class="font-normal text-brand-dark/60 dark:text-brand-d-muted">(opcional)</span></label>
-              <button type="button" onclick="locateUserOnRegisterMap()"
-                class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-primary dark:text-brand-d-primary hover:underline">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="3"/>
-                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
-                </svg>
-                Usar mi ubicación
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label class="text-xs font-semibold text-brand-dark dark:text-brand-d-text">
+                Horario y días disponibles <span class="font-normal text-brand-dark/60 dark:text-brand-d-muted">(opcional)</span>
+              </label>
+              <button id="reg-schedule-clear" type="button" onclick="clearRegisterSchedule()"
+                class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-brand-accent/80 dark:bg-brand-d-accent border border-purple-200/80 dark:border-brand-d-primary/25 text-[11px] font-bold text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent dark:hover:bg-brand-d-cta dark:hover:text-white active:scale-95 transition shrink-0 shadow-sm">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                Limpiar
               </button>
             </div>
+
+            <div class="p-3.5 rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border space-y-3.5">
+              <!-- 1. Días disponibles (arriba) -->
+              <div id="reg-days-wrap" class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span id="reg-days-title" class="text-[11px] font-semibold text-brand-dark/75 dark:text-brand-d-muted">Días disponibles</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="applyRegisterDaysPreset('lv')"
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/90 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent/60 dark:hover:bg-brand-d-accent/60 transition">
+                      L–V
+                    </button>
+                    <button type="button" onclick="applyRegisterDaysPreset('ls')"
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/90 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent/60 dark:hover:bg-brand-d-accent/60 transition">
+                      L–S
+                    </button>
+                    <button type="button" onclick="applyRegisterDaysPreset('all')"
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/90 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent/60 dark:hover:bg-brand-d-accent/60 transition">
+                      Todos
+                    </button>
+                  </div>
+                </div>
+                <div id="reg-days-picker" class="grid grid-cols-7 gap-1.5">
+                  <!-- Renderizado por JS: L M Mi J V S D -->
+                </div>
+              </div>
+
+              <!-- 2. Selector de horario tipo rueda (en medio) -->
+              <div id="reg-hours-wrap" class="grid grid-cols-2 gap-3">
+                <div>
+                  <span class="block text-[11px] font-semibold text-brand-dark/75 dark:text-brand-d-muted mb-1.5 text-center">Desde</span>
+                  <div id="reg-wheel-card-start" tabindex="0" role="spinbutton" aria-label="Hora de inicio"
+                    class="cham-wheel-card is-idle bg-white dark:bg-brand-d-surface border border-purple-200/80 dark:border-brand-d-border shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary">
+                    <div class="cham-wheel-highlight"></div>
+                    <div class="cham-wheel-fade-top"></div>
+                    <div id="reg-wheel-track-start" class="cham-wheel-track">
+                      <!-- 5 ranuras renderizadas con animación continua por JS -->
+                    </div>
+                    <div class="cham-wheel-fade-bottom"></div>
+                  </div>
+                </div>
+                <div>
+                  <span class="block text-[11px] font-semibold text-brand-dark/75 dark:text-brand-d-muted mb-1.5 text-center">Hasta</span>
+                  <div id="reg-wheel-card-end" tabindex="0" role="spinbutton" aria-label="Hora de cierre"
+                    class="cham-wheel-card is-idle bg-white dark:bg-brand-d-surface border border-purple-200/80 dark:border-brand-d-border shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary">
+                    <div class="cham-wheel-highlight"></div>
+                    <div class="cham-wheel-fade-top"></div>
+                    <div id="reg-wheel-track-end" class="cham-wheel-track">
+                      <!-- 5 ranuras renderizadas con animación continua por JS -->
+                    </div>
+                    <div class="cham-wheel-fade-bottom"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Opciones rápidas abajo: Disponible 24/7 o Solo por cita -->
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <button id="reg-mode-24-7" type="button" onclick="toggleRegisterScheduleMode('24_7')"
+                  class="py-2.5 px-2.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap border transition flex items-center justify-center gap-1.5 bg-white dark:bg-brand-d-surface border-purple-200/80 dark:border-brand-d-border text-brand-dark dark:text-brand-d-text hover:bg-brand-accent/40 dark:hover:bg-brand-d-accent/50">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <polyline points="12 7 12 12 15 14"/>
+                  </svg>
+                  Disponible 24/7
+                </button>
+                <button id="reg-mode-appointment" type="button" onclick="toggleRegisterScheduleMode('appointment')"
+                  class="py-2.5 px-2.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap border transition flex items-center justify-center gap-1.5 bg-white dark:bg-brand-d-surface border-purple-200/80 dark:border-brand-d-border text-brand-dark dark:text-brand-d-text hover:bg-brand-accent/40 dark:hover:bg-brand-d-accent/50">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
+                  Solo por cita
+                </button>
+              </div>
+
+              <!-- Resumen en vivo -->
+              <p id="reg-schedule-summary" class="hidden text-[11px] font-bold text-brand-primary dark:text-brand-d-primary text-center pt-0.5"></p>
+            </div>
+          </div>
+
+          <!-- Ubicación de trabajo (opcional) + Mapa interactivo + Radio en km -->
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-2">
+              Ubicación de trabajo <span class="font-normal text-brand-dark/60 dark:text-brand-d-muted">(opcional)</span>
+            </label>
+            <button type="button" onclick="locateUserOnRegisterMap()"
+              class="w-full mb-2.5 py-2.5 px-4 rounded-full bg-brand-accent/80 dark:bg-brand-d-accent border border-purple-200/80 dark:border-brand-d-primary/25 text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent dark:hover:bg-brand-d-cta dark:hover:text-white active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+              </svg>
+              Usar mi ubicación
+            </button>
             <div class="rounded-2xl border border-purple-200/80 dark:border-brand-d-border overflow-hidden bg-brand-surface/50 dark:bg-brand-d-elevated">
               <div id="reg-map" class="cham-map-container"></div>
             </div>
-            <div class="flex items-center justify-between mt-1.5 px-1">
+            <div class="flex items-center justify-between gap-2 mt-2 px-1">
               <p id="reg-location-label" class="text-[11px] text-brand-dark/65 dark:text-brand-d-muted truncate">
-                Toca el mapa para marcar tu zona de trabajo
+                Toca el mapa para marcar tu ubicación de trabajo
               </p>
               <button id="reg-location-clear" type="button" onclick="clearRegisterLocation()"
-                class="hidden text-[11px] font-bold text-brand-primary dark:text-brand-d-primary hover:underline ml-2 shrink-0">
+                class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-brand-accent/80 dark:bg-brand-d-accent border border-purple-200/80 dark:border-brand-d-primary/25 text-[11px] font-bold text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent dark:hover:bg-brand-d-cta dark:hover:text-white active:scale-95 transition shrink-0 shadow-sm">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 Quitar
               </button>
+            </div>
+
+            <!-- Radio de cobertura en kilómetros -->
+            <div class="mt-2.5 p-3.5 rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="reg-radius-slider" class="text-[11px] font-semibold text-brand-dark/80 dark:text-brand-d-muted">
+                  Radio de desplazamiento
+                </label>
+                <span id="reg-radius-value" class="px-2.5 py-0.5 rounded-full bg-brand-accent dark:bg-brand-d-accent text-xs font-extrabold text-brand-primary dark:text-brand-d-primary">
+                  5 km
+                </span>
+              </div>
+              <input id="reg-radius-slider" type="range" min="1" max="30" step="1" value="5"
+                oninput="setRegisterRadius(this.value)"
+                class="cham-range-slider" aria-label="Radio de desplazamiento en kilómetros" />
+              <div id="reg-radius-presets" class="flex items-center justify-between gap-1.5">
+                <!-- Botones rápidos: 2 km, 5 km, 10 km, 15 km, 25 km -->
+              </div>
             </div>
           </div>
 
@@ -535,7 +649,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/supabase-config.js?v=20261228"></script>
   <script src="./js/avatars.js?v=20261228"></script>
-  <script src="./js/data.js?v=20261228e"></script>
-  <script src="./js/app.js?v=20261228e"></script>
+  <script src="./js/data.js?v=20261229a"></script>
+  <script src="./js/app.js?v=20261229f"></script>
 </body>
 </html>

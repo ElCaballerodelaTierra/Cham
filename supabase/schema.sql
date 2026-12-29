@@ -14,12 +14,13 @@ create table if not exists public.workers (
   avatar text not null default 'lucia',
   whatsapp text,
   bio text,
-  availability text not null default 'Lun – Sáb',
+  availability text,
   free_quote boolean not null default false,
   photo_url text,
   gallery_urls text[] not null default '{}',
   lat double precision,
   lng double precision,
+  service_radius_km smallint check (service_radius_km is null or (service_radius_km between 1 and 100)),
   featured boolean not null default true,
   created_at timestamptz not null default now()
 );
