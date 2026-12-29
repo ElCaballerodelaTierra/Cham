@@ -8,6 +8,7 @@ const state = {
   view: 'explore', // 'explore' | 'profile' | 'requests' | 'updates' | 'saved'
   previousView: 'explore',
   selectedCategory: null,
+  tradesRailScrollLeft: 0,
   searchQuery: '',
   sortBy: 'default', // 'default' | 'rating' | 'reviews'
   selectedWorkerId: null,
@@ -233,6 +234,13 @@ function render() {
   if (state.view === 'explore') {
     document.title = BASE_TITLE;
     main.innerHTML = renderExploreView();
+    if (state.tradesRailScrollLeft > 0) {
+      const rail = document.getElementById('trades-rail');
+      if (rail) {
+        rail.scrollLeft = state.tradesRailScrollLeft;
+        syncTradesRailDots(rail);
+      }
+    }
   } else if (state.view === 'profile') {
     const worker = state.workers.find(w => w.id === state.selectedWorkerId) || state.workers[0];
     document.title = worker ? `${worker.name} — ${worker.trade} | Cham` : BASE_TITLE;
@@ -251,7 +259,7 @@ function render() {
     main.innerHTML = renderSavedView();
   }
 
-  main.scrollTop = 0;
+  window.scrollTo(0, 0);
 }
 
 function updateBadgesAndNav() {
@@ -323,8 +331,48 @@ function updateBadgesAndNav() {
 // PANTALLA 1: EXPLORA
 // =========================================================================
 
+function renderActiveCategoryBarHTML() {
+  const exploreCategories = getExploreCategories();
+  const activeCatObj = exploreCategories.find(c => c.id === state.selectedCategory);
+  if (!activeCatObj) return '<div class="mb-2"></div>';
+  return `
+    <div class="mb-5 text-center">
+      <button onclick="toggleCategory('${escapeHtml(activeCatObj.id)}')" class="text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:underline">
+        Quitar filtro: ${escapeHtml(activeCatObj.label)} ×
+      </button>
+    </div>
+  `;
+}
+
 function toggleCategory(catId) {
   state.selectedCategory = state.selectedCategory === catId ? null : catId;
+
+  // Actualización directa sin reconstruir el carrusel (conserva la posición exacta en móvil y anima el aro)
+  const rail = document.getElementById('trades-rail');
+  const grid = document.getElementById('workers-grid-container');
+  const activeBar = document.getElementById('active-category-bar');
+
+  if (state.view === 'explore' && rail && grid && activeBar) {
+    rail.querySelectorAll('button[data-cat-id]').forEach(btn => {
+      const isSelected = btn.dataset.catId === state.selectedCategory;
+      const circle = btn.querySelector('.trade-circle');
+      const label = btn.querySelector('.trade-label');
+      if (circle) {
+        circle.classList.toggle('category-active', isSelected);
+        circle.classList.toggle('shadow-sm', !isSelected);
+      }
+      if (label) {
+        label.classList.toggle('text-brand-primary', isSelected);
+        label.classList.toggle('dark:text-brand-d-primary', isSelected);
+        label.classList.toggle('text-brand-dark/80', !isSelected);
+        label.classList.toggle('dark:text-brand-d-muted', !isSelected);
+      }
+    });
+    activeBar.innerHTML = renderActiveCategoryBarHTML();
+    grid.innerHTML = renderWorkersGridHTML();
+    return;
+  }
+
   render();
 }
 
@@ -509,18 +557,18 @@ function renderExploreView() {
         </div>
 
         <!-- Botones principales de oficios: exactamente 4 visibles y simétricos en móvil (deslizables), todos centrados en escritorio -->
-        <div class="mb-4 lg:mb-6">
+        <div class="mb-3 lg:mb-5">
           <div id="trades-rail" onscroll="syncTradesRailDots(this)"
-            class="flex flex-nowrap items-start md:justify-center md:gap-7 overflow-x-auto no-scrollbar snap-x snap-mandatory py-1.5">
+            class="flex flex-nowrap items-start md:justify-center md:gap-7 overflow-x-auto no-scrollbar snap-x snap-mandatory py-3">
             ${exploreCategories.map(cat => {
     const isSelected = state.selectedCategory === cat.id;
     return `
-                <button onclick="toggleCategory('${escapeHtml(cat.id)}')" aria-label="${escapeHtml(cat.label)}"
-                  class="flex flex-col items-center gap-1.5 w-1/4 md:w-auto shrink-0 snap-start px-1 md:px-0 group focus:outline-none">
-                  <div class="w-[62px] h-[62px] sm:w-[66px] sm:h-[66px] md:w-[68px] md:h-[68px] rounded-full bg-brand-primary dark:bg-brand-d-cta dark:ring-1 dark:ring-white/10 flex items-center justify-center shadow-sm group-hover:opacity-95 group-active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : ''}">
+                <button data-cat-id="${escapeHtml(cat.id)}" onclick="toggleCategory('${escapeHtml(cat.id)}')" aria-label="${escapeHtml(cat.label)}"
+                  class="flex flex-col items-center gap-2 w-1/4 sm:w-1/6 md:w-auto shrink-0 snap-start px-1 md:px-0 group focus:outline-none">
+                  <div class="trade-circle w-[62px] h-[62px] sm:w-[66px] sm:h-[66px] md:w-[68px] md:h-[68px] rounded-full bg-brand-primary dark:bg-brand-d-cta dark:ring-1 dark:ring-white/10 flex items-center justify-center group-hover:opacity-95 group-active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : 'shadow-sm'}">
                     ${cat.icon}
                   </div>
-                  <span class="text-[11px] md:text-xs font-semibold ${isSelected ? 'text-brand-primary dark:text-brand-d-primary' : 'text-brand-dark/80 dark:text-brand-d-muted'} leading-tight text-center truncate w-full">${escapeHtml(cat.label)}</span>
+                  <span class="trade-label text-[11px] md:text-xs font-semibold ${isSelected ? 'text-brand-primary dark:text-brand-d-primary' : 'text-brand-dark/80 dark:text-brand-d-muted'} leading-tight text-center truncate w-full">${escapeHtml(cat.label)}</span>
                 </button>
               `;
   }).join('')}
@@ -538,13 +586,9 @@ function renderExploreView() {
         </div>
 
         <!-- Botón discreto solo cuando hay un oficio filtrado -->
-        ${activeCatObj ? `
-          <div class="mb-5 text-center">
-            <button onclick="toggleCategory('${activeCatObj.id}')" class="text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:underline">
-              Quitar filtro: ${escapeHtml(activeCatObj.label)} ×
-            </button>
-          </div>
-        ` : '<div class="mb-2"></div>'}
+        <div id="active-category-bar">
+          ${renderActiveCategoryBarHTML()}
+        </div>
 
         <!-- Cuadrícula de personas -->
         <div id="workers-grid-container">
@@ -689,7 +733,7 @@ function renderProfileView() {
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-start">
 
         <!-- Columna izquierda (fija en escritorio): Identidad, calificación y contacto -->
-        <aside class="lg:col-span-5 lg:sticky lg:top-6 lg:p-7 lg:rounded-3xl lg:bg-brand-surface/55 lg:dark:bg-brand-d-surface/80 lg:border lg:border-purple-100 lg:dark:border-brand-d-border flex flex-col items-center text-center">
+        <aside class="lg:col-span-5 lg:sticky lg:top-24 lg:p-7 lg:rounded-3xl lg:bg-brand-surface/55 lg:dark:bg-brand-d-surface/80 lg:border lg:border-purple-100 lg:dark:border-brand-d-border flex flex-col items-center text-center">
           <div class="relative mb-4">
             <div class="w-[184px] h-[184px] md:w-[208px] md:h-[208px] rounded-full overflow-hidden shadow-md dark:ring-2 dark:ring-white/10">
               ${renderWorkerVisual(worker)}
@@ -1622,8 +1666,10 @@ function showToast(message) {
 
 // Indicador discreto de páginas en la fila deslizable de oficios (móvil)
 function syncTradesRailDots(el) {
+  if (!el) return;
+  state.tradesRailScrollLeft = el.scrollLeft;
   const dots = document.querySelectorAll('.trades-rail-dot');
-  if (!dots.length || !el) return;
+  if (!dots.length) return;
   const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
   const page = el.scrollLeft > maxScroll * 0.4 ? 1 : 0;
   dots.forEach((dot, idx) => {
@@ -1680,6 +1726,15 @@ async function syncFromSupabase() {
   }
 }
 
+// Sombra y borde sutil en el encabezado translúcido al hacer scroll
+function updateHeaderScrollState() {
+  const header = document.getElementById('app-header');
+  if (!header) return;
+  header.classList.toggle('is-scrolled', window.scrollY > 8);
+}
+
+window.addEventListener('scroll', updateHeaderScrollState, { passive: true });
+
 // Inicialización y soporte para botón Atrás/Adelante del navegador y enlaces directos
 window.addEventListener('popstate', applyRouteFromHash);
 window.addEventListener('hashchange', applyRouteFromHash);
@@ -1688,5 +1743,6 @@ window.addEventListener('DOMContentLoaded', () => {
     history.replaceState({ cham: true, view: 'explore' }, '', '#explora');
   }
   applyRouteFromHash();
+  updateHeaderScrollState();
   syncFromSupabase();
 });

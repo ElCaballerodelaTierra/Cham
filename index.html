@@ -76,15 +76,15 @@
   </script>
 
   <!-- Estilos propios -->
-  <link rel="stylesheet" href="./css/styles.css?v=20261227" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261228d" />
 </head>
 <body>
 
   <!-- Contenedor principal responsive -->
   <div id="app-shell">
 
-    <!-- ENCABEZADO SUPERIOR (Header responsive: móvil centrado / escritorio full-width con navegación) -->
-    <header class="bg-white/95 dark:bg-brand-d-bg/95 backdrop-blur-md border-b border-purple-100/70 dark:border-brand-d-border/70 shrink-0 z-20 transition-colors duration-200">
+    <!-- ENCABEZADO SUPERIOR (Header sticky translúcido estilo vidrio esmerilado) -->
+    <header id="app-header" class="sticky top-0 cham-glass-header shrink-0 z-20">
       <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 lg:px-10 py-3 flex items-center justify-between gap-3">
         <!-- Izquierda: Volver (móvil/perfil) + Marca en escritorio -->
         <div class="flex items-center gap-2 min-w-[44px] lg:min-w-[260px]">
@@ -163,12 +163,12 @@
     </header>
 
     <!-- CONTENIDO PRINCIPAL DINÁMICO -->
-    <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar bg-white dark:bg-brand-d-bg relative transition-colors duration-200">
+    <main id="main-content" class="flex-1 bg-white dark:bg-brand-d-bg relative transition-colors duration-200">
       <!-- Renderizado por JavaScript -->
     </main>
 
     <!-- MENÚ LATERAL DESLIZABLE (DRAWER) -->
-    <div id="drawer-overlay" class="hidden absolute inset-0 z-40">
+    <div id="drawer-overlay" class="hidden fixed inset-0 z-40">
       <div onclick="closeDrawer()" class="drawer-backdrop absolute inset-0 bg-brand-dark/30 dark:bg-black/60 backdrop-blur-[2px]"></div>
       <aside id="drawer-panel" class="drawer-panel absolute top-0 right-0 h-full w-72 bg-white dark:bg-brand-d-surface dark:border-l dark:border-brand-d-border shadow-2xl rounded-l-3xl p-6 flex flex-col translate-x-full">
         <div class="flex items-center justify-between mb-6">
@@ -280,7 +280,7 @@
     </div>
 
     <!-- BOTTOM SHEET: ENVIAR SOLICITUD -->
-    <div id="hire-overlay" class="hidden absolute inset-0 z-50">
+    <div id="hire-overlay" class="hidden fixed inset-0 z-50">
       <div onclick="closeHireSheet()" class="absolute inset-0 bg-brand-dark/35 dark:bg-black/65 backdrop-blur-[2px]"></div>
       <div id="hire-sheet" class="sheet-panel absolute bottom-0 left-0 right-0 md:left-1/2 md:-translate-x-1/2 md:max-w-lg bg-white dark:bg-brand-d-surface dark:border-t dark:border-brand-d-border rounded-t-3xl p-6 shadow-2xl translate-y-full">
         <div class="w-10 h-1.5 bg-purple-200 dark:bg-brand-d-border rounded-full mx-auto mb-5"></div>
@@ -322,7 +322,7 @@
     </div>
 
     <!-- MODAL: REGISTRARME (SEGÚN BOCETO) -->
-    <div id="register-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+    <div id="register-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
       <div onclick="closeRegisterModal()" class="absolute inset-0 bg-brand-dark/35 dark:bg-black/65 backdrop-blur-[2px]"></div>
       <div class="relative bg-white dark:bg-brand-d-surface dark:border dark:border-brand-d-border w-full max-w-md max-h-[92%] overflow-y-auto no-scrollbar rounded-3xl p-6 shadow-2xl view-enter">
         <div class="flex items-center justify-between mb-3">
@@ -440,7 +440,7 @@
     </div>
 
     <!-- MODAL: ÉXITO AL CREAR PERFIL PÚBLICO -->
-    <div id="profile-created-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+    <div id="profile-created-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
       <div onclick="closeProfileCreatedModal()" class="absolute inset-0 bg-brand-dark/40 dark:bg-black/70 backdrop-blur-[2px]"></div>
       <div class="relative bg-white dark:bg-brand-d-surface dark:border dark:border-brand-d-border w-full max-w-sm rounded-3xl p-6 shadow-2xl view-enter text-center">
         <div class="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3">
@@ -476,7 +476,7 @@
     </div>
 
     <!-- MODAL: DEJAR RECOMENDACIÓN -->
-    <div id="review-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+    <div id="review-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
       <div onclick="closeReviewModal()" class="absolute inset-0 bg-brand-dark/35 dark:bg-black/65 backdrop-blur-[2px]"></div>
       <div class="relative bg-white dark:bg-brand-d-surface dark:border dark:border-brand-d-border w-full max-w-sm rounded-3xl p-6 shadow-2xl view-enter">
         <div class="flex items-center justify-between mb-3">
@@ -510,7 +510,7 @@
     </div>
 
     <!-- MODAL: ACERCA DE CHAM -->
-    <div id="about-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+    <div id="about-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
       <div onclick="closeAboutModal()" class="absolute inset-0 bg-brand-dark/35 dark:bg-black/65 backdrop-blur-[2px]"></div>
       <div class="relative bg-white dark:bg-brand-d-surface dark:border dark:border-brand-d-border w-full max-w-sm rounded-3xl p-6 shadow-2xl view-enter text-center">
         <div class="w-14 h-14 rounded-full bg-brand-surface dark:bg-brand-d-accent text-brand-primary dark:text-brand-d-primary flex items-center justify-center mx-auto mb-3">
@@ -530,7 +530,7 @@
     </div>
 
     <!-- LIGHTBOX DE GALERÍA DE TRABAJOS -->
-    <div id="gallery-lightbox" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+    <div id="gallery-lightbox" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
       <div onclick="closeLightbox()" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
       <div class="relative z-10 max-w-2xl w-full flex flex-col items-center">
         <button onclick="closeLightbox()" aria-label="Cerrar imagen"
@@ -542,7 +542,7 @@
     </div>
 
     <!-- TOAST DE NOTIFICACIÓN FLOTANTE -->
-    <div id="toast" class="pointer-events-none opacity-0 transition-all duration-300 absolute bottom-6 left-1/2 -translate-x-1/2 z-50 bg-brand-dark dark:bg-brand-d-text text-white dark:text-brand-d-bg text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+    <div id="toast" class="pointer-events-none opacity-0 transition-all duration-300 fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-brand-dark dark:bg-brand-d-text text-white dark:text-brand-d-bg text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
       Mensaje
     </div>
 
@@ -551,9 +551,9 @@
   <!-- Leaflet + Supabase JS v2 + Scripts de la aplicación -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./js/supabase-config.js?v=20261227"></script>
-  <script src="./js/avatars.js?v=20261227j"></script>
-  <script src="./js/data.js?v=20261227i"></script>
-  <script src="./js/app.js?v=20261227m"></script>
+  <script src="./js/supabase-config.js?v=20261228"></script>
+  <script src="./js/avatars.js?v=20261228"></script>
+  <script src="./js/data.js?v=20261228"></script>
+  <script src="./js/app.js?v=20261228d"></script>
 </body>
 </html>
