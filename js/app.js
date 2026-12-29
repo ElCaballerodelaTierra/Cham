@@ -5,7 +5,7 @@
 const persisted = loadAppData();
 
 const state = {
-  view: 'explore', // 'explore' | 'profile' | 'requests' | 'updates' | 'saved'
+  view: 'explore', // 'explore' | 'profile' | 'requests' | 'saved'
   previousView: 'explore',
   selectedCategory: null,
   tradesRailScrollLeft: 0,
@@ -19,7 +19,6 @@ const state = {
   savedWorkerIds: persisted.savedWorkerIds,
   workers: persisted.workers,
   requests: persisted.requests,
-  updates: persisted.updates,
   // Estado del formulario Registrarme
   regTradeId: 'carpinteria',
   regTradeLabel: 'Carpintería',
@@ -133,8 +132,6 @@ function syncUrlHash(replace = false) {
     targetHash = `#perfil/${encodeURIComponent(state.selectedWorkerId)}`;
   } else if (state.view === 'requests') {
     targetHash = '#solicitudes';
-  } else if (state.view === 'updates') {
-    targetHash = '#updates';
   } else if (state.view === 'saved') {
     targetHash = '#guardados';
   }
@@ -169,11 +166,10 @@ function applyRouteFromHash() {
     }
   } else if (hash === 'solicitudes' || hash === 'mensajes') {
     state.view = 'requests';
-  } else if (hash === 'updates') {
-    state.view = 'updates';
-    state.updates.forEach(u => { u.unread = false; });
   } else if (hash === 'guardados') {
     state.view = 'saved';
+  } else {
+    state.view = 'explore';
   }
   render();
 }
@@ -190,9 +186,6 @@ function navigateTo(view, params = {}) {
 
   if (view === 'profile' && params.workerId) {
     state.selectedWorkerId = params.workerId;
-  }
-  if (view === 'updates') {
-    state.updates.forEach(u => { u.unread = false; });
   }
 
   saveAppData(state);
@@ -226,7 +219,7 @@ function render() {
   const main = document.getElementById('main-content');
   const btnBack = document.getElementById('btn-back');
 
-  const showBack = ['profile', 'saved', 'requests', 'updates'].includes(state.view);
+  const showBack = ['profile', 'saved', 'requests'].includes(state.view);
   btnBack.classList.toggle('hidden', !showBack);
 
   updateBadgesAndNav();
@@ -251,9 +244,6 @@ function render() {
   } else if (state.view === 'requests') {
     document.title = `Solicitudes | ${BASE_TITLE}`;
     main.innerHTML = renderRequestsView();
-  } else if (state.view === 'updates') {
-    document.title = `Updates | ${BASE_TITLE}`;
-    main.innerHTML = renderUpdatesView();
   } else if (state.view === 'saved') {
     document.title = `Mis guardados | ${BASE_TITLE}`;
     main.innerHTML = renderSavedView();
@@ -319,9 +309,6 @@ function updateBadgesAndNav() {
     }
   });
 
-  const hasUnreadUpdates = state.updates.some(u => u.unread);
-  document.getElementById('drawer-updates-badge')?.classList.toggle('hidden', !hasUnreadUpdates);
-  document.getElementById('desktop-updates-badge')?.classList.toggle('hidden', !hasUnreadUpdates);
   document.getElementById('saved-count-badge').textContent = state.savedWorkerIds.length;
   const desktopSaved = document.getElementById('desktop-saved-badge');
   if (desktopSaved) desktopSaved.textContent = state.savedWorkerIds.length;
@@ -913,7 +900,7 @@ function renderProfileView() {
 }
 
 // =========================================================================
-// PESTAÑA SOLICITUDES, UPDATES Y GUARDADOS (CON GRID EN PANTALLAS ANCHAS)
+// PESTAÑAS SOLICITUDES Y GUARDADOS (CON GRID EN PANTALLAS ANCHAS)
 // =========================================================================
 
 function renderRequestsView() {
@@ -974,33 +961,6 @@ function renderRequestsView() {
   }).join('')}
         </div>
       `}
-    </div>
-  `;
-}
-
-function renderUpdatesView() {
-  return `
-    <div class="w-full max-w-[1200px] mx-auto px-5 md:px-8 lg:px-10 pt-5 lg:pt-8 pb-10 view-enter">
-      <h2 class="text-xl lg:text-2xl font-bold text-brand-dark dark:text-brand-d-text mb-5">Updates</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        ${state.updates.map(u => `
-          <div class="p-4 rounded-2xl bg-brand-surface/70 dark:bg-brand-d-surface border border-purple-100 dark:border-brand-d-border flex items-start gap-3">
-            <div class="w-9 h-9 rounded-full bg-brand-accent dark:bg-brand-d-accent text-brand-primary dark:text-brand-d-primary flex items-center justify-center shrink-0 mt-0.5">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-              </svg>
-            </div>
-            <div class="flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="font-bold text-sm text-brand-dark dark:text-brand-d-text">${escapeHtml(u.title)}</h4>
-                <span class="text-[11px] text-brand-dark/55 dark:text-brand-d-muted shrink-0">${escapeHtml(u.time)}</span>
-              </div>
-              <p class="text-xs text-brand-dark/75 dark:text-brand-d-muted mt-1 leading-relaxed">${escapeHtml(u.body)}</p>
-            </div>
-          </div>
-        `).join('')}
-      </div>
     </div>
   `;
 }
@@ -1121,15 +1081,6 @@ async function submitHireForm(e) {
     time: 'Ahora'
   });
 
-  state.updates.unshift({
-    id: 'upd-' + Date.now(),
-    type: 'hire',
-    title: `Solicitud enviada a ${worker.name}`,
-    body: `Urgencia: ${urgency}. "${desc}"`,
-    time: 'Ahora',
-    unread: true
-  });
-
   if (submitBtn) {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Guardar y enviar solicitud';
@@ -1204,15 +1155,6 @@ async function submitNewReview(e) {
   worker.rating = Number(
     (worker.reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / worker.reviewCount).toFixed(1)
   );
-
-  state.updates.unshift({
-    id: 'upd-' + Date.now(),
-    type: 'recommendation',
-    title: '¡Gracias por recomendar!',
-    body: `Publicaste una reseña de ${state.newReviewStars} estrellas para ${worker.name}.`,
-    time: 'Ahora',
-    unread: true
-  });
 
   if (submitBtn) {
     submitBtn.disabled = false;
@@ -1547,14 +1489,6 @@ async function submitRegisterWorker(e) {
   }
 
   state.workers.unshift(newWorker);
-  state.updates.unshift({
-    id: 'upd-' + Date.now(),
-    type: 'community',
-    title: 'Nuevo perfil en Cham',
-    body: `${name} (${finalTrade}) se registró en Cham.`,
-    time: 'Ahora',
-    unread: true
-  });
 
   // Limpiar formulario y estado temporal
   document.getElementById('register-form')?.reset();
@@ -1689,23 +1623,9 @@ function scrollTradesRail(page) {
   rail.scrollTo({ left: targetLeft, behavior: 'smooth' });
 }
 
-// Estado de conexión con Supabase en el menú lateral
-function updateCloudStatusBadge(mode) {
-  const el = document.getElementById('cloud-status');
-  if (!el) return;
-  if (mode === 'connected') {
-    el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Conectado a Supabase`;
-  } else if (mode === 'error') {
-    el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Sin conexión (modo local)`;
-  } else {
-    el.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-primary/60 dark:bg-brand-d-primary/60"></span> Modo local (sin Supabase)`;
-  }
-}
-
 async function syncFromSupabase() {
   if (!isSupabaseConfigured()) {
     state.isLoadingCloud = false;
-    updateCloudStatusBadge('local');
     render();
     return;
   }
@@ -1717,11 +1637,9 @@ async function syncFromSupabase() {
       saveAppData(state);
     }
     state.isLoadingCloud = false;
-    updateCloudStatusBadge('connected');
     applyRouteFromHash();
   } catch {
     state.isLoadingCloud = false;
-    updateCloudStatusBadge('error');
     render();
   }
 }

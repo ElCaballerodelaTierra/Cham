@@ -487,25 +487,7 @@ const INITIAL_DATA = {
       ]
     }
   ],
-  requests: [],
-  updates: [
-    {
-      id: 'upd-1',
-      type: 'recommendation',
-      title: 'Nueva recomendación verificada',
-      body: 'Valeria recomendó a María Martínez (Plomera) con 5 estrellas.',
-      time: 'Hace 2 h',
-      unread: false
-    },
-    {
-      id: 'upd-2',
-      type: 'community',
-      title: 'Personas confiables cerca de ti',
-      body: 'Encuentra y destaca a personas en las que puedes confiar para realizar oficios en tu comunidad.',
-      time: 'Ayer',
-      unread: false
-    }
-  ]
+  requests: []
 };
 
 function formatRelativeDate(isoDate) {
@@ -532,8 +514,7 @@ function loadAppData() {
     return {
       savedWorkerIds: Array.isArray(parsed.savedWorkerIds) ? parsed.savedWorkerIds : INITIAL_DATA.savedWorkerIds,
       workers: Array.isArray(parsed.workers) && parsed.workers.length ? parsed.workers : INITIAL_DATA.workers,
-      requests: Array.isArray(parsed.requests) ? parsed.requests : [],
-      updates: Array.isArray(parsed.updates) ? parsed.updates : INITIAL_DATA.updates
+      requests: Array.isArray(parsed.requests) ? parsed.requests : []
     };
   } catch {
     return structuredClone(INITIAL_DATA);
@@ -547,8 +528,7 @@ function saveAppData(currentState) {
       JSON.stringify({
         savedWorkerIds: currentState.savedWorkerIds,
         workers: currentState.workers,
-        requests: currentState.requests,
-        updates: currentState.updates
+        requests: currentState.requests
       })
     );
   } catch {
