@@ -587,6 +587,227 @@ const INITIAL_DATA = {
           text: 'Excelente atención y puntualidad.'
         }
       ]
+    },
+    {
+      id: 'roberto',
+      name: 'Roberto Sánchez',
+      nickname: 'Don Beto',
+      trade: 'Plomería, Electricidad y Albañilería',
+      zone: 'Benito Juárez, Ciudad de México',
+      category: 'plomeria',
+      categories: ['plomeria', 'electricidad', 'albanileria'],
+      bio: 'Me dedico al mantenimiento integral de casas y departamentos: resuelvo fugas de agua, fallas eléctricas, cortos y resanes de albañilería en una sola visita. Atiendo emergencias con honestidad y garantía.',
+      scheduleMode: '24_7',
+      availableDays: [],
+      workStartTime: '',
+      workEndTime: '',
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 19.3720,
+      lng: -99.1583,
+      serviceRadiusKm: 12,
+      rating: 4.7,
+      reviewCount: 3,
+      avatar: 'roberto',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_blue',
+          author: 'Alejandro R.',
+          rating: 5,
+          dateLabel: 'Hace 2 días',
+          text: 'Nos salvó de una fuga en la cocina y de paso arregló un apagador que llevaba meses fallando. Súper práctico y confiable.'
+        },
+        {
+          clientAvatar: 'client_alt',
+          author: 'Mónica D.',
+          rating: 5,
+          dateLabel: 'Hace 1 semana',
+          text: 'Excelente que resane la pared después de cambiar el tubo; quedó todo listo en el mismo día.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Iván P.',
+          rating: 4,
+          dateLabel: 'Hace 2 semanas',
+          text: 'Muy honesto con el presupuesto y llegó rápido en una urgencia nocturna.'
+        }
+      ]
+    },
+    {
+      id: 'gabriela',
+      name: 'Gabriela Torres',
+      nickname: 'Gaby',
+      trade: 'Pintura y Albañilería',
+      zone: 'Zapopan Centro, Jalisco',
+      category: 'pintura',
+      categories: ['pintura', 'albanileria'],
+      bio: 'Me dedico a transformar muros y fachadas: hago aplanados, resane de grietas, impermeabilización y pintura decorativa interior y exterior. Cuido cada esquina y dejo todo impecable.',
+      scheduleMode: 'custom',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '08:30',
+      workEndTime: '18:00',
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 20.7214,
+      lng: -103.3918,
+      serviceRadiusKm: 10,
+      rating: 5.0,
+      reviewCount: 2,
+      avatar: 'gabriela',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_alt',
+          author: 'Renata S.',
+          rating: 5,
+          dateLabel: 'Hace 3 días',
+          text: 'Quitó la humedad de dos recámaras, aplanó parejito y pintó con un acabado hermoso.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Carlos L.',
+          rating: 5,
+          dateLabel: 'Hace 1 semana',
+          text: 'Muy limpia para trabajar y puntual en la entrega de toda la fachada.'
+        }
+      ]
+    },
+    {
+      id: 'miguel',
+      name: 'Miguel Ángel Reyes',
+      nickname: 'El Profe Mike',
+      trade: 'Carpintería, Herrería y Pintura',
+      zone: 'San Pedro Garza García, Nuevo León',
+      category: 'carpinteria',
+      categories: ['carpinteria', 'herreria', 'pintura'],
+      bio: 'Me dedico a diseñar y fabricar muebles estilo industrial combinando madera fina, estructuras de herrería y acabados en barniz o pintura electrostática. Trabajo directo en mi taller bajo cita para mostrarte muestras y diseños.',
+      scheduleMode: 'appointment',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '',
+      workEndTime: '',
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 25.6573,
+      lng: -100.4024,
+      serviceRadiusKm: 0,
+      rating: 5.0,
+      reviewCount: 3,
+      avatar: 'miguel',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_blue',
+          author: 'Sofía G.',
+          rating: 5,
+          dateLabel: 'Hace 4 días',
+          text: 'Nos hizo una mesa de comedor de parota con base de herrería que parece de galería. Vale muchísimo la pena visitar su taller.'
+        },
+        {
+          clientAvatar: 'client_alt',
+          author: 'Esteban M.',
+          rating: 5,
+          dateLabel: 'Hace 2 semanas',
+          text: 'Cuidó cada soldadura y el barniz quedó perfecto. Trato muy profesional.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Karla V.',
+          rating: 5,
+          dateLabel: 'Hace 3 semanas',
+          text: 'Nos mostró muestras de madera y pintura en la cita y entregó exactamente lo prometido.'
+        }
+      ]
+    },
+    {
+      id: 'patricia',
+      name: 'Patricia Mendoza',
+      nickname: 'Paty',
+      trade: 'Jardinería y Plomería',
+      zone: 'Tlajomulco de Zúñiga, Jalisco',
+      category: 'jardineria',
+      categories: ['jardineria', 'plomeria'],
+      bio: 'Me dedico al diseño de jardines y sistemas de riego automático: instalo tuberías de goteo, llaves de jardín, poda estética y mantenimiento de áreas verdes para casa o condominio.',
+      scheduleMode: 'custom',
+      availableDays: [1, 2, 3, 4, 5, 6],
+      workStartTime: '08:00',
+      workEndTime: '16:30',
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 20.4737,
+      lng: -103.4436,
+      serviceRadiusKm: 15,
+      rating: 4.5,
+      reviewCount: 2,
+      avatar: 'patricia',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_alt',
+          author: 'Lorena T.',
+          rating: 5,
+          dateLabel: 'Hace 3 días',
+          text: 'Nos instaló el riego por goteo del jardín trasero y podó los árboles. Ahorramos agua y el pasto revivió.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Ricardo N.',
+          rating: 4,
+          dateLabel: 'Hace 2 semanas',
+          text: 'Sabe combinar muy bien la parte de plomería con el cuidado de plantas, muy recomendada.'
+        }
+      ]
+    },
+    {
+      id: 'fernando',
+      name: 'Fernando Castillo',
+      nickname: 'Fer',
+      trade: 'Electricidad y Herrería',
+      zone: 'Condesa, Ciudad de México',
+      category: 'electricidad',
+      categories: ['electricidad', 'herreria'],
+      bio: 'Me dedico a la instalación de portones automáticos, motores eléctricos, cerraduras inteligentes, estructuras metálicas e iluminación exterior. Te entrego todo funcionando, seguro y probado.',
+      scheduleMode: 'custom',
+      availableDays: [0, 1, 2, 3, 4],
+      workStartTime: '09:00',
+      workEndTime: '19:00',
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 19.4111,
+      lng: -99.1745,
+      serviceRadiusKm: 10,
+      rating: 4.7,
+      reviewCount: 3,
+      avatar: 'fernando',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_blue',
+          author: 'Andrés H.',
+          rating: 5,
+          dateLabel: 'Hace 2 días',
+          text: 'Automatizó nuestro portón y puso sensores de luz en la cochera; quedó súper silencioso y seguro.'
+        },
+        {
+          clientAvatar: 'client_alt',
+          author: 'Paola E.',
+          rating: 5,
+          dateLabel: 'Hace 1 semana',
+          text: 'Soldó una protección nueva e instaló reflectores LED en el patio sin dejar cables visibles.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Jorge C.',
+          rating: 4,
+          dateLabel: 'Hace 2 semanas',
+          text: 'Muy claro al explicar el funcionamiento del motor y excelente seguimiento.'
+        }
+      ]
     }
   ],
   requests: []
@@ -658,13 +879,18 @@ function normalizeSupabaseWorker(row) {
   const workStartTime = typeof row.work_start_time === 'string' ? row.work_start_time.slice(0, 5) : '';
   const workEndTime = typeof row.work_end_time === 'string' ? row.work_end_time.slice(0, 5) : '';
 
+  const categories = Array.isArray(row.categories) && row.categories.length > 0
+    ? row.categories.filter(Boolean)
+    : (row.category ? [row.category] : []);
+
   return {
     id: row.id,
     name: row.name,
     nickname: row.nickname || '',
     trade: row.trade,
     zone: row.zone || '',
-    category: row.category,
+    category: row.category || categories[0] || '',
+    categories,
     bio: row.bio || '',
     scheduleMode,
     availableDays,
@@ -697,7 +923,7 @@ async function fetchWorkersFromSupabase() {
 
   const { data, error } = await client
     .from('workers')
-    .select('id, name, nickname, trade, zone, category, avatar, whatsapp, bio, schedule_mode, available_days, work_start_time, work_end_time, photo_url, gallery_urls, lat, lng, service_radius_km, featured, created_at, reviews(id, author, client_avatar, rating, text, created_at)')
+    .select('id, name, nickname, trade, zone, category, categories, avatar, whatsapp, bio, schedule_mode, available_days, work_start_time, work_end_time, photo_url, gallery_urls, lat, lng, service_radius_km, featured, created_at, reviews(id, author, client_avatar, rating, text, created_at)')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -761,13 +987,18 @@ async function createWorkerInSupabase(worker) {
     ? 0
     : ((hasCoords && typeof worker.serviceRadiusKm === 'number' && worker.serviceRadiusKm > 0) ? worker.serviceRadiusKm : null);
 
+  const cleanCategories = Array.isArray(worker.categories) && worker.categories.length > 0
+    ? [...new Set(worker.categories.filter(Boolean))].slice(0, 10)
+    : (worker.category ? [worker.category] : []);
+
   const { error: workerError } = await client.from('workers').insert({
     id: worker.id,
     name: worker.name,
     nickname: worker.nickname || null,
     trade: worker.trade,
     zone: worker.zone || null,
-    category: worker.category,
+    category: cleanCategories[0] || worker.category,
+    categories: cleanCategories,
     avatar: worker.avatar,
     whatsapp: worker.whatsapp || null,
     bio: worker.bio || null,

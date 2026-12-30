@@ -20,8 +20,9 @@ const state = {
   workers: persisted.workers,
   requests: persisted.requests,
   // Estado del formulario Registrarme
-  regTradeId: 'carpinteria',
-  regTradeLabel: 'Carpintería',
+  regSelectedTrades: [], // array de { id, label } (hasta 5 oficios)
+  regCustomTradeEnabled: false,
+  regCustomTradeText: '',
   regShowExtraTrades: false,
   regScheduleMode: 'custom', // 'custom' | '24_7' | 'appointment'
   regDays: [], // índices 0 (Lun) .. 6 (Dom)
@@ -520,12 +521,28 @@ function clearSearch() {
   handleSearchInput('');
 }
 
+function getWorkerCategories(worker) {
+  if (Array.isArray(worker?.categories) && worker.categories.length > 0) {
+    return worker.categories.filter(Boolean);
+  }
+  return worker?.category ? [worker.category] : [];
+}
+
+function formatTradesList(labels) {
+  const clean = (labels || []).map(l => String(l || '').trim()).filter(Boolean);
+  if (clean.length === 0) return '';
+  if (clean.length === 1) return clean[0];
+  const last = clean[clean.length - 1];
+  const conj = /^h?i/i.test(last) ? ' e ' : ' y ';
+  return `${clean.slice(0, -1).join(', ')}${conj}${last}`;
+}
+
 function getFilteredWorkers() {
   const q = state.searchQuery.trim().toLowerCase();
   let list = [...state.workers];
 
   if (state.selectedCategory) {
-    list = list.filter(w => w.category === state.selectedCategory);
+    list = list.filter(w => getWorkerCategories(w).includes(state.selectedCategory));
   }
 
   if (q) {
@@ -630,17 +647,20 @@ function getExploreCategories() {
   const seen = new Set(list.map(c => c.id));
 
   state.workers.forEach(w => {
-    const catId = (w.category || '').trim();
-    if (!catId || seen.has(catId)) return;
-    seen.add(catId);
-    const knownExtra = EXTRA_TRADES.find(t => t.id === catId);
-    const fallbackLabel = knownExtra
-      ? knownExtra.label
-      : (w.trade ? w.trade.split(' ')[0] : catId.charAt(0).toUpperCase() + catId.slice(1));
-    list.push({
-      id: catId,
-      label: fallbackLabel,
-      icon: (knownExtra && knownExtra.icon) ? knownExtra.icon : DEFAULT_EXTRA_TRADE_ICON
+    const cats = getWorkerCategories(w);
+    cats.forEach(rawCat => {
+      const catId = String(rawCat || '').trim();
+      if (!catId || seen.has(catId)) return;
+      seen.add(catId);
+      const knownExtra = EXTRA_TRADES.find(t => t.id === catId);
+      const fallbackLabel = knownExtra
+        ? knownExtra.label
+        : (catId.charAt(0).toUpperCase() + catId.slice(1).replace(/-/g, ' '));
+      list.push({
+        id: catId,
+        label: fallbackLabel,
+        icon: (knownExtra && knownExtra.icon) ? knownExtra.icon : DEFAULT_EXTRA_TRADE_ICON
+      });
     });
   });
 
@@ -683,7 +703,7 @@ function renderExploreView() {
     const isSelected = state.selectedCategory === cat.id;
     return `
                 <button data-cat-id="${escapeHtml(cat.id)}" onclick="toggleCategory('${escapeHtml(cat.id)}')" aria-label="${escapeHtml(cat.label)}"
-                  class="flex flex-col items-center gap-2 w-1/4 sm:w-1/6 md:w-auto shrink-0 snap-start px-1 md:px-0 group focus:outline-none">
+                  class="flex flex-col items-center gap-3 w-1/4 sm:w-1/6 md:w-auto shrink-0 snap-start px-1 md:px-0 group focus:outline-none">
                   <div class="trade-circle w-[62px] h-[62px] sm:w-[66px] sm:h-[66px] md:w-[68px] md:h-[68px] rounded-full bg-brand-primary dark:bg-brand-d-cta dark:ring-1 dark:ring-white/10 flex items-center justify-center group-hover:opacity-95 group-active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : 'shadow-sm'}">
                     ${cat.icon}
                   </div>
@@ -1939,21 +1959,46 @@ function closeRegisterModal() {
   document.getElementById('register-modal').classList.add('hidden');
 }
 
+const MAX_TRADES_PER_WORKER = 10;
+
+function getSelectedRegisterTrades() {
+  const list = [...state.regSelectedTrades];
+  const customClean = state.regCustomTradeText.trim().replace(/\s{2,}/g, ' ');
+  if (state.regCustomTradeEnabled && customClean.length >= 2) {
+    const customId = slugify(customClean);
+    if (!list.some(t => t.id === customId) && list.length < MAX_TRADES_PER_WORKER) {
+      list.push({ id: customId, label: customClean, isCustom: true });
+    }
+  }
+  return list;
+}
+
+function getExtraSelectedCount() {
+  const primaryIds = new Set(CATEGORIES.map(c => c.id));
+  const extraCount = state.regSelectedTrades.filter(t => !primaryIds.has(t.id)).length;
+  const hasCustom = state.regCustomTradeEnabled && state.regCustomTradeText.trim().length >= 2 ? 1 : 0;
+  return extraCount + hasCustom;
+}
+
 function renderRegisterTradePicker() {
   const picker = document.getElementById('reg-trade-picker');
   const labelEl = document.getElementById('reg-selected-trade-label');
   const extraPanel = document.getElementById('reg-extra-trades');
   const extraChips = document.getElementById('reg-extra-trade-chips');
+  const customWrap = document.getElementById('reg-custom-trade-wrap');
+  const selectedChipsWrap = document.getElementById('reg-selected-trades-chips');
   if (!picker) return;
 
-  const isPrimarySelected = CATEGORIES.some(c => c.id === state.regTradeId);
+  const selectedIds = new Set(state.regSelectedTrades.map(t => t.id));
+  const extraSelectedCount = getExtraSelectedCount();
+  const addActive = state.regShowExtraTrades || extraSelectedCount > 0;
 
   picker.innerHTML = `
     ${CATEGORIES.map(cat => {
-    const active = state.regTradeId === cat.id && !state.regShowExtraTrades;
+    const active = selectedIds.has(cat.id);
     return `
-        <button type="button" onclick="selectPrimaryTrade('${cat.id}', '${escapeHtml(cat.label)}')"
-          class="flex flex-col items-center gap-1 focus:outline-none group">
+        <button type="button" onclick="toggleRegisterTrade('${cat.id}', '${escapeHtml(cat.label)}')" aria-pressed="${active}"
+          class="flex flex-col items-center gap-2.5 focus:outline-none group">
           <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-brand-primary dark:bg-brand-d-cta flex items-center justify-center shadow-sm transition-all duration-150 ${active ? 'trade-choice-active' : 'opacity-80 group-hover:opacity-100'}">
             ${cat.icon}
           </div>
@@ -1964,35 +2009,39 @@ function renderRegisterTradePicker() {
       `;
   }).join('')}
 
-    <!-- 5to círculo: + Agregar -->
-    <button type="button" onclick="toggleExtraTradesPanel()"
-      class="flex flex-col items-center gap-1 focus:outline-none group">
-      <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-dashed border-brand-primary dark:border-brand-d-primary bg-brand-surface/80 dark:bg-brand-d-elevated text-brand-primary dark:text-brand-d-primary flex items-center justify-center transition-all duration-150 ${(!isPrimarySelected || state.regShowExtraTrades) ? 'trade-choice-active' : 'hover:bg-brand-accent/60 dark:hover:bg-brand-d-accent/60'}">
+    <!-- Círculo: + Agregar más oficios -->
+    <button type="button" onclick="toggleExtraTradesPanel()" aria-expanded="${state.regShowExtraTrades}"
+      class="flex flex-col items-center gap-2.5 focus:outline-none group">
+      <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-dashed border-brand-primary dark:border-brand-d-primary bg-brand-surface/80 dark:bg-brand-d-elevated text-brand-primary dark:text-brand-d-primary flex items-center justify-center transition-all duration-150 ${addActive ? 'trade-choice-active' : 'hover:bg-brand-accent/60 dark:hover:bg-brand-d-accent/60'}">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <path d="M12 5v14M5 12h14"/>
         </svg>
+        ${extraSelectedCount > 0 ? `
+          <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-primary dark:bg-brand-d-primary text-white dark:text-brand-d-bg text-[10px] font-extrabold flex items-center justify-center shadow">
+            +${extraSelectedCount}
+          </span>
+        ` : ''}
       </div>
-      <span class="text-[10px] font-semibold text-center leading-tight ${(!isPrimarySelected || state.regShowExtraTrades) ? 'text-brand-primary dark:text-brand-d-primary' : 'text-brand-dark/70 dark:text-brand-d-muted'}">
+      <span class="text-[10px] font-semibold text-center leading-tight ${addActive ? 'text-brand-primary dark:text-brand-d-primary' : 'text-brand-dark/70 dark:text-brand-d-muted'}">
         Agregar
       </span>
     </button>
   `;
 
-  if (labelEl) {
-    labelEl.textContent = state.regTradeLabel || 'Elige tu oficio';
-  }
-
   if (extraPanel) {
     extraPanel.classList.toggle('hidden', !state.regShowExtraTrades);
+  }
+  if (customWrap) {
+    customWrap.classList.toggle('hidden', !state.regCustomTradeEnabled);
   }
 
   if (extraChips && state.regShowExtraTrades) {
     extraChips.innerHTML = EXTRA_TRADES.map(item => {
-      const selected = state.regTradeId === item.id;
+      const selected = item.id === 'otro' ? state.regCustomTradeEnabled : selectedIds.has(item.id);
       return `
-        <button type="button" onclick="selectExtraTrade('${item.id}', '${escapeHtml(item.label)}')"
+        <button type="button" onclick="toggleExtraTrade('${item.id}', '${escapeHtml(item.label)}')"
           class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${selected
-          ? 'bg-brand-primary dark:bg-brand-d-cta text-white border-transparent'
+          ? 'bg-brand-primary dark:bg-brand-d-cta text-white border-transparent shadow-sm'
           : 'bg-white dark:bg-brand-d-surface text-brand-dark dark:text-brand-d-text border-purple-200 dark:border-brand-d-border hover:bg-brand-accent/50 dark:hover:bg-brand-d-accent/50'
         }">
           ${escapeHtml(item.label)}
@@ -2000,13 +2049,48 @@ function renderRegisterTradePicker() {
       `;
     }).join('');
   }
+
+  const allSelected = getSelectedRegisterTrades();
+  if (labelEl) {
+    if (allSelected.length === 0) {
+      labelEl.textContent = '';
+    } else if (allSelected.length === 1) {
+      labelEl.textContent = allSelected[0].label;
+    } else {
+      labelEl.textContent = `${allSelected.length} seleccionados`;
+    }
+  }
+
+  if (selectedChipsWrap) {
+    const showChips = allSelected.length > 1 || extraSelectedCount > 0;
+    selectedChipsWrap.classList.toggle('hidden', !showChips);
+    selectedChipsWrap.classList.toggle('flex', showChips);
+    if (showChips) {
+      selectedChipsWrap.innerHTML = allSelected.map(item => `
+        <button type="button" onclick="removeRegisterTrade('${escapeHtml(item.id)}', ${Boolean(item.isCustom)})"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-accent/80 dark:bg-brand-d-accent border border-purple-200/80 dark:border-brand-d-primary/25 text-[11px] font-bold text-brand-primary dark:text-brand-d-primary hover:opacity-85 active:scale-95 transition">
+          <span>${escapeHtml(item.label)}</span>
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      `).join('');
+    } else {
+      selectedChipsWrap.innerHTML = '';
+    }
+  }
 }
 
-function selectPrimaryTrade(catId, label) {
-  state.regTradeId = catId;
-  state.regTradeLabel = label;
-  state.regShowExtraTrades = false;
-  document.getElementById('reg-custom-trade-wrap')?.classList.add('hidden');
+function toggleRegisterTrade(catId, label) {
+  const idx = state.regSelectedTrades.findIndex(t => t.id === catId);
+  if (idx > -1) {
+    state.regSelectedTrades.splice(idx, 1);
+  } else {
+    const currentTotal = state.regSelectedTrades.length + (state.regCustomTradeEnabled && state.regCustomTradeText.trim().length >= 2 ? 1 : 0);
+    if (currentTotal >= MAX_TRADES_PER_WORKER) {
+      showToast(`Puedes elegir hasta ${MAX_TRADES_PER_WORKER} oficios`);
+      return;
+    }
+    state.regSelectedTrades.push({ id: catId, label });
+  }
   renderRegisterTradePicker();
 }
 
@@ -2015,26 +2099,42 @@ function toggleExtraTradesPanel() {
   renderRegisterTradePicker();
 }
 
-function selectExtraTrade(tradeId, label) {
-  state.regTradeId = tradeId;
-  const customWrap = document.getElementById('reg-custom-trade-wrap');
-  const customInput = document.getElementById('reg-custom-trade');
-
+function toggleExtraTrade(tradeId, label) {
   if (tradeId === 'otro') {
-    customWrap?.classList.remove('hidden');
-    state.regTradeLabel = (customInput?.value || '').trim() || 'Otro oficio';
-    setTimeout(() => customInput?.focus(), 50);
+    if (!state.regCustomTradeEnabled && state.regSelectedTrades.length >= MAX_TRADES_PER_WORKER) {
+      showToast(`Puedes elegir hasta ${MAX_TRADES_PER_WORKER} oficios`);
+      return;
+    }
+    state.regCustomTradeEnabled = !state.regCustomTradeEnabled;
+    if (!state.regCustomTradeEnabled) {
+      state.regCustomTradeText = '';
+      const customInput = document.getElementById('reg-custom-trade');
+      if (customInput) customInput.value = '';
+    } else {
+      setTimeout(() => document.getElementById('reg-custom-trade')?.focus(), 50);
+    }
+    renderRegisterTradePicker();
+    return;
+  }
+
+  toggleRegisterTrade(tradeId, label);
+}
+
+function removeRegisterTrade(tradeId, isCustom = false) {
+  if (isCustom) {
+    state.regCustomTradeEnabled = false;
+    state.regCustomTradeText = '';
+    const customInput = document.getElementById('reg-custom-trade');
+    if (customInput) customInput.value = '';
   } else {
-    customWrap?.classList.add('hidden');
-    state.regTradeLabel = label;
+    state.regSelectedTrades = state.regSelectedTrades.filter(t => t.id !== tradeId);
   }
   renderRegisterTradePicker();
 }
 
 function updateCustomTradeLabel(val) {
-  state.regTradeLabel = val.trim() || 'Otro oficio';
-  const labelEl = document.getElementById('reg-selected-trade-label');
-  if (labelEl) labelEl.textContent = state.regTradeLabel;
+  state.regCustomTradeText = String(val || '');
+  renderRegisterTradePicker();
 }
 
 function previewProfilePhoto(e) {
@@ -2403,19 +2503,21 @@ async function submitRegisterWorker(e) {
   }
   const whatsapp = `${phoneCountry.dial}${localWhatsAppDigits}`;
 
-  let finalTrade = state.regTradeLabel;
-  let finalCategory = state.regTradeId;
-
-  if (state.regTradeId === 'otro') {
-    const custom = (document.getElementById('reg-custom-trade')?.value || '').trim().replace(/\s{2,}/g, ' ');
-    if (custom.length < 2) {
-      showToast('Escribe el nombre de tu oficio (mínimo 2 letras)');
-      document.getElementById('reg-custom-trade')?.focus();
-      return;
-    }
-    finalTrade = custom;
-    finalCategory = slugify(custom);
+  if (state.regCustomTradeEnabled && state.regCustomTradeText.trim().length < 2) {
+    showToast('Escribe el nombre de tu oficio (mínimo 2 letras)');
+    document.getElementById('reg-custom-trade')?.focus();
+    return;
   }
+
+  const chosenTrades = getSelectedRegisterTrades();
+  if (chosenTrades.length === 0) {
+    showToast('Elige al menos un oficio');
+    return;
+  }
+
+  const finalCategories = chosenTrades.map(t => t.id);
+  const finalCategory = finalCategories[0];
+  const finalTrade = formatTradesList(chosenTrades.map(t => t.label));
 
   if (!name || !finalTrade) return;
 
@@ -2486,6 +2588,7 @@ async function submitRegisterWorker(e) {
     lng: state.regLng,
     serviceRadiusKm: state.regNoTravel ? 0 : (hasLocation ? state.regRadiusKm : null),
     category: finalCategory,
+    categories: finalCategories,
     rating: 0,
     reviewCount: 0,
     avatar: avatarByCategory[finalCategory] || 'lucia',
@@ -2513,13 +2616,15 @@ async function submitRegisterWorker(e) {
   const placeholderText = document.getElementById('reg-photo-placeholder-text');
   if (placeholderText) placeholderText.textContent = 'Foto de perfil';
   document.getElementById('reg-photo-badge')?.classList.add('hidden');
-  state.regTradeId = 'carpinteria';
-  state.regTradeLabel = 'Carpintería';
+  state.regSelectedTrades = [];
+  state.regCustomTradeEnabled = false;
+  state.regCustomTradeText = '';
   state.regShowExtraTrades = false;
   state.regRadiusKm = 5;
   state.regNoTravel = false;
   state.regPhoneCountryManual = false;
   document.getElementById('reg-custom-trade-wrap')?.classList.add('hidden');
+  renderRegisterTradePicker();
   initRegisterPhoneControls();
   clearRegisterSchedule();
   clearRegisterLocation();

@@ -431,6 +431,218 @@ function getAvatarSVG(type, sizeClass = 'w-full h-full') {
         <circle cx="148" cy="146" r="10" fill="#E6AB84"/>
       </svg>`;
 
+    // 11. Roberto Sánchez (Don Beto — Plomería, Electricidad y Albañilería)
+    case 'roberto':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgRoberto" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFE0B2"/>
+            <stop offset="100%" stop-color="#F2B974"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgRoberto)"/>
+        <!-- Foco y llave cruzados al fondo -->
+        <circle cx="42" cy="58" r="14" fill="#FDE047" opacity="0.4"/>
+        <circle cx="42" cy="58" r="9" fill="#FACC15"/>
+        <rect x="38" y="67" width="8" height="5" rx="1.5" fill="#64748B"/>
+        <!-- Camisa polo gris y chaleco azul multiusos -->
+        <path d="M24 144 C34 110 66 104 100 104 C134 104 166 110 176 144 L176 200 L24 200 Z" fill="#475569"/>
+        <path d="M56 114 L86 114 L86 200 L48 200 Z" fill="#1D4ED8"/>
+        <path d="M114 114 L144 114 L152 200 L114 200 Z" fill="#1D4ED8"/>
+        <!-- Cinturón de herramientas -->
+        <rect x="52" y="164" width="96" height="14" rx="4" fill="#78350F"/>
+        <rect x="90" y="162" width="20" height="18" rx="3" fill="#D97706"/>
+        <!-- Cuello y rostro cálido -->
+        <rect x="88" y="84" width="24" height="22" rx="10" fill="#B87A4B"/>
+        <circle cx="100" cy="66" r="26" fill="#C98A5B"/>
+        <!-- Gorra azul de técnico -->
+        <path d="M72 56 C74 32 126 32 128 56 Z" fill="#1E40AF"/>
+        <rect x="68" y="52" width="66" height="7" rx="3.5" fill="#1D4ED8"/>
+        <!-- Ojos, bigote y sonrisa -->
+        <circle cx="90" cy="65" r="2.5" fill="#231610"/>
+        <circle cx="110" cy="65" r="2.5" fill="#231610"/>
+        <path d="M88 76 Q100 71 112 76 Q100 81 88 76 Z" fill="#3E2B22"/>
+        <path d="M93 82 Q100 86 107 82" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Llave inglesa en mano derecha -->
+        <g transform="rotate(20 154 130)">
+          <rect x="150" y="100" width="10" height="54" rx="4.5" fill="#94A3B8"/>
+          <path d="M142 88 C142 80 168 80 168 88 C168 95 162 100 158 100 H152 C148 100 142 95 142 88 Z" fill="#64748B"/>
+          <rect x="151" y="80" width="8" height="10" rx="2" fill="#F2B974"/>
+        </g>
+        <circle cx="148" cy="148" r="10" fill="#C98A5B"/>
+        <!-- Destornillador aislado en mano izquierda -->
+        <rect x="44" y="124" width="9" height="24" rx="4" transform="rotate(-16 44 124)" fill="#DC2626"/>
+        <line x1="45" y1="124" x2="39" y2="104" stroke="#CBD5E1" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="52" cy="148" r="10" fill="#C98A5B"/>
+      </svg>`;
+
+    // 12. Gabriela Torres (Gaby — Pintura y Albañilería)
+    case 'gabriela':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgGabriela" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FBCFE8"/>
+            <stop offset="100%" stop-color="#E9A8CE"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgGabriela)"/>
+        <!-- Muro recién resanado a la izquierda -->
+        <rect x="14" y="114" width="44" height="58" rx="5" fill="#F8FAFC" opacity="0.85"/>
+        <rect x="18" y="122" width="18" height="10" rx="2" fill="#D97757" opacity="0.7"/>
+        <rect x="38" y="122" width="16" height="10" rx="2" fill="#C95232" opacity="0.7"/>
+        <rect x="26" y="135" width="22" height="10" rx="2" fill="#D97757" opacity="0.7"/>
+        <!-- Cabello oscuro recogido en coleta alta -->
+        <circle cx="128" cy="48" r="14" fill="#2A1D24"/>
+        <!-- Camiseta blanca y overol coral de pintora -->
+        <path d="M28 144 C38 110 68 104 100 104 C132 104 162 110 172 144 L172 200 L28 200 Z" fill="#FFFDF9"/>
+        <rect x="64" y="122" width="72" height="78" rx="12" fill="#E05A47"/>
+        <rect x="68" y="106" width="11" height="30" rx="4" fill="#E05A47"/>
+        <rect x="121" y="106" width="11" height="30" rx="4" fill="#E05A47"/>
+        <rect x="80" y="148" width="40" height="22" rx="6" fill="#C2412D"/>
+        <!-- Cuello y rostro -->
+        <rect x="89" y="85" width="22" height="20" rx="9" fill="#D99B72"/>
+        <circle cx="100" cy="67" r="25" fill="#E6AB84"/>
+        <!-- Paliacate morado en el cabello -->
+        <path d="M74 60 C76 34 124 34 126 60 C114 48 86 48 74 60 Z" fill="#2A1D24"/>
+        <path d="M75 50 Q100 38 125 50 L123 57 Q100 46 77 57 Z" fill="#65558F"/>
+        <!-- Ojos y sonrisa -->
+        <circle cx="91" cy="67" r="2.5" fill="#241612"/>
+        <circle cx="109" cy="67" r="2.5" fill="#241612"/>
+        <path d="M92 78 Q100 84 108 78" fill="none" stroke="#6B3B28" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Brocha ancha con pintura turquesa en mano derecha -->
+        <g transform="rotate(14 150 120)">
+          <rect x="145" y="114" width="10" height="34" rx="4" fill="#B45309"/>
+          <rect x="137" y="96" width="26" height="19" rx="3" fill="#CBD5E1"/>
+          <rect x="137" y="82" width="26" height="15" rx="3" fill="#38BDF8"/>
+        </g>
+        <circle cx="146" cy="146" r="10" fill="#E6AB84"/>
+        <!-- Espátula de resane en mano izquierda -->
+        <path d="M48 134 L62 110 L74 116 L60 140 Z" fill="#94A3B8"/>
+        <circle cx="54" cy="148" r="10" fill="#E6AB84"/>
+      </svg>`;
+
+    // 13. Miguel Ángel Reyes (El Profe Mike — Carpintería, Herrería y Pintura, taller fijo)
+    case 'miguel':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgMiguel" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#D6D3D1"/>
+            <stop offset="100%" stop-color="#A8A29E"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgMiguel)"/>
+        <!-- Estructura metálica + tabla de madera estilo industrial al fondo -->
+        <rect x="18" y="42" width="54" height="12" rx="3" fill="#A16207"/>
+        <path d="M24 54 V112 M64 54 V112 M24 84 H64" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+        <!-- Chispas sutiles de herrería -->
+        <circle cx="164" cy="56" r="3" fill="#FACC15"/>
+        <circle cx="174" cy="68" r="2.2" fill="#FB923C"/>
+        <circle cx="154" cy="46" r="2" fill="#FEF08A"/>
+        <!-- Camisa negra de taller y mandil de piel café -->
+        <path d="M26 144 C36 110 66 104 100 104 C134 104 164 110 174 144 L174 200 L26 200 Z" fill="#1E293B"/>
+        <path d="M62 118 L138 118 L146 200 L54 200 Z" fill="#7C4A27"/>
+        <rect x="78" y="148" width="44" height="24" rx="6" fill="#5C341A"/>
+        <!-- Cuello y rostro -->
+        <rect x="88" y="84" width="24" height="22" rx="10" fill="#C48A62"/>
+        <circle cx="100" cy="66" r="26" fill="#D49A72"/>
+        <!-- Barba cuidada -->
+        <path d="M77 70 C79 92 121 92 123 70 C115 83 85 83 77 70 Z" fill="#292524"/>
+        <!-- Cabello oscuro y goggles de soldadura arriba en la frente -->
+        <path d="M74 58 C74 32 126 32 126 58 C114 48 86 48 74 58 Z" fill="#292524"/>
+        <rect x="78" y="40" width="20" height="12" rx="5" fill="#0F172A" stroke="#F59E0B" stroke-width="2.2"/>
+        <rect x="102" y="40" width="20" height="12" rx="5" fill="#0F172A" stroke="#F59E0B" stroke-width="2.2"/>
+        <line x1="98" y1="46" x2="102" y2="46" stroke="#F59E0B" stroke-width="2.2"/>
+        <!-- Ojos y sonrisa -->
+        <circle cx="90" cy="66" r="2.5" fill="#1C1917"/>
+        <circle cx="110" cy="66" r="2.5" fill="#1C1917"/>
+        <path d="M92 78 Q100 83 108 78" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Escuadra y cepillo de madera en mano derecha -->
+        <path d="M138 112 L166 112 L166 154" fill="none" stroke="#E2E8F0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="146" cy="148" r="10" fill="#D49A72"/>
+      </svg>`;
+
+    // 14. Patricia Mendoza (Paty — Jardinería y Plomería / Riego)
+    case 'patricia':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgPatricia" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#D9F99D"/>
+            <stop offset="100%" stop-color="#A3E635"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgPatricia)"/>
+        <!-- Planta y gotas de riego al fondo -->
+        <path d="M36 146 V108" stroke="#15803D" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="28" cy="116" rx="10" ry="16" transform="rotate(-32 28 116)" fill="#22C55E"/>
+        <ellipse cx="44" cy="110" rx="10" ry="16" transform="rotate(28 44 110)" fill="#16A34A"/>
+        <!-- Gotitas de riego azul -->
+        <path d="M162 56 C162 56 170 66 170 72 C170 76.5 166.4 80 162 80 C157.6 80 154 76.5 154 72 C154 66 162 56 162 56 Z" fill="#0EA5E9"/>
+        <circle cx="148" cy="84" r="4" fill="#38BDF8"/>
+        <!-- Camisa blanca y chaleco verde bosque -->
+        <path d="M28 144 C38 112 68 106 100 106 C132 106 162 112 172 144 L172 200 L28 200 Z" fill="#F8FAFC"/>
+        <path d="M58 114 L86 114 L86 200 L52 200 Z" fill="#166534"/>
+        <path d="M114 114 L142 114 L148 200 L114 200 Z" fill="#166534"/>
+        <!-- Cabello castaño a los hombros -->
+        <circle cx="72" cy="82" r="16" fill="#5C3A21"/>
+        <circle cx="128" cy="82" r="16" fill="#5C3A21"/>
+        <!-- Cuello y rostro -->
+        <rect x="89" y="85" width="22" height="20" rx="9" fill="#CFA07A"/>
+        <circle cx="100" cy="67" r="25" fill="#DFB08A"/>
+        <!-- Visera verde oliva -->
+        <path d="M74 58 C76 34 124 34 126 58 Z" fill="#5C3A21"/>
+        <rect x="70" y="48" width="60" height="8" rx="4" fill="#15803D"/>
+        <!-- Ojos y sonrisa -->
+        <circle cx="91" cy="68" r="2.5" fill="#231610"/>
+        <circle cx="109" cy="68" r="2.5" fill="#231610"/>
+        <path d="M92 79 Q100 85 108 79" fill="none" stroke="#6B3B28" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Tijeras de podar en mano derecha -->
+        <path d="M144 134 L162 106 M152 136 L142 106" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+        <path d="M144 134 L138 156 M152 136 L160 156" stroke="#EA580C" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="148" cy="148" r="10" fill="#DFB08A"/>
+      </svg>`;
+
+    // 15. Fernando Castillo (Fer — Electricidad y Herrería / Portones automáticos)
+    case 'fernando':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgFernando" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#C7D2FE"/>
+            <stop offset="100%" stop-color="#818CF8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgFernando)"/>
+        <!-- Reja/portón metálico atrás a la izquierda -->
+        <path d="M22 68 V140 M36 68 V140 M50 68 V140 M16 84 H56 M16 122 H56" stroke="#312E81" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+        <!-- Rayo eléctrico amarillo a la derecha -->
+        <path d="M164 42 L150 66 H160 L153 88 L174 60 H162 L164 42 Z" fill="#FACC15"/>
+        <!-- Chamarra técnica azul marino con franja reflejante -->
+        <path d="M26 144 C36 110 66 104 100 104 C134 104 164 110 174 144 L174 200 L26 200 Z" fill="#1E293B"/>
+        <rect x="44" y="150" width="112" height="10" rx="3" fill="#38BDF8" opacity="0.85"/>
+        <rect x="96" y="106" width="8" height="94" fill="#334155"/>
+        <!-- Cuello y rostro -->
+        <rect x="88" y="84" width="24" height="22" rx="10" fill="#B57B52"/>
+        <circle cx="100" cy="66" r="26" fill="#C78C62"/>
+        <!-- Cabello corto moderno -->
+        <path d="M74 60 C72 34 126 30 128 58 C118 46 86 46 74 60 Z" fill="#1F2937"/>
+        <!-- Lentes de seguridad claros con marco oscuro -->
+        <rect x="81" y="59" width="16" height="11" rx="4" fill="#E0F2FE" fill-opacity="0.35" stroke="#1E293B" stroke-width="2.2"/>
+        <rect x="103" y="59" width="16" height="11" rx="4" fill="#E0F2FE" fill-opacity="0.35" stroke="#1E293B" stroke-width="2.2"/>
+        <line x1="97" y1="64" x2="103" y2="64" stroke="#1E293B" stroke-width="2.2"/>
+        <circle cx="89" cy="64" r="2.2" fill="#111827"/>
+        <circle cx="111" cy="64" r="2.2" fill="#111827"/>
+        <path d="M92 78 Q100 84 108 78" fill="none" stroke="#522F1C" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Taladro/atornillador inalámbrico en mano derecha -->
+        <rect x="134" y="114" width="32" height="16" rx="5" fill="#F59E0B"/>
+        <rect x="166" y="119" width="14" height="6" rx="2" fill="#475569"/>
+        <rect x="142" y="128" width="10" height="22" rx="4" fill="#1F2937"/>
+        <circle cx="146" cy="146" r="10" fill="#C78C62"/>
+      </svg>`;
+
     // Avatar de cliente que recomienda
     case 'client_blue':
       return `

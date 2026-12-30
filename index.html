@@ -354,20 +354,22 @@
             </div>
           </div>
 
-          <!-- Selector visual de Oficio (4 íconos + Agregar) -->
+          <!-- Selector visual de Oficios (selección múltiple + Agregar) -->
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <label class="text-xs font-semibold text-brand-dark dark:text-brand-d-text">Oficio</label>
-              <span id="reg-selected-trade-label" class="text-xs font-bold text-brand-primary dark:text-brand-d-primary">Carpintería</span>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <label class="text-xs font-semibold text-brand-dark dark:text-brand-d-text">
+                Oficios <span class="font-normal text-brand-dark/60 dark:text-brand-d-muted">(elige uno o más)</span>
+              </label>
+              <span id="reg-selected-trade-label" class="text-[11px] font-bold text-brand-primary dark:text-brand-d-primary text-right truncate max-w-[155px]"></span>
             </div>
 
-            <div id="reg-trade-picker" class="grid grid-cols-4 gap-3">
+            <div id="reg-trade-picker" class="grid grid-cols-4 gap-x-3 gap-y-4 pt-1.5">
               <!-- Renderizado por JS: 7 círculos de oficio + círculo Agregar -->
             </div>
 
             <!-- Panel desplegable de oficios adicionales al tocar "+ Agregar" -->
             <div id="reg-extra-trades" class="hidden mt-3 p-3 rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/60 dark:border-brand-d-border space-y-2.5">
-              <p class="text-[11px] font-semibold text-brand-dark/75 dark:text-brand-d-muted">Elige otro oficio:</p>
+              <p class="text-[11px] font-semibold text-brand-dark/75 dark:text-brand-d-muted">Agrega más oficios:</p>
               <div id="reg-extra-trade-chips" class="flex flex-wrap gap-1.5">
                 <!-- Chips generados por JS -->
               </div>
@@ -377,6 +379,9 @@
                   class="w-full rounded-xl bg-white dark:bg-brand-d-surface border border-purple-200 dark:border-brand-d-border px-3 py-2 text-xs text-brand-dark dark:text-brand-d-text focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
               </div>
             </div>
+
+            <!-- Resumen en chips removibles cuando hay varios o algún oficio adicional -->
+            <div id="reg-selected-trades-chips" class="hidden flex-wrap gap-1.5 mt-3"></div>
           </div>
 
           <!-- ¿Cómo te pueden contactar? -> WhatsApp obligatorio con código de país automático y desplegable -->
@@ -714,8 +719,8 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/supabase-config.js?v=20261228"></script>
-  <script src="./js/avatars.js?v=20261228"></script>
-  <script src="./js/data.js?v=20261230d"></script>
-  <script src="./js/app.js?v=20261230d"></script>
+  <script src="./js/avatars.js?v=20261230g"></script>
+  <script src="./js/data.js?v=20261230g"></script>
+  <script src="./js/app.js?v=20261230g"></script>
 </body>
 </html>
