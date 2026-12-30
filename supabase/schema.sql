@@ -47,6 +47,10 @@ create table if not exists public.reviews (
   client_avatar text not null default 'client_alt',
   rating integer not null check (rating between 1 and 5),
   text text not null check (char_length(trim(text)) >= 3),
+  tags text[] not null default '{}' check (
+    cardinality(tags) <= 5
+    and tags <@ array['Puntual', 'Profesional', 'Da garantía', 'Rápido', 'De palabra']::text[]
+  ),
   created_at timestamptz not null default now()
 );
 
@@ -67,6 +71,7 @@ create index if not exists idx_workers_schedule_mode on public.workers(schedule_
 create index if not exists idx_workers_available_days on public.workers using gin(available_days) where available_days is not null;
 create index if not exists idx_workers_geo on public.workers(lat, lng) where lat is not null and lng is not null;
 create index if not exists idx_reviews_worker_id on public.reviews(worker_id);
+create index if not exists idx_reviews_tags on public.reviews using gin(tags) where cardinality(tags) > 0;
 create index if not exists idx_hire_requests_worker_id on public.hire_requests(worker_id);
 
 -- =========================================================================
@@ -164,5 +169,6 @@ values
   ('gabriela', 'Gabriela Torres', 'Gaby', 'Pintura y Albañilería', 'Zapopan Centro, Jalisco', 'pintura', array['pintura', 'albanileria'], 'gabriela', 'Me dedico a transformar muros y fachadas: hago aplanados, resane de grietas, impermeabilización y pintura decorativa interior y exterior. Cuido cada esquina y dejo todo impecable.', 'custom', array[0,1,2,3,4,5]::smallint[], '08:30', '18:00', 20.7214, -103.3918, 10, true),
   ('miguel', 'Miguel Ángel Reyes', 'El Profe Mike', 'Carpintería, Herrería y Pintura', 'San Pedro Garza García, Nuevo León', 'carpinteria', array['carpinteria', 'herreria', 'pintura'], 'miguel', 'Me dedico a diseñar y fabricar muebles estilo industrial combinando madera fina, estructuras de herrería y acabados en barniz o pintura electrostática. Trabajo directo en mi taller bajo cita para mostrarte muestras y diseños.', 'appointment', array[0,1,2,3,4,5]::smallint[], null, null, 25.6573, -100.4024, 0, true),
   ('patricia', 'Patricia Mendoza', 'Paty', 'Jardinería y Plomería', 'Tlajomulco de Zúñiga, Jalisco', 'jardineria', array['jardineria', 'plomeria'], 'patricia', 'Me dedico al diseño de jardines y sistemas de riego automático: instalo tuberías de goteo, llaves de jardín, poda estética y mantenimiento de áreas verdes para casa o condominio.', 'custom', array[1,2,3,4,5,6]::smallint[], '08:00', '16:30', 20.4737, -103.4436, 15, true),
-  ('fernando', 'Fernando Castillo', 'Fer', 'Electricidad y Herrería', 'Condesa, Ciudad de México', 'electricidad', array['electricidad', 'herreria'], 'fernando', 'Me dedico a la instalación de portones automáticos, motores eléctricos, cerraduras inteligentes, estructuras metálicas e iluminación exterior. Te entrego todo funcionando, seguro y probado.', 'custom', array[0,1,2,3,4]::smallint[], '09:00', '19:00', 19.4111, -99.1745, 10, true)
+  ('fernando', 'Fernando Castillo', 'Fer', 'Electricidad y Herrería', 'Condesa, Ciudad de México', 'electricidad', array['electricidad', 'herreria'], 'fernando', 'Me dedico a la instalación de portones automáticos, motores eléctricos, cerraduras inteligentes, estructuras metálicas e iluminación exterior. Te entrego todo funcionando, seguro y probado.', 'custom', array[0,1,2,3,4]::smallint[], '09:00', '19:00', 19.4111, -99.1745, 10, true),
+  ('arturo', 'Arturo Navarro', 'Maestro Arturo', 'Plomería, Electricidad, Albañilería, Carpintería, Pintura y Herrería', 'Guadalajara Centro, Jalisco', 'plomeria', array['plomeria', 'electricidad', 'albanileria', 'carpinteria', 'pintura', 'herreria'], 'arturo', 'Me dedico al mantenimiento completo y remodelaciones para el hogar: hago plomería, electricidad, albañilería, carpintería, pintura y herrería. Así puedes resolver varios pendientes de tu casa con una sola persona de confianza.', 'custom', array[0,1,2,3,4,5]::smallint[], '08:00', '19:00', 20.6767, -103.3475, 15, true)
 on conflict (id) do nothing;

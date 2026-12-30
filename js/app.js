@@ -14,6 +14,7 @@ const state = {
   selectedWorkerId: null,
   hireUrgency: 'Hoy',
   newReviewStars: 5,
+  newReviewTags: [],
   isLoadingCloud: isSupabaseConfigured(),
   currentUser: null,
   savedWorkerIds: persisted.savedWorkerIds,
@@ -581,6 +582,58 @@ function renderSkeletonGrid() {
   `;
 }
 
+function getTradeBadgeMeta(catId) {
+  const id = String(catId || '').trim();
+  const primary = CATEGORIES.find(c => c.id === id);
+  if (primary) return { id, label: primary.label, icon: primary.icon };
+  const extra = EXTRA_TRADES.find(t => t.id === id);
+  if (extra) {
+    return { id, label: extra.label, icon: extra.icon || DEFAULT_EXTRA_TRADE_ICON };
+  }
+  const fallbackLabel = id ? (id.charAt(0).toUpperCase() + id.slice(1).replace(/-/g, ' ')) : 'Oficio';
+  return { id, label: fallbackLabel, icon: DEFAULT_EXTRA_TRADE_ICON };
+}
+
+function renderWorkerTradeBadges(worker, variant = 'card') {
+  const cats = getWorkerCategories(worker);
+  if (cats.length === 0) return '';
+
+  const isProfile = variant === 'profile';
+  const maxVisible = isProfile ? cats.length : 4;
+  const hasOverflow = !isProfile && cats.length > maxVisible;
+  const shownCats = hasOverflow ? cats.slice(0, maxVisible - 1) : cats.slice(0, maxVisible);
+  const overflowCount = hasOverflow ? cats.length - shownCats.length : 0;
+
+  const wrapClass = isProfile
+    ? 'flex flex-wrap items-center justify-center gap-2 mb-3.5'
+    : 'flex items-center justify-center gap-1.5 mt-2.5';
+  const circleClass = isProfile
+    ? 'w-9 h-9 md:w-10 md:h-10 rounded-full bg-brand-surface dark:bg-brand-d-elevated flex items-center justify-center'
+    : 'w-7 h-7 md:w-8 md:h-8 rounded-full bg-brand-surface dark:bg-brand-d-elevated flex items-center justify-center';
+  const svgSizeClass = isProfile
+    ? 'w-5 h-5 md:w-[22px] md:h-[22px]'
+    : 'w-4 h-4 md:w-[18px] md:h-[18px]';
+
+  const badgesHtml = shownCats.map(catId => {
+    const meta = getTradeBadgeMeta(catId);
+    const sizedIcon = meta.icon
+      .replace('w-7 h-7 md:w-8 md:h-8', svgSizeClass)
+      .replace('text-purple-100', 'text-brand-primary dark:text-white')
+      .replace('fill-brand-primary dark:fill-brand-d-cta', 'fill-brand-surface dark:fill-brand-d-elevated');
+    return `
+      <span title="${escapeHtml(meta.label)}" aria-label="${escapeHtml(meta.label)}" class="${circleClass}">
+        ${sizedIcon}
+      </span>
+    `;
+  }).join('');
+
+  const overflowHtml = overflowCount > 0
+    ? `<span title="${overflowCount} oficios más" class="${circleClass} text-[11px] font-extrabold text-brand-primary dark:text-white">+${overflowCount}</span>`
+    : '';
+
+  return `<div class="${wrapClass}">${badgesHtml}${overflowHtml}</div>`;
+}
+
 function renderWorkersGridHTML() {
   if (state.isLoadingCloud) {
     return renderSkeletonGrid();
@@ -608,8 +661,9 @@ function renderWorkersGridHTML() {
           <div class="relative w-full aspect-square max-w-[164px] md:max-w-[184px] rounded-full overflow-hidden shadow-md dark:ring-2 dark:ring-white/10 group-hover:scale-[1.04] group-active:scale-95 transition-transform duration-200">
             ${renderWorkerVisual(worker)}
           </div>
+          ${renderWorkerTradeBadges(worker, 'card')}
           ${worker.reviewCount > 0 ? `
-            <div class="mt-3 flex items-center justify-center gap-1.5 text-[18px] md:text-[19px] font-semibold text-brand-dark dark:text-brand-d-text">
+            <div class="mt-2 flex items-center justify-center gap-1.5 text-[18px] md:text-[19px] font-semibold text-brand-dark dark:text-brand-d-text">
               <span>${worker.rating.toFixed(1)}</span>
               <svg class="w-4 h-4 md:w-5 md:h-5 text-brand-primary dark:text-brand-d-primary -mt-0.5" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
@@ -617,7 +671,7 @@ function renderWorkersGridHTML() {
               <span>(${worker.reviewCount})</span>
             </div>
           ` : `
-            <span class="mt-3 inline-block px-3 py-0.5 rounded-full bg-brand-accent dark:bg-brand-d-accent text-xs font-bold text-brand-primary dark:text-brand-d-primary">
+            <span class="mt-2 inline-block px-3 py-0.5 rounded-full bg-brand-accent dark:bg-brand-d-accent text-xs font-bold text-brand-primary dark:text-brand-d-primary">
               Nuevo en Cham
             </span>
           `}
@@ -871,6 +925,47 @@ function initProfileMap(lat, lng, serviceRadiusKm = null) {
   profileMap.fitBounds(circle.getBounds(), { padding: [22, 22], maxZoom: 14 });
 }
 
+const REVIEW_TAGS = [
+  {
+    label: 'De palabra',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><path d="M9 14l2 2 4-4"/></svg>`
+  },
+  {
+    label: 'Puntual',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`
+  },
+  {
+    label: 'Profesional',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`
+  },
+  {
+    label: 'Da garantía',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`
+  },
+  {
+    label: 'Rápido',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+  }
+];
+
+function getReviewTagIcon(tagLabel) {
+  const found = REVIEW_TAGS.find(t => t.label === tagLabel);
+  return found ? found.icon : '';
+}
+
+function getWorkerTagSummary(reviews) {
+  const counts = {};
+  (reviews || []).forEach(r => {
+    (r.tags || []).forEach(tag => {
+      counts[tag] = (counts[tag] || 0) + 1;
+    });
+  });
+  return REVIEW_TAGS
+    .map(t => ({ ...t, count: counts[t.label] || 0 }))
+    .filter(t => t.count > 0)
+    .sort((a, b) => b.count - a.count);
+}
+
 function renderProfileView() {
   const worker = state.workers.find(w => w.id === state.selectedWorkerId) || state.workers[0];
   if (!worker) return '';
@@ -892,27 +987,13 @@ function renderProfileView() {
 
         <!-- Columna izquierda (fija en escritorio): Identidad, calificación y contacto -->
         <aside class="lg:col-span-5 lg:sticky lg:top-24 lg:p-7 lg:rounded-3xl lg:bg-brand-surface/55 lg:dark:bg-brand-d-surface/80 lg:border lg:border-purple-100 lg:dark:border-brand-d-border flex flex-col items-center text-center">
-          <div class="relative mb-4">
+          <div class="mb-3.5">
             <div class="w-[184px] h-[184px] md:w-[208px] md:h-[208px] rounded-full overflow-hidden shadow-md dark:ring-2 dark:ring-white/10">
               ${renderWorkerVisual(worker)}
             </div>
-            <button onclick="shareProfile('${escapeHtml(worker.id)}')" aria-label="Compartir perfil público" title="Compartir perfil público"
-              class="absolute bottom-2 left-2 w-10 h-10 rounded-full bg-white dark:bg-brand-d-surface dark:border dark:border-brand-d-border shadow-md flex items-center justify-center text-brand-primary dark:text-brand-d-primary hover:bg-brand-surface dark:hover:bg-brand-d-elevated active:scale-95 transition">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="18" cy="5" r="3"/>
-                <circle cx="6" cy="12" r="3"/>
-                <circle cx="18" cy="19" r="3"/>
-                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-              </svg>
-            </button>
-            <button onclick="toggleSaveWorker('${escapeHtml(worker.id)}')" aria-label="Guardar perfil" title="Guardar perfil"
-              class="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-white dark:bg-brand-d-surface dark:border dark:border-brand-d-border shadow-md flex items-center justify-center text-brand-primary dark:text-brand-d-primary hover:bg-brand-surface dark:hover:bg-brand-d-elevated active:scale-95 transition">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-              </svg>
-            </button>
           </div>
+
+          ${renderWorkerTradeBadges(worker, 'profile')}
 
           ${worker.nickname ? `
             <h1 class="text-[32px] md:text-[36px] font-extrabold text-brand-dark dark:text-brand-d-text leading-tight tracking-tight">
@@ -983,6 +1064,31 @@ function renderProfileView() {
                 Enviar solicitud de trabajo
               </button>
             `}
+
+            <!-- Acciones secundarias: Compartir y Guardar (ocultas temporalmente para reactivar más adelante) -->
+            <div class="hidden grid-cols-2 gap-2.5 pt-0.5">
+              <button onclick="shareProfile('${escapeHtml(worker.id)}')"
+                class="py-2.5 px-4 rounded-full bg-brand-surface dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border text-brand-primary dark:text-brand-d-primary text-xs font-bold hover:bg-brand-accent dark:hover:bg-brand-d-accent active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18" cy="5" r="3"/>
+                  <circle cx="6" cy="12" r="3"/>
+                  <circle cx="18" cy="19" r="3"/>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                </svg>
+                <span>Compartir</span>
+              </button>
+              <button onclick="toggleSaveWorker('${escapeHtml(worker.id)}')" aria-pressed="${isSaved}"
+                class="py-2.5 px-4 rounded-full text-xs font-bold border active:scale-[0.98] transition flex items-center justify-center gap-1.5 ${isSaved
+                  ? 'bg-brand-accent dark:bg-brand-d-accent border-brand-primary/30 dark:border-brand-d-primary/40 text-brand-dark dark:text-brand-d-primary'
+                  : 'bg-brand-surface dark:bg-brand-d-elevated border-purple-200/70 dark:border-brand-d-border text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent dark:hover:bg-brand-d-accent'
+                }">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>${isSaved ? 'Guardado' : 'Guardar'}</span>
+              </button>
+            </div>
           </div>
         </aside>
 
@@ -1046,6 +1152,22 @@ function renderProfileView() {
               </button>
             </div>
 
+            ${(() => {
+    const tagSummary = getWorkerTagSummary(worker.reviews);
+    if (tagSummary.length === 0) return '';
+    return `
+                <div class="flex flex-wrap items-center gap-2 mb-4">
+                  ${tagSummary.map(t => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-surface dark:bg-brand-d-elevated text-xs font-bold text-brand-primary dark:text-brand-d-primary">
+                      ${t.icon}
+                      <span>${escapeHtml(t.label)}</span>
+                      <span class="text-[11px] font-semibold opacity-70">· ${t.count}</span>
+                    </span>
+                  `).join('')}
+                </div>
+              `;
+  })()}
+
             ${worker.reviews.length === 0 ? `
               <div class="p-6 rounded-3xl bg-brand-surface/60 dark:bg-brand-d-surface border border-purple-100 dark:border-brand-d-border text-center">
                 <p class="text-sm font-semibold text-brand-dark dark:text-brand-d-text mb-1">Sé la primera persona en recomendar</p>
@@ -1072,6 +1194,16 @@ function renderProfileView() {
                       <p class="text-sm text-brand-dark/90 dark:text-brand-d-text/95 leading-snug">
                         “${escapeHtml(review.text)}”
                       </p>
+                      ${Array.isArray(review.tags) && review.tags.length > 0 ? `
+                        <div class="flex flex-wrap gap-1.5 mt-2.5">
+                          ${review.tags.map(tag => `
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/85 dark:bg-brand-d-elevated text-[11px] font-semibold text-brand-primary dark:text-brand-d-primary">
+                              ${getReviewTagIcon(tag)}
+                              <span>${escapeHtml(tag)}</span>
+                            </span>
+                          `).join('')}
+                        </div>
+                      ` : ''}
                     </div>
                   </article>
                 `).join('')}
@@ -1281,12 +1413,42 @@ async function submitHireForm(e) {
 // Modal: Dejar recomendación
 function openReviewModal() {
   state.newReviewStars = 5;
+  state.newReviewTags = [];
   document.getElementById('new-review-text').value = '';
   if (document.getElementById('new-review-author')) {
     document.getElementById('new-review-author').value = '';
   }
   renderStarPicker();
+  renderReviewTagsPicker();
   document.getElementById('review-modal').classList.remove('hidden');
+}
+
+function toggleReviewTag(tagLabel) {
+  const idx = state.newReviewTags.indexOf(tagLabel);
+  if (idx > -1) {
+    state.newReviewTags.splice(idx, 1);
+  } else {
+    state.newReviewTags.push(tagLabel);
+  }
+  renderReviewTagsPicker();
+}
+
+function renderReviewTagsPicker() {
+  const container = document.getElementById('review-tags-picker');
+  if (!container) return;
+  container.innerHTML = REVIEW_TAGS.map(t => {
+    const active = state.newReviewTags.includes(t.label);
+    return `
+      <button type="button" onclick="toggleReviewTag('${escapeHtml(t.label)}')" aria-pressed="${active}"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition active:scale-95 ${active
+          ? 'bg-brand-primary dark:bg-brand-d-cta text-white border-transparent shadow-sm'
+          : 'bg-brand-surface/80 dark:bg-brand-d-elevated text-brand-dark dark:text-brand-d-text border-purple-200/80 dark:border-brand-d-border hover:bg-brand-accent/60 dark:hover:bg-brand-d-accent/60'
+        }">
+        ${t.icon}
+        <span>${escapeHtml(t.label)}</span>
+      </button>
+    `;
+  }).join('');
 }
 
 function closeReviewModal() {
@@ -1308,6 +1470,69 @@ function renderStarPicker() {
   container.innerHTML = html;
 }
 
+const FEMALE_TITLES_SET = new Set([
+  'sra', 'senora', 'srta', 'senorita', 'dona', 'dra', 'doctora', 'maestra', 'mtra', 'profa', 'vecina'
+]);
+
+const MALE_TITLES_SET = new Set([
+  'sr', 'senor', 'don', 'dr', 'doctor', 'maestro', 'mtro', 'profe', 'vecino'
+]);
+
+const NEUTRAL_TITLES_SET = new Set(['lic', 'ing', 'arq', 'prof', 'cp']);
+
+const FEMALE_NAMES_NON_A_SET = new Set([
+  'carmen', 'carmi', 'beatriz', 'gaby', 'gabi', 'paty', 'pati', 'raquel', 'isabel', 'rocio',
+  'lourdes', 'marisol', 'maribel', 'abigail', 'belen', 'pilar', 'luz', 'flor', 'guadalupe', 'lupe',
+  'ines', 'irene', 'esther', 'ester', 'noemi', 'miriam', 'myriam', 'abril', 'mayte', 'maite',
+  'itzel', 'xochitl', 'citlali', 'citlalli', 'araceli', 'aracely', 'nayeli', 'nayely', 'nancy',
+  'wendy', 'cindy', 'karen', 'evelyn', 'evelin', 'edith', 'judith', 'ruth', 'jazmin', 'yasmin',
+  'ingrid', 'heidi', 'leslie', 'lesly', 'michelle', 'nicole', 'denisse', 'denise', 'stephanie',
+  'stefany', 'estefany', 'stephany', 'liz', 'lizbeth', 'lizeth', 'liseth', 'elizabeth', 'elisabeth',
+  'vicky', 'vicki', 'pau', 'caro', 'clau', 'vero', 'mari', 'mary', 'sofi', 'sofie', 'sophie',
+  'monse', 'montserrat', 'marlene', 'marlen', 'celeste', 'dulce', 'mercedes', 'dolores', 'nieves',
+  'consuelo', 'socorro', 'rosario', 'amparo', 'milagros', 'sol', 'iris', 'isis', 'doris', 'gladys',
+  'gladis', 'anahi', 'sarai', 'sarahi', 'magali', 'magaly', 'yamilet', 'yamileth', 'yaretzi',
+  'yatziri', 'scarlett', 'astrid', 'jennifer', 'jenifer', 'chloe', 'zoe', 'claire', 'alice',
+  'grace', 'emily', 'ashley', 'kimberly', 'kelly', 'megan', 'lauren', 'rachel', 'hannah', 'sarah',
+  'naomi', 'didi', 'lili', 'lily', 'nati', 'tati', 'ceci', 'maggie', 'betty', 'bety', 'kathy',
+  'katy', 'susy', 'susi', 'rosy', 'rosi', 'lulu', 'fanny', 'fany', 'jenny', 'yeny', 'cony',
+  'angie', 'valerie', 'valery', 'natalie', 'nataly', 'nathalie', 'melanie', 'melany', 'ivonne',
+  'ivon', 'yvonne', 'yvette', 'ivette', 'janet', 'janeth', 'marifer', 'marilu', 'maricruz',
+  'anabel', 'claribel', 'mabel'
+]);
+
+const MALE_NAMES_ENDING_A_SET = new Set([
+  'joshua', 'josua', 'luca', 'borja', 'noa', 'garcia', 'nicola', 'nikola', 'bautista', 'ezra', 'mustafa'
+]);
+
+// Elige avatar femenino (client_blue) o masculino (client_alt) según el nombre de quien recomienda
+function pickClientAvatarForName(authorName) {
+  const normalized = String(authorName || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!normalized) return 'client_alt';
+
+  const tokens = normalized.split(' ');
+  const first = tokens[0];
+
+  if (FEMALE_TITLES_SET.has(first)) return 'client_blue';
+  if (MALE_TITLES_SET.has(first)) return 'client_alt';
+
+  const givenName = (NEUTRAL_TITLES_SET.has(first) && tokens[1]) ? tokens[1] : first;
+
+  if (FEMALE_NAMES_NON_A_SET.has(givenName)) return 'client_blue';
+  if (MALE_NAMES_ENDING_A_SET.has(givenName)) return 'client_alt';
+  if (givenName.length >= 3 && givenName.endsWith('a')) return 'client_blue';
+
+  return 'client_alt';
+}
+
 async function submitNewReview(e) {
   e.preventDefault();
   const text = document.getElementById('new-review-text').value.trim();
@@ -1322,11 +1547,12 @@ async function submitNewReview(e) {
   }
 
   const newReview = {
-    clientAvatar: 'client_alt',
+    clientAvatar: pickClientAvatarForName(author),
     author,
     rating: state.newReviewStars,
     dateLabel: 'Ahora',
-    text
+    text,
+    tags: [...state.newReviewTags]
   };
 
   let cloudFailed = false;

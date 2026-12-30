@@ -215,14 +215,14 @@ const INITIAL_DATA = {
       featured: true,
       reviews: [
         {
-          clientAvatar: 'client_alt',
+          clientAvatar: 'client_blue',
           author: 'Ana L.',
           rating: 5,
           dateLabel: 'Reciente',
           text: 'Hizo los libreros de mi sala a la medida exacta, excelente acabado.'
         },
         {
-          clientAvatar: 'client_blue',
+          clientAvatar: 'client_alt',
           author: 'Jorge R.',
           rating: 4,
           dateLabel: 'Reciente',
@@ -300,14 +300,14 @@ const INITIAL_DATA = {
       featured: true,
       reviews: [
         {
-          clientAvatar: 'client_alt',
+          clientAvatar: 'client_blue',
           author: 'Patricia S.',
           rating: 5,
           dateLabel: 'Reciente',
           text: 'Resanó la humedad del patio y dejó todo limpio y ordenado.'
         },
         {
-          clientAvatar: 'client_blue',
+          clientAvatar: 'client_alt',
           author: 'Diego T.',
           rating: 5,
           dateLabel: 'Reciente',
@@ -488,14 +488,14 @@ const INITIAL_DATA = {
       featured: true,
       reviews: [
         {
-          clientAvatar: 'client_alt',
+          clientAvatar: 'client_blue',
           author: 'Beatriz H.',
           rating: 5,
           dateLabel: 'Hace 4 días',
           text: 'Revivió las plantas de mi terraza y nos armó un huerto de hierbas precioso.'
         },
         {
-          clientAvatar: 'client_blue',
+          clientAvatar: 'client_alt',
           author: 'Daniel P.',
           rating: 5,
           dateLabel: 'Hace 2 semanas',
@@ -527,14 +527,14 @@ const INITIAL_DATA = {
       featured: true,
       reviews: [
         {
-          clientAvatar: 'client_blue',
+          clientAvatar: 'client_alt',
           author: 'Óscar M.',
           rating: 5,
           dateLabel: 'Hace 5 días',
           text: 'Arregló las bisagras del zaguán y reforzó la chapa en menos de dos horas.'
         },
         {
-          clientAvatar: 'client_alt',
+          clientAvatar: 'client_blue',
           author: 'Claudia N.',
           rating: 4,
           dateLabel: 'Hace 3 semanas',
@@ -566,21 +566,21 @@ const INITIAL_DATA = {
       featured: true,
       reviews: [
         {
-          clientAvatar: 'client_alt',
+          clientAvatar: 'client_blue',
           author: 'Gaby R.',
           rating: 5,
           dateLabel: 'Hace 2 días',
           text: 'Instaló nuestro boiler de paso y revisó todas las conexiones de gas con mucha calma y seguridad.'
         },
         {
-          clientAvatar: 'client_blue',
+          clientAvatar: 'client_alt',
           author: 'Eduardo F.',
           rating: 5,
           dateLabel: 'Hace 1 semana',
           text: 'Súper clara para explicar el problema y cobró exactamente lo cotizado.'
         },
         {
-          clientAvatar: 'client_alt',
+          clientAvatar: 'client_blue',
           author: 'Paola T.',
           rating: 4,
           dateLabel: 'Hace 2 semanas',
@@ -613,21 +613,21 @@ const INITIAL_DATA = {
       featured: true,
       reviews: [
         {
-          clientAvatar: 'client_blue',
+          clientAvatar: 'client_alt',
           author: 'Alejandro R.',
           rating: 5,
           dateLabel: 'Hace 2 días',
           text: 'Nos salvó de una fuga en la cocina y de paso arregló un apagador que llevaba meses fallando. Súper práctico y confiable.'
         },
         {
-          clientAvatar: 'client_alt',
+          clientAvatar: 'client_blue',
           author: 'Mónica D.',
           rating: 5,
           dateLabel: 'Hace 1 semana',
           text: 'Excelente que resane la pared después de cambiar el tubo; quedó todo listo en el mismo día.'
         },
         {
-          clientAvatar: 'client_blue',
+          clientAvatar: 'client_alt',
           author: 'Iván P.',
           rating: 4,
           dateLabel: 'Hace 2 semanas',
@@ -660,14 +660,14 @@ const INITIAL_DATA = {
       featured: true,
       reviews: [
         {
-          clientAvatar: 'client_alt',
+          clientAvatar: 'client_blue',
           author: 'Renata S.',
           rating: 5,
           dateLabel: 'Hace 3 días',
           text: 'Quitó la humedad de dos recámaras, aplanó parejito y pintó con un acabado hermoso.'
         },
         {
-          clientAvatar: 'client_blue',
+          clientAvatar: 'client_alt',
           author: 'Carlos L.',
           rating: 5,
           dateLabel: 'Hace 1 semana',
@@ -747,14 +747,14 @@ const INITIAL_DATA = {
       featured: true,
       reviews: [
         {
-          clientAvatar: 'client_alt',
+          clientAvatar: 'client_blue',
           author: 'Lorena T.',
           rating: 5,
           dateLabel: 'Hace 3 días',
           text: 'Nos instaló el riego por goteo del jardín trasero y podó los árboles. Ahorramos agua y el pasto revivió.'
         },
         {
-          clientAvatar: 'client_blue',
+          clientAvatar: 'client_alt',
           author: 'Ricardo N.',
           rating: 4,
           dateLabel: 'Hace 2 semanas',
@@ -787,25 +787,72 @@ const INITIAL_DATA = {
       featured: true,
       reviews: [
         {
-          clientAvatar: 'client_blue',
+          clientAvatar: 'client_alt',
           author: 'Andrés H.',
           rating: 5,
           dateLabel: 'Hace 2 días',
           text: 'Automatizó nuestro portón y puso sensores de luz en la cochera; quedó súper silencioso y seguro.'
         },
         {
-          clientAvatar: 'client_alt',
+          clientAvatar: 'client_blue',
           author: 'Paola E.',
           rating: 5,
           dateLabel: 'Hace 1 semana',
           text: 'Soldó una protección nueva e instaló reflectores LED en el patio sin dejar cables visibles.'
         },
         {
-          clientAvatar: 'client_blue',
+          clientAvatar: 'client_alt',
           author: 'Jorge C.',
           rating: 4,
           dateLabel: 'Hace 2 semanas',
           text: 'Muy claro al explicar el funcionamiento del motor y excelente seguimiento.'
+        }
+      ]
+    },
+    {
+      id: 'arturo',
+      name: 'Arturo Navarro',
+      nickname: 'Maestro Arturo',
+      trade: 'Plomería, Electricidad, Albañilería, Carpintería, Pintura y Herrería',
+      zone: 'Guadalajara Centro, Jalisco',
+      category: 'plomeria',
+      categories: ['plomeria', 'electricidad', 'albanileria', 'carpinteria', 'pintura', 'herreria'],
+      bio: 'Me dedico al mantenimiento completo y remodelaciones para el hogar: hago plomería, electricidad, albañilería, carpintería, pintura y herrería. Así puedes resolver varios pendientes de tu casa con una sola persona de confianza.',
+      scheduleMode: 'custom',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '08:00',
+      workEndTime: '19:00',
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 20.6767,
+      lng: -103.3475,
+      serviceRadiusKm: 15,
+      rating: 5.0,
+      reviewCount: 3,
+      avatar: 'arturo',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_blue',
+          author: 'Verónica M.',
+          rating: 5,
+          dateLabel: 'Hace 1 día',
+          text: 'Nos remodeló el baño y la cocina sin tener que coordinar a cinco personas distintas. Súper organizado, limpio y cumplido.'
+        },
+        {
+          clientAvatar: 'client_alt',
+          author: 'Sergio L.',
+          rating: 5,
+          dateLabel: 'Hace 5 días',
+          text: 'Arregló una fuga, ajustó dos puertas de madera y soldó una bisagra del portón en una sola mañana. Gran maestro.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Daniela C.',
+          rating: 5,
+          dateLabel: 'Hace 2 semanas',
+          text: 'Siempre te habla con la verdad sobre lo que se necesita y entrega cada detalle de primera.'
         }
       ]
     }
@@ -912,7 +959,8 @@ function normalizeSupabaseWorker(row) {
       author: r.author || 'Recomendación comunitaria',
       rating: Number(r.rating) || 5,
       dateLabel: formatRelativeDate(r.created_at),
-      text: r.text
+      text: r.text,
+      tags: Array.isArray(r.tags) ? r.tags.filter(Boolean) : []
     }))
   };
 }
@@ -923,7 +971,7 @@ async function fetchWorkersFromSupabase() {
 
   const { data, error } = await client
     .from('workers')
-    .select('id, name, nickname, trade, zone, category, categories, avatar, whatsapp, bio, schedule_mode, available_days, work_start_time, work_end_time, photo_url, gallery_urls, lat, lng, service_radius_km, featured, created_at, reviews(id, author, client_avatar, rating, text, created_at)')
+    .select('id, name, nickname, trade, zone, category, categories, avatar, whatsapp, bio, schedule_mode, available_days, work_start_time, work_end_time, photo_url, gallery_urls, lat, lng, service_radius_km, featured, created_at, reviews(id, author, client_avatar, rating, text, tags, created_at)')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -1026,12 +1074,15 @@ async function createReviewInSupabase(workerId, review) {
   const client = getSupabaseClient();
   if (!client) return { savedToCloud: false };
 
+  const cleanTags = Array.isArray(review.tags) ? review.tags.filter(Boolean).slice(0, 5) : [];
+
   const { error } = await client.from('reviews').insert({
     worker_id: workerId,
     author: review.author || 'Vecino de la comunidad',
     client_avatar: review.clientAvatar || 'client_alt',
     rating: review.rating || 5,
-    text: review.text
+    text: review.text,
+    tags: cleanTags
   });
 
   if (error) {

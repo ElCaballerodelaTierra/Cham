@@ -99,15 +99,15 @@
 
           <!-- Marca visible a la izquierda solo en escritorio -->
           <button onclick="navigateTo('explore')" aria-label="Ir a Explora"
-            class="hidden lg:flex items-center gap-2.5 px-2 py-1 rounded-2xl hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition">
+            class="hidden lg:flex items-center gap-2.5 px-3 py-1.5 rounded-full hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition">
             <svg class="w-8 h-8 text-brand-primary dark:text-brand-d-primary shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M43.0 4.5C45.8 3.9 47.6 4.7 46.8 6.5C44.0 10.6 37.0 18.0 34.8 21.6C33.8 23.4 34.2 26.8 36.4 29.5L93.4 82.4C97.1 85.9 96.4 91.2 92.6 93.7C89.2 95.8 85.2 94.7 82.4 91.8L41.8 46.9C36.2 40.9 31.6 36.2 28.2 34.2C25.2 32.5 22.4 32.8 20.5 34.5L12.7 42.8C11.4 44.0 9.8 43.3 8.4 41.8L4.7 37.9C3.6 36.7 3.8 35.4 5.2 34.0L24.8 14.6C30.8 9.0 37.8 5.6 43.0 4.5Z" fill="currentColor"/>
               <path d="M86.8 5.4L78.4 13.8A4.9 4.9 0 0 0 85.3 20.7L93.8 12.2A15.8 15.8 0 0 1 73.1 34.6L64.1 43.4C62.2 45.2 59.8 44.5 57.6 42.3C55.4 40.1 54.9 38.4 56.6 36.6L66.1 26.9A15.8 15.8 0 0 1 86.8 5.4Z" fill="currentColor"/>
               <path d="M38.0 55.4C39.8 53.6 42.1 54.3 44.3 56.5C46.4 58.6 46.7 60.6 44.8 62.6L34.8 72.6A15.8 15.8 0 0 1 13.9 94.1L22.5 85.5A4.9 4.9 0 0 0 15.6 78.6L6.8 87.4A15.8 15.8 0 0 1 27.8 65.7L38.0 55.4Z" fill="currentColor"/>
             </svg>
-            <div class="flex items-baseline gap-1.5 leading-none whitespace-nowrap">
-              <span class="font-extrabold text-xl text-brand-dark dark:text-brand-d-text tracking-tight">Cham</span>
-              <span class="text-sm font-medium text-brand-primary dark:text-brand-d-muted">- Personas confiables</span>
+            <div class="flex items-center gap-1.5 whitespace-nowrap">
+              <span class="font-extrabold text-xl leading-none text-brand-dark dark:text-brand-d-text tracking-tight">Cham</span>
+              <span class="text-sm font-medium leading-none text-brand-primary dark:text-brand-d-muted">- Personas confiables</span>
             </div>
           </button>
         </div>
@@ -659,12 +659,20 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Tu nombre (opcional)</label>
+            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1.5">
+              Etiquetas <span class="font-normal text-brand-dark/60 dark:text-brand-d-muted">(opcional)</span>
+            </label>
+            <div id="review-tags-picker" class="flex flex-wrap gap-2">
+              <!-- Etiquetas generadas por JS: Puntual, Profesional, Da garantía, Rápido -->
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Tu nombre <span class="font-normal text-brand-dark/60 dark:text-brand-d-muted">(opcional)</span></label>
             <input id="new-review-author" type="text" maxlength="50" oninput="sanitizePersonNameInput(this, 50)" placeholder="Ej. Sofía M."
               class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-3.5 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Tu comentario *</label>
+            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Tu comentario</label>
             <textarea id="new-review-text" rows="3" required minlength="5" maxlength="400" placeholder="Cuéntale a la comunidad tu experiencia..."
               class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-3.5 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary resize-none"></textarea>
           </div>
@@ -719,8 +727,8 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/supabase-config.js?v=20261228"></script>
-  <script src="./js/avatars.js?v=20261230g"></script>
-  <script src="./js/data.js?v=20261230g"></script>
-  <script src="./js/app.js?v=20261230g"></script>
+  <script src="./js/avatars.js?v=20261230l"></script>
+  <script src="./js/data.js?v=20261230q"></script>
+  <script src="./js/app.js?v=20261230q"></script>
 </body>
 </html>

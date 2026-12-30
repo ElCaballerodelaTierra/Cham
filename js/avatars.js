@@ -643,6 +643,59 @@ function getAvatarSVG(type, sizeClass = 'w-full h-full') {
         <circle cx="146" cy="146" r="10" fill="#C78C62"/>
       </svg>`;
 
+    // 16. Arturo Navarro (Maestro Arturo — 6 oficios: mantenimiento y remodelación integral)
+    case 'arturo':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgArturo" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FDE68A"/>
+            <stop offset="100%" stop-color="#F59E0B"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgArturo)"/>
+        <!-- Tablero de herramientas discretas al fondo -->
+        <rect x="18" y="42" width="44" height="54" rx="8" fill="#92400E" opacity="0.24"/>
+        <circle cx="30" cy="56" r="2.5" fill="#78350F" opacity="0.45"/>
+        <circle cx="48" cy="56" r="2.5" fill="#78350F" opacity="0.45"/>
+        <circle cx="30" cy="74" r="2.5" fill="#78350F" opacity="0.45"/>
+        <circle cx="48" cy="74" r="2.5" fill="#78350F" opacity="0.45"/>
+        <!-- Camisa verde petróleo y chaleco de maestro multiusos -->
+        <path d="M24 144 C34 110 66 104 100 104 C134 104 166 110 176 144 L176 200 L24 200 Z" fill="#0F766E"/>
+        <path d="M56 114 L88 114 L88 200 L48 200 Z" fill="#78350F"/>
+        <path d="M112 114 L144 114 L152 200 L112 200 Z" fill="#78350F"/>
+        <!-- Herramientas asomando en los bolsillos del chaleco -->
+        <rect x="64" y="138" width="7" height="22" rx="2.5" fill="#FACC15"/>
+        <rect x="74" y="134" width="6" height="26" rx="2.5" fill="#CBD5E1"/>
+        <rect x="120" y="136" width="8" height="24" rx="3" fill="#EF4444"/>
+        <rect x="131" y="140" width="6" height="20" rx="2.5" fill="#38BDF8"/>
+        <!-- Cuello y rostro -->
+        <rect x="88" y="84" width="24" height="22" rx="10" fill="#BA825B"/>
+        <circle cx="100" cy="66" r="26" fill="#CA926B"/>
+        <!-- Cabello entrecano amigable -->
+        <path d="M73 60 C73 32 127 32 127 60 C116 48 84 48 73 60 Z" fill="#475569"/>
+        <path d="M76 54 C84 44 96 42 104 43" fill="none" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+        <!-- Lentes redondos cálidos -->
+        <circle cx="89" cy="66" r="8" fill="#FFFFFF" fill-opacity="0.3" stroke="#1E293B" stroke-width="2.2"/>
+        <circle cx="111" cy="66" r="8" fill="#FFFFFF" fill-opacity="0.3" stroke="#1E293B" stroke-width="2.2"/>
+        <line x1="97" y1="66" x2="103" y2="66" stroke="#1E293B" stroke-width="2.2"/>
+        <circle cx="89" cy="66" r="2.2" fill="#1E293B"/>
+        <circle cx="111" cy="66" r="2.2" fill="#1E293B"/>
+        <!-- Bigote canoso y sonrisa -->
+        <path d="M87 77 Q100 72 113 77 Q100 82 87 77 Z" fill="#475569"/>
+        <path d="M93 83 Q100 87 107 83" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Martillo en mano izquierda y llave en mano derecha -->
+        <rect x="38" y="106" width="8" height="44" rx="4" transform="rotate(-14 38 106)" fill="#B45309"/>
+        <rect x="26" y="96" width="28" height="11" rx="4" transform="rotate(-14 40 101)" fill="#475569"/>
+        <circle cx="48" cy="148" r="10" fill="#CA926B"/>
+        <g transform="rotate(18 154 128)">
+          <rect x="150" y="98" width="9" height="52" rx="4" fill="#94A3B8"/>
+          <circle cx="154.5" cy="94" r="10" fill="#64748B"/>
+          <rect x="151" y="83" width="7" height="10" rx="2" fill="#F59E0B"/>
+        </g>
+        <circle cx="150" cy="148" r="10" fill="#CA926B"/>
+      </svg>`;
+
     // Avatar de cliente que recomienda
     case 'client_blue':
       return `
