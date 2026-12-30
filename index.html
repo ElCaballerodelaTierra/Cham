@@ -271,7 +271,7 @@
         <form id="hire-form" onsubmit="submitHireForm(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1.5">¿Qué trabajo necesitas?</label>
-            <textarea id="hire-description" rows="3" required
+            <textarea id="hire-description" rows="3" required minlength="5" maxlength="500"
               placeholder="Ej. Tengo una fuga debajo del lavabo del baño principal..."
               class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-4 py-3 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary resize-none"></textarea>
           </div>
@@ -316,7 +316,7 @@
         <form id="register-form" onsubmit="submitRegisterWorker(event)" class="space-y-4">
           <!-- Foto de perfil circular centrada -->
           <div class="flex flex-col items-center">
-            <input id="reg-photo" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewProfilePhoto(event)" class="hidden" />
+            <input id="reg-photo" type="file" accept="image/*,.heic,.heif,.avif,.jpg,.jpeg,.png,.webp" onchange="previewProfilePhoto(event)" class="hidden" />
             <button type="button" onclick="document.getElementById('reg-photo').click()" aria-label="Subir foto de perfil"
               class="relative w-28 h-28 rounded-full border-[3px] border-brand-primary dark:border-brand-d-primary bg-brand-surface/70 dark:bg-brand-d-elevated flex flex-col items-center justify-center overflow-hidden hover:opacity-90 active:scale-95 transition group">
               <img id="reg-photo-preview" alt="Foto de perfil" class="hidden w-full h-full object-cover" />
@@ -325,7 +325,7 @@
                   <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                   <circle cx="12" cy="13" r="4"/>
                 </svg>
-                <span class="text-[11px] font-bold text-brand-dark dark:text-brand-d-text leading-tight">Foto de perfil</span>
+                <span id="reg-photo-placeholder-text" class="text-[11px] font-bold text-brand-dark dark:text-brand-d-text leading-tight">Foto de perfil</span>
               </div>
               <span id="reg-photo-badge" class="hidden absolute bottom-1 right-1 w-7 h-7 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white flex items-center justify-center shadow">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
@@ -336,8 +336,10 @@
           <!-- Únicas cajas de texto de identidad: Nombre completo y Apodo -->
           <div class="space-y-3">
             <div>
-              <label for="reg-name" class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Nombre completo *</label>
-              <input id="reg-name" type="text" required placeholder="Ej. Carlos Mendoza"
+              <label for="reg-name" class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Nombre completo</label>
+              <input id="reg-name" type="text" required minlength="2" maxlength="120" autocomplete="name"
+                oninput="sanitizePersonNameInput(this, 120)"
+                placeholder="Ej. Carlos Mendoza"
                 class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-4 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
             </div>
 
@@ -345,7 +347,9 @@
               <label for="reg-nickname" class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">
                 Apodo <span class="font-normal text-brand-dark/60 dark:text-brand-d-muted">(opcional)</span>
               </label>
-              <input id="reg-nickname" type="text" placeholder="Ej. Don Carlos, Charly..."
+              <input id="reg-nickname" type="text" maxlength="35" autocomplete="nickname"
+                oninput="sanitizePersonNameInput(this, 35)"
+                placeholder="Ej. Don Carlos, Charly..."
                 class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-4 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
             </div>
           </div>
@@ -353,7 +357,7 @@
           <!-- Selector visual de Oficio (4 íconos + Agregar) -->
           <div>
             <div class="flex items-center justify-between mb-2">
-              <label class="text-xs font-semibold text-brand-dark dark:text-brand-d-text">Oficio *</label>
+              <label class="text-xs font-semibold text-brand-dark dark:text-brand-d-text">Oficio</label>
               <span id="reg-selected-trade-label" class="text-xs font-bold text-brand-primary dark:text-brand-d-primary">Carpintería</span>
             </div>
 
@@ -368,23 +372,42 @@
                 <!-- Chips generados por JS -->
               </div>
               <div id="reg-custom-trade-wrap" class="hidden pt-1">
-                <input id="reg-custom-trade" type="text" placeholder="Escribe tu oficio (ej. Tapicería)"
-                  oninput="updateCustomTradeLabel(this.value)"
+                <input id="reg-custom-trade" type="text" minlength="2" maxlength="40" placeholder="Escribe tu oficio (ej. Tapicería)"
+                  oninput="sanitizeCustomTradeInput(this)"
                   class="w-full rounded-xl bg-white dark:bg-brand-d-surface border border-purple-200 dark:border-brand-d-border px-3 py-2 text-xs text-brand-dark dark:text-brand-d-text focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
               </div>
             </div>
           </div>
 
-          <!-- ¿Cómo te pueden contactar? -> WhatsApp -->
+          <!-- ¿Cómo te pueden contactar? -> WhatsApp obligatorio con código de país automático y desplegable -->
           <div>
-            <label for="reg-whatsapp" class="block text-xs font-bold text-brand-dark dark:text-brand-d-text mb-1.5">¿Cómo te pueden contactar?</label>
-            <div class="relative flex items-center">
-              <span class="absolute left-3.5 text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 pointer-events-none">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
-                <span class="text-xs font-semibold">WhatsApp</span>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="reg-whatsapp" class="text-xs font-bold text-brand-dark dark:text-brand-d-text">
+                ¿Cómo te pueden contactar?
+              </label>
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+                WhatsApp
               </span>
-              <input id="reg-whatsapp" type="tel" placeholder="55 1234 5678"
-                class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border pl-28 pr-4 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
+            </div>
+            <div class="flex items-center rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border focus-within:ring-2 focus-within:ring-brand-primary dark:focus-within:ring-brand-d-primary overflow-hidden transition">
+              <!-- Selector compacto de país y lada -->
+              <div class="relative flex items-center border-r border-purple-200/80 dark:border-brand-d-border bg-white/55 dark:bg-brand-d-surface/60 hover:bg-white/80 dark:hover:bg-brand-d-surface transition shrink-0">
+                <span id="reg-whatsapp-country-badge" class="inline-flex items-center gap-1.5 pl-3 pr-2.5 py-2.5 text-xs sm:text-sm font-bold text-brand-dark dark:text-brand-d-text whitespace-nowrap pointer-events-none select-none">
+                  <span class="text-base leading-none">🇲🇽</span>
+                  <span>+52</span>
+                  <svg class="w-3.5 h-3.5 text-brand-primary/80 dark:text-brand-d-primary/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+                <select id="reg-whatsapp-country" aria-label="País y código telefónico"
+                  onchange="onRegisterCountryChange(this.value)"
+                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                  <!-- Países generados por JS -->
+                </select>
+              </div>
+              <input id="reg-whatsapp" type="tel" required inputmode="numeric" autocomplete="tel-national"
+                maxlength="12" placeholder="55 1234 5678"
+                oninput="onRegisterWhatsAppInput(this)"
+                class="flex-1 min-w-0 bg-transparent px-3.5 py-2.5 text-sm font-medium tracking-wide text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none" />
             </div>
           </div>
 
@@ -481,11 +504,41 @@
             </div>
           </div>
 
-          <!-- Ubicación de trabajo (opcional) + Mapa interactivo + Radio en km -->
+          <!-- Ubicación de trabajo (opcional) + Buscador + Mapa interactivo + Radio en km -->
           <div>
             <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-2">
               Ubicación de trabajo <span class="font-normal text-brand-dark/60 dark:text-brand-d-muted">(opcional)</span>
             </label>
+
+            <!-- Buscador de dirección o colonia (antes de Usar mi ubicación) -->
+            <div class="relative mb-2.5">
+              <div class="flex items-center gap-1.5">
+                <div class="relative flex-1">
+                  <svg class="w-4 h-4 text-brand-primary/70 dark:text-brand-d-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                  <input id="reg-address-input" type="text" autocomplete="off" maxlength="240"
+                    placeholder="Escribe una dirección, colonia o ciudad..."
+                    oninput="onRegisterAddressInput(this.value)"
+                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); searchRegisterAddress(); }"
+                    class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border pl-10 pr-8 py-2.5 text-xs sm:text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
+                  <button id="reg-address-clear-input" type="button" onclick="clearRegisterAddressInput()" aria-label="Borrar dirección"
+                    class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-dark/50 dark:text-brand-d-muted hover:bg-purple-200/60 dark:hover:bg-brand-d-surface transition">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                  </button>
+                </div>
+                <button id="reg-address-search-btn" type="button" onclick="searchRegisterAddress()"
+                  class="px-3.5 py-2.5 rounded-2xl bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-95 transition shrink-0 shadow-sm">
+                  Buscar
+                </button>
+              </div>
+              <div id="reg-address-results"
+                class="hidden mt-1.5 rounded-2xl bg-white dark:bg-brand-d-surface border border-purple-200/80 dark:border-brand-d-border shadow-lg overflow-hidden divide-y divide-purple-100/80 dark:divide-brand-d-border">
+                <!-- Sugerencias de direcciones generadas por JS -->
+              </div>
+            </div>
+
             <button type="button" onclick="locateUserOnRegisterMap()"
               class="w-full mb-2.5 py-2.5 px-4 rounded-full bg-brand-accent/80 dark:bg-brand-d-accent border border-purple-200/80 dark:border-brand-d-primary/25 text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent dark:hover:bg-brand-d-cta dark:hover:text-white active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-1.5">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -508,22 +561,35 @@
               </button>
             </div>
 
-            <!-- Radio de cobertura en kilómetros -->
+            <!-- Radio de cobertura en kilómetros + opción sin desplazamiento -->
             <div class="mt-2.5 p-3.5 rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <label for="reg-radius-slider" class="text-[11px] font-semibold text-brand-dark/80 dark:text-brand-d-muted">
                   Radio de desplazamiento
                 </label>
-                <span id="reg-radius-value" class="px-2.5 py-0.5 rounded-full bg-brand-accent dark:bg-brand-d-accent text-xs font-extrabold text-brand-primary dark:text-brand-d-primary">
+                <span id="reg-radius-value" class="px-2.5 py-0.5 rounded-full bg-brand-accent dark:bg-brand-d-accent text-xs font-extrabold text-brand-primary dark:text-brand-d-primary whitespace-nowrap">
                   5 km
                 </span>
               </div>
-              <input id="reg-radius-slider" type="range" min="1" max="30" step="1" value="5"
-                oninput="setRegisterRadius(this.value)"
-                class="cham-range-slider" aria-label="Radio de desplazamiento en kilómetros" />
-              <div id="reg-radius-presets" class="flex items-center justify-between gap-1.5">
-                <!-- Botones rápidos: 2 km, 5 km, 10 km, 15 km, 25 km -->
+
+              <div id="reg-radius-controls-wrap" class="space-y-2.5">
+                <input id="reg-radius-slider" type="range" min="1" max="30" step="1" value="5"
+                  oninput="setRegisterRadius(this.value)"
+                  class="cham-range-slider" aria-label="Radio de desplazamiento en kilómetros" />
+                <div id="reg-radius-presets" class="flex items-center justify-between gap-1.5">
+                  <!-- Botones rápidos: 2 km, 5 km, 10 km, 15 km, 25 km -->
+                </div>
               </div>
+
+              <button id="reg-no-travel-btn" type="button" onclick="toggleRegisterNoTravel()"
+                class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 bg-white dark:bg-brand-d-surface border-purple-200/80 dark:border-brand-d-border text-brand-dark dark:text-brand-d-text hover:bg-brand-accent/40 dark:hover:bg-brand-d-accent/50 active:scale-[0.99]">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 10.5L12 3l9 7.5"/>
+                  <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+                  <path d="M9.5 21v-6.5h5V21"/>
+                </svg>
+                No me desplazo
+              </button>
             </div>
           </div>
 
@@ -589,12 +655,12 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Tu nombre (opcional)</label>
-            <input id="new-review-author" type="text" placeholder="Ej. Sofía M."
+            <input id="new-review-author" type="text" maxlength="50" oninput="sanitizePersonNameInput(this, 50)" placeholder="Ej. Sofía M."
               class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-3.5 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-1">Tu comentario *</label>
-            <textarea id="new-review-text" rows="3" required placeholder="Cuéntale a la comunidad tu experiencia..."
+            <textarea id="new-review-text" rows="3" required minlength="5" maxlength="400" placeholder="Cuéntale a la comunidad tu experiencia..."
               class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border px-3.5 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary resize-none"></textarea>
           </div>
           <button type="submit" class="w-full py-3 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white font-bold text-sm shadow-md hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover transition">
@@ -649,7 +715,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/supabase-config.js?v=20261228"></script>
   <script src="./js/avatars.js?v=20261228"></script>
-  <script src="./js/data.js?v=20261229a"></script>
-  <script src="./js/app.js?v=20261229f"></script>
+  <script src="./js/data.js?v=20261230d"></script>
+  <script src="./js/app.js?v=20261230d"></script>
 </body>
 </html>

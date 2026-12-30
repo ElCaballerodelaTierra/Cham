@@ -1,28 +1,41 @@
 -- =========================================================================
--- ESQUEMA DE BASE DE DATOS PARA OFICIOS CONFIABLES (SUPABASE / POSTGRESQL)
--- Ejecuta este archivo completo en: Supabase Dashboard -> SQL Editor -> Run
+-- ESQUEMA DE BASE DE DATOS PARA CHAM - PERSONAS CONFIABLES (SUPABASE / POSTGRES)
+-- Refleja todos los campos del formulario "Registrarme", reseñas y solicitudes
 -- =========================================================================
 
 -- 1. Tabla de personas trabajadoras (perfiles públicos)
 create table if not exists public.workers (
   id text primary key,
-  name text not null check (char_length(trim(name)) >= 2),
-  nickname text,
-  trade text not null check (char_length(trim(trade)) >= 2),
-  zone text not null default 'Tu comunidad',
+  name text not null check (char_length(trim(name)) between 2 and 120),
+  nickname text check (nickname is null or char_length(trim(nickname)) <= 40),
+  trade text not null check (char_length(trim(trade)) between 2 and 60),
   category text not null check (char_length(trim(category)) >= 2),
   avatar text not null default 'lucia',
-  whatsapp text,
+  whatsapp text check (whatsapp is null or whatsapp ~ '^[0-9]{7,15}$'),
   bio text,
-  availability text,
-  free_quote boolean not null default false,
   photo_url text,
   gallery_urls text[] not null default '{}',
-  lat double precision,
-  lng double precision,
-  service_radius_km smallint check (service_radius_km is null or (service_radius_km between 1 and 100)),
+  -- Horario y días disponibles (opcionales)
+  schedule_mode text check (schedule_mode is null or schedule_mode in ('custom', '24_7', 'appointment')),
+  available_days smallint[] check (
+    available_days is null
+    or (
+      cardinality(available_days) between 1 and 7
+      and available_days <@ array[0, 1, 2, 3, 4, 5, 6]::smallint[]
+    )
+  ),
+  work_start_time time,
+  work_end_time time,
+  -- Ubicación de trabajo y radio de desplazamiento (opcionales)
+  zone text check (zone is null or char_length(trim(zone)) <= 240),
+  lat double precision check (lat is null or (lat between -90 and 90)),
+  lng double precision check (lng is null or (lng between -180 and 180)),
+  service_radius_km smallint check (service_radius_km is null or (service_radius_km between 0 and 100)),
+  -- Destacado y auditoría
   featured boolean not null default true,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  constraint workers_coords_pair_check check ((lat is null) = (lng is null)),
+  constraint workers_radius_requires_coords_check check (service_radius_km is null or service_radius_km = 0 or (lat is not null and lng is not null))
 );
 
 -- 2. Tabla de recomendaciones / reseñas
@@ -47,6 +60,10 @@ create table if not exists public.hire_requests (
 
 -- Índices para consultas rápidas
 create index if not exists idx_workers_category on public.workers(category);
+create index if not exists idx_workers_created_at_desc on public.workers(created_at desc);
+create index if not exists idx_workers_schedule_mode on public.workers(schedule_mode) where schedule_mode is not null;
+create index if not exists idx_workers_available_days on public.workers using gin(available_days) where available_days is not null;
+create index if not exists idx_workers_geo on public.workers(lat, lng) where lat is not null and lng is not null;
 create index if not exists idx_reviews_worker_id on public.reviews(worker_id);
 create index if not exists idx_hire_requests_worker_id on public.hire_requests(worker_id);
 
@@ -62,7 +79,7 @@ grant select, insert on public.workers to anon, authenticated;
 grant select, insert on public.reviews to anon, authenticated;
 grant insert on public.hire_requests to anon, authenticated;
 
--- Perfiles públicos: cualquiera puede ver y registrar un oficio
+-- Perfiles públicos: cualquiera puede ver y registrarse
 drop policy if exists "workers_public_read" on public.workers;
 create policy "workers_public_read"
   on public.workers for select
@@ -96,34 +113,49 @@ create policy "hire_requests_public_insert"
   with check (char_length(trim(description)) >= 3);
 
 -- =========================================================================
+-- STORAGE: BUCKET PÚBLICO PARA FOTOS DE PERFIL (worker-media)
+-- =========================================================================
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'worker-media',
+  'worker-media',
+  true,
+  10485760,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/avif', 'image/gif']
+)
+on conflict (id) do nothing;
+
+drop policy if exists "worker_media_public_read" on storage.objects;
+create policy "worker_media_public_read"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'worker-media');
+
+drop policy if exists "worker_media_public_upload" on storage.objects;
+create policy "worker_media_public_upload"
+  on storage.objects for insert
+  to anon, authenticated
+  with check (bucket_id = 'worker-media');
+
+-- =========================================================================
 -- DATOS INICIALES (SEED)
 -- =========================================================================
 
-insert into public.workers (id, name, trade, zone, category, avatar, featured)
+insert into public.workers (
+  id, name, nickname, trade, zone, category, avatar, bio,
+  schedule_mode, available_days, work_start_time, work_end_time,
+  lat, lng, service_radius_km, featured
+)
 values
-  ('elena', 'Elena Vargas', 'Carpintera y Maestra de taller', 'Zona Centro', 'carpinteria', 'elena', true),
-  ('maria', 'María Martínez', 'Plomera', 'Zona Sur', 'plomeria', 'maria', true),
-  ('rosa', 'Rosa Morales', 'Albañilería y mantenimiento', 'Zona Norte', 'albanileria', 'rosa', true),
-  ('sofia', 'Sofía Herrera', 'Electricista e Instalaciones', 'Zona Poniente', 'electricidad', 'sofia', true),
-  ('mateo', 'Mateo Cruz', 'Carpintero de puertas', 'Zona Oriente', 'carpinteria', 'mateo', false),
-  ('lucia', 'Lucía Paredes', 'Técnica Electricista', 'Zona Centro', 'electricidad', 'lucia', false)
+  ('elena', 'Elena Vargas', 'Maestra Elena', 'Carpintera y Maestra de taller', 'Roma Norte, Ciudad de México', 'carpinteria', 'elena', 'Me dedico a la carpintería y a hacer muebles a la medida, libreros, restauración de madera y acabados finos para el hogar. Cuido cada detalle para que quede justo como lo imaginas.', 'appointment', array[0,1,2,3,4,5]::smallint[], null, null, 19.4194, -99.1620, 8, true),
+  ('maria', 'María Martínez', 'Doña Mary', 'Plomera', 'Tlalpan Centro, Ciudad de México', 'plomeria', 'maria', 'Me dedico a la plomería residencial: detecto y reparo fugas, instalo calentadores solares, baños y hago mantenimiento hidráulico. También atiendo urgencias con trato directo y honesto.', '24_7', null, null, null, 19.2886, -99.1674, 12, true),
+  ('rosa', 'Rosa Morales', 'Rosita', 'Albañilería y mantenimiento', 'Azcapotzalco, Ciudad de México', 'albanileria', 'rosa', 'Me dedico a la albañilería y mantenimiento del hogar: hago resanes de muros, impermeabilización, reparación de humedad y acabados limpios. Siempre dejo el espacio ordenado al terminar.', 'custom', array[0,1,2,3,4,5]::smallint[], '08:00', '17:00', 19.4869, -99.1856, 10, true),
+  ('sofia', 'Sofía Herrera', 'Sofi', 'Electricista e Instalaciones', 'Santa María la Ribera, Ciudad de México', 'electricidad', 'sofia', 'Me dedico a las instalaciones eléctricas seguras en casa: reviso centros de carga, cambio cableado e instalo iluminación LED. Trabajo con orden, claridad y cuidando la seguridad de tu familia.', 'custom', array[0,1,2,3,4,5]::smallint[], '09:00', '19:00', 19.4494, -99.1566, 8, true),
+  ('mateo', 'Mateo Cruz', 'Don Mateo', 'Carpintero de puertas', 'Iztacalco, Ciudad de México', 'carpinteria', 'mateo', 'Me dedico a fabricar, ajustar y restaurar puertas de madera, marcos y cerraduras. Busco que cada trabajo quede firme, bien nivelado y duradero.', 'appointment', null, null, null, 19.3955, -99.0977, 10, false),
+  ('lucia', 'Lucía Paredes', null, 'Técnica Electricista', 'Juárez, Ciudad de México', 'electricidad', 'lucia', 'Me dedico al mantenimiento eléctrico preventivo y reparaciones en casa: cambio contactos, instalo lámparas y resuelvo cortocircuitos de forma rápida y segura.', 'custom', array[0,1,2,3,4,5]::smallint[], '10:00', '19:00', 19.4270, -99.1610, 6, false),
+  ('javier', 'Javier Ramírez', 'Don Javi', 'Pintor e Impermeabilizante', 'Narvarte, Ciudad de México', 'pintura', 'javier', 'Me dedico a la pintura interior y exterior, acabados en pasta, resanes finos e impermeabilización garantizada. Siempre protejo tus muebles y pisos para dejar todo limpio.', 'custom', array[0,1,2,3,4,5]::smallint[], '08:30', '18:00', 19.3948, -99.1528, 10, true),
+  ('carmen', 'Carmen Delgado', 'Carmi', 'Jardinera y Paisajismo', 'Coyoacán, Ciudad de México', 'jardineria', 'carmen', 'Me dedico al diseño y cuidado de jardines, poda profesional, huertos en casa, riego por goteo y recuperación de plantas. Me encanta ayudar a que tus espacios verdes vuelvan a tomar vida.', 'custom', array[1,2,3,4,5,6]::smallint[], '08:00', '16:00', 19.3467, -99.1617, 5, true),
+  ('hector', 'Héctor Soto', 'El Maestro Soto', 'Herrero y Cerrajero', 'Lindavista, Ciudad de México', 'herreria', 'hector', 'Me dedico a la herrería y cerrajería: fabrico y reparo portones, protecciones, soldadura eléctrica y cambio chapas de alta seguridad. Trabajo con materiales sólidos para tu tranquilidad.', 'custom', array[0,1,2,3,4,5]::smallint[], '09:00', '19:00', 19.4892, -99.1317, 15, true),
+  ('diana', 'Diana Ortiz', 'Didi', 'Plomera y Gas', 'Del Valle, Ciudad de México', 'plomeria', 'diana', 'Me dedico a la plomería y líneas de gas: instalo estufas, boilers de paso, llaves mezcladoras y hago mantenimiento preventivo. Te explico siempre con calma qué necesita tu instalación.', 'custom', array[0,1,2,3,4,5]::smallint[], '09:00', '18:30', 19.3834, -99.1672, 8, true)
 on conflict (id) do nothing;
-
--- Insertar reseñas iniciales solo si la tabla reviews está vacía
-insert into public.reviews (worker_id, author, client_avatar, rating, text)
-select v.worker_id, v.author, v.client_avatar, v.rating, v.text
-from (
-  values
-    ('elena', 'Ana L.', 'client_alt', 5, 'Hizo los libreros de mi sala a la medida exacta, excelente acabado.'),
-    ('elena', 'Jorge R.', 'client_blue', 4, 'Muy clara con los costos y entregó antes de lo acordado.'),
-    ('maria', 'Valeria G.', 'client_blue', 5, 'Arregló mi baño en menos de 1 hora, la recomiendo'),
-    ('maria', 'Luis M.', 'client_alt', 4, 'Detectó una fuga oculta sin romper de más. Súper honesta y rápida.'),
-    ('maria', 'Carmen P.', 'client_blue', 4, 'Instaló nuestro calentador solar y nos explicó cómo cuidarlo.'),
-    ('rosa', 'Patricia S.', 'client_alt', 5, 'Resanó la humedad del patio y dejó todo limpio y ordenado.'),
-    ('rosa', 'Diego T.', 'client_blue', 5, 'Gran experiencia y trato muy amable. Totalmente confiable.'),
-    ('sofia', 'Fernanda C.', 'client_blue', 5, 'Cambió todo el cableado de la cocina con mucha seguridad y orden.'),
-    ('sofia', 'Raúl V.', 'client_alt', 4, 'Puntual, resolutiva y con precios muy justos.'),
-    ('mateo', 'Héctor D.', 'client_alt', 5, 'Restauró la puerta principal de madera y quedó como nueva.'),
-    ('lucia', 'Sofía B.', 'client_blue', 5, 'Instaló lámparas LED y revisó el centro de carga en una tarde.')
-) as v(worker_id, author, client_avatar, rating, text)
-where not exists (select 1 from public.reviews limit 1);

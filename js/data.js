@@ -5,6 +5,68 @@
 const STORAGE_KEY = 'cham_personas_confiables_state_v3';
 const WORKER_MEDIA_BUCKET = 'worker-media';
 
+const WEEK_DAYS = [
+  { idx: 0, pill: 'L', short: 'Lun' },
+  { idx: 1, pill: 'M', short: 'Mar' },
+  { idx: 2, pill: 'Mi', short: 'Mié' },
+  { idx: 3, pill: 'J', short: 'Jue' },
+  { idx: 4, pill: 'V', short: 'Vie' },
+  { idx: 5, pill: 'S', short: 'Sáb' },
+  { idx: 6, pill: 'D', short: 'Dom' }
+];
+
+function formatSelectedDaysLabel(days) {
+  if (!Array.isArray(days) || days.length === 0) return '';
+  const sorted = [...new Set(days.map(Number).filter(n => n >= 0 && n <= 6))].sort((a, b) => a - b);
+  if (sorted.length === 0) return '';
+  if (sorted.length === 7) return 'Todos los días';
+
+  const groups = [];
+  let start = sorted[0];
+  let prev = sorted[0];
+
+  for (let i = 1; i <= sorted.length; i++) {
+    const curr = sorted[i];
+    if (curr === prev + 1) {
+      prev = curr;
+    } else {
+      if (prev - start >= 2) {
+        groups.push(`${WEEK_DAYS[start].short} – ${WEEK_DAYS[prev].short}`);
+      } else if (prev - start === 1) {
+        groups.push(WEEK_DAYS[start].short, WEEK_DAYS[prev].short);
+      } else {
+        groups.push(WEEK_DAYS[start].short);
+      }
+      start = curr;
+      prev = curr;
+    }
+  }
+  return groups.join(', ');
+}
+
+function formatWorkerAvailability(scheduleMode, availableDays, workStartTime, workEndTime) {
+  if (scheduleMode === '24_7') {
+    return 'Disponible 24/7';
+  }
+
+  const daysText = formatSelectedDaysLabel(availableDays);
+
+  if (scheduleMode === 'appointment') {
+    return daysText ? `${daysText} · Solo por cita` : 'Solo por cita';
+  }
+
+  const start = typeof workStartTime === 'string' ? workStartTime.slice(0, 5) : '';
+  const end = typeof workEndTime === 'string' ? workEndTime.slice(0, 5) : '';
+
+  let hoursText = '';
+  if (start && end) hoursText = `${start} a ${end}`;
+  else if (start) hoursText = `Desde ${start}`;
+  else if (end) hoursText = `Hasta ${end}`;
+
+  if (daysText && hoursText) return `${daysText} · ${hoursText}`;
+  return daysText || hoursText || '';
+}
+
 const CATEGORIES = [
   {
     id: 'carpinteria',
@@ -132,17 +194,21 @@ const INITIAL_DATA = {
     {
       id: 'elena',
       name: 'Elena Vargas',
-      nickname: '',
+      nickname: 'Maestra Elena',
       trade: 'Carpintera y Maestra de taller',
-      zone: 'Zona Centro',
+      zone: 'Roma Norte, Ciudad de México',
       category: 'carpinteria',
-      bio: 'Especialista en muebles a la medida, libreros, restauración de madera y acabados finos para el hogar.',
-      availability: 'Lun – Sáb · 9:00 a 18:00',
+      bio: 'Me dedico a la carpintería y a hacer muebles a la medida, libreros, restauración de madera y acabados finos para el hogar. Cuido cada detalle para que quede justo como lo imaginas.',
+      scheduleMode: 'appointment',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '',
+      workEndTime: '',
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
-      lat: null,
-      lng: null,
+      lat: 19.4194,
+      lng: -99.1620,
+      serviceRadiusKm: 8,
       rating: 4.5,
       reviewCount: 2,
       avatar: 'elena',
@@ -167,17 +233,21 @@ const INITIAL_DATA = {
     {
       id: 'maria',
       name: 'María Martínez',
-      nickname: '',
+      nickname: 'Doña Mary',
       trade: 'Plomera',
-      zone: 'Zona Sur',
+      zone: 'Tlalpan Centro, Ciudad de México',
       category: 'plomeria',
-      bio: 'Detección y reparación de fugas, instalación de calentadores solares, baños y mantenimiento hidráulico residencial.',
-      availability: 'Lun – Dom · Urgencias disponibles',
+      bio: 'Me dedico a la plomería residencial: detecto y reparo fugas, instalo calentadores solares, baños y hago mantenimiento hidráulico. También atiendo urgencias con trato directo y honesto.',
+      scheduleMode: '24_7',
+      availableDays: [],
+      workStartTime: '',
+      workEndTime: '',
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
-      lat: null,
-      lng: null,
+      lat: 19.2886,
+      lng: -99.1674,
+      serviceRadiusKm: 12,
       rating: 4.3,
       reviewCount: 3,
       avatar: 'maria',
@@ -209,17 +279,21 @@ const INITIAL_DATA = {
     {
       id: 'rosa',
       name: 'Rosa Morales',
-      nickname: '',
+      nickname: 'Rosita',
       trade: 'Albañilería y mantenimiento',
-      zone: 'Zona Norte',
+      zone: 'Azcapotzalco, Ciudad de México',
       category: 'albanileria',
-      bio: 'Resane de muros, impermeabilización, reparación de humedad y acabados de albañilería limpia y ordenada.',
-      availability: 'Lun – Sáb · 8:00 a 17:00',
+      bio: 'Me dedico a la albañilería y mantenimiento del hogar: hago resanes de muros, impermeabilización, reparación de humedad y acabados limpios. Siempre dejo el espacio ordenado al terminar.',
+      scheduleMode: 'custom',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '08:00',
+      workEndTime: '17:00',
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
-      lat: null,
-      lng: null,
+      lat: 19.4869,
+      lng: -99.1856,
+      serviceRadiusKm: 10,
       rating: 5.0,
       reviewCount: 2,
       avatar: 'rosa',
@@ -244,17 +318,21 @@ const INITIAL_DATA = {
     {
       id: 'sofia',
       name: 'Sofía Herrera',
-      nickname: '',
+      nickname: 'Sofi',
       trade: 'Electricista e Instalaciones',
-      zone: 'Zona Poniente',
+      zone: 'Santa María la Ribera, Ciudad de México',
       category: 'electricidad',
-      bio: 'Instalaciones eléctricas seguras, revisión de centros de carga, cableado residencial e iluminación LED.',
-      availability: 'Lun – Sáb · 9:00 a 19:00',
+      bio: 'Me dedico a las instalaciones eléctricas seguras en casa: reviso centros de carga, cambio cableado e instalo iluminación LED. Trabajo con orden, claridad y cuidando la seguridad de tu familia.',
+      scheduleMode: 'custom',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '09:00',
+      workEndTime: '19:00',
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
-      lat: null,
-      lng: null,
+      lat: 19.4494,
+      lng: -99.1566,
+      serviceRadiusKm: 8,
       rating: 4.5,
       reviewCount: 2,
       avatar: 'sofia',
@@ -279,17 +357,21 @@ const INITIAL_DATA = {
     {
       id: 'mateo',
       name: 'Mateo Cruz',
-      nickname: '',
+      nickname: 'Don Mateo',
       trade: 'Carpintero de puertas',
-      zone: 'Zona Oriente',
+      zone: 'Iztacalco, Ciudad de México',
       category: 'carpinteria',
-      bio: 'Fabricación, ajuste y restauración de puertas de madera, marcos y cerraduras.',
-      availability: 'Lun – Vie · 9:00 a 18:00',
+      bio: 'Me dedico a fabricar, ajustar y restaurar puertas de madera, marcos y cerraduras. Busco que cada trabajo quede firme, bien nivelado y duradero.',
+      scheduleMode: 'appointment',
+      availableDays: [],
+      workStartTime: '',
+      workEndTime: '',
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
-      lat: null,
-      lng: null,
+      lat: 19.3955,
+      lng: -99.0977,
+      serviceRadiusKm: 10,
       rating: 5.0,
       reviewCount: 1,
       avatar: 'mateo',
@@ -309,15 +391,19 @@ const INITIAL_DATA = {
       name: 'Lucía Paredes',
       nickname: '',
       trade: 'Técnica Electricista',
-      zone: 'Zona Centro',
+      zone: 'Juárez, Ciudad de México',
       category: 'electricidad',
-      bio: 'Mantenimiento eléctrico preventivo, cambio de contactos, lámparas y solución de cortocircuitos.',
-      availability: 'Lun – Sáb · 10:00 a 19:00',
+      bio: 'Me dedico al mantenimiento eléctrico preventivo y reparaciones en casa: cambio contactos, instalo lámparas y resuelvo cortocircuitos de forma rápida y segura.',
+      scheduleMode: 'custom',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '10:00',
+      workEndTime: '19:00',
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
-      lat: null,
-      lng: null,
+      lat: 19.4270,
+      lng: -99.1610,
+      serviceRadiusKm: 6,
       rating: 5.0,
       reviewCount: 1,
       avatar: 'lucia',
@@ -337,16 +423,19 @@ const INITIAL_DATA = {
       name: 'Javier Ramírez',
       nickname: 'Don Javi',
       trade: 'Pintor e Impermeabilizante',
-      zone: 'Colonia Narvarte',
+      zone: 'Narvarte, Ciudad de México',
       category: 'pintura',
-      bio: 'Pintura interior y exterior, acabados en pasta, resanes finos e impermeabilización garantizada sin manchar muebles.',
-      availability: 'Lun – Sáb · 8:30 a 18:00',
+      bio: 'Me dedico a la pintura interior y exterior, acabados en pasta, resanes finos e impermeabilización garantizada. Siempre protejo tus muebles y pisos para dejar todo limpio.',
+      scheduleMode: 'custom',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '08:30',
+      workEndTime: '18:00',
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
       lat: 19.3948,
       lng: -99.1528,
-      serviceRadiusKm: 5,
+      serviceRadiusKm: 10,
       rating: 4.7,
       reviewCount: 3,
       avatar: 'javier',
@@ -380,10 +469,13 @@ const INITIAL_DATA = {
       name: 'Carmen Delgado',
       nickname: 'Carmi',
       trade: 'Jardinera y Paisajismo',
-      zone: 'Coyoacán',
+      zone: 'Coyoacán, Ciudad de México',
       category: 'jardineria',
-      bio: 'Diseño y cuidado de jardines, poda profesional, huertos en casa, riego por goteo y recuperación de plantas.',
-      availability: 'Mar – Dom · 8:00 a 16:00',
+      bio: 'Me dedico al diseño y cuidado de jardines, poda profesional, huertos en casa, riego por goteo y recuperación de plantas. Me encanta ayudar a que tus espacios verdes vuelvan a tomar vida.',
+      scheduleMode: 'custom',
+      availableDays: [1, 2, 3, 4, 5, 6],
+      workStartTime: '08:00',
+      workEndTime: '16:00',
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
@@ -416,16 +508,19 @@ const INITIAL_DATA = {
       name: 'Héctor Soto',
       nickname: 'El Maestro Soto',
       trade: 'Herrero y Cerrajero',
-      zone: 'Zona Norte',
+      zone: 'Lindavista, Ciudad de México',
       category: 'herreria',
-      bio: 'Fabricación y reparación de portones, protecciones, soldadura eléctrica y cambio de chapas de alta seguridad.',
-      availability: 'Lun – Sáb · 9:00 a 19:00',
+      bio: 'Me dedico a la herrería y cerrajería: fabrico y reparo portones, protecciones, soldadura eléctrica y cambio chapas de alta seguridad. Trabajo con materiales sólidos para tu tranquilidad.',
+      scheduleMode: 'custom',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '09:00',
+      workEndTime: '19:00',
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
-      lat: 19.482,
-      lng: -99.126,
-      serviceRadiusKm: 5,
+      lat: 19.4892,
+      lng: -99.1317,
+      serviceRadiusKm: 15,
       rating: 4.5,
       reviewCount: 2,
       avatar: 'hector',
@@ -452,16 +547,19 @@ const INITIAL_DATA = {
       name: 'Diana Ortiz',
       nickname: 'Didi',
       trade: 'Plomera y Gas',
-      zone: 'Colonia Del Valle',
+      zone: 'Del Valle, Ciudad de México',
       category: 'plomeria',
-      bio: 'Instalación de estufas, boilers de paso, líneas de gas certificadas, llaves mezcladoras y mantenimiento preventivo.',
-      availability: 'Lun – Sáb · 9:00 a 18:30',
+      bio: 'Me dedico a la plomería y líneas de gas: instalo estufas, boilers de paso, llaves mezcladoras y hago mantenimiento preventivo. Te explico siempre con calma qué necesita tu instalación.',
+      scheduleMode: 'custom',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '09:00',
+      workEndTime: '18:30',
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
       lat: 19.3834,
       lng: -99.1672,
-      serviceRadiusKm: 5,
+      serviceRadiusKm: 8,
       rating: 4.7,
       reviewCount: 3,
       avatar: 'diana',
@@ -555,6 +653,11 @@ function normalizeSupabaseWorker(row) {
     ? Number((sortedReviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / reviewCount).toFixed(1))
     : 0;
 
+  const scheduleMode = row.schedule_mode || null;
+  const availableDays = Array.isArray(row.available_days) ? row.available_days.map(Number) : [];
+  const workStartTime = typeof row.work_start_time === 'string' ? row.work_start_time.slice(0, 5) : '';
+  const workEndTime = typeof row.work_end_time === 'string' ? row.work_end_time.slice(0, 5) : '';
+
   return {
     id: row.id,
     name: row.name,
@@ -563,7 +666,10 @@ function normalizeSupabaseWorker(row) {
     zone: row.zone || '',
     category: row.category,
     bio: row.bio || '',
-    availability: row.availability || '',
+    scheduleMode,
+    availableDays,
+    workStartTime,
+    workEndTime,
     whatsapp: row.whatsapp || '',
     photoUrl: row.photo_url || '',
     galleryUrls: Array.isArray(row.gallery_urls) ? row.gallery_urls.filter(Boolean) : [],
@@ -591,7 +697,7 @@ async function fetchWorkersFromSupabase() {
 
   const { data, error } = await client
     .from('workers')
-    .select('id, name, nickname, trade, zone, category, avatar, whatsapp, bio, availability, photo_url, gallery_urls, lat, lng, service_radius_km, featured, created_at, reviews(id, author, client_avatar, rating, text, created_at)')
+    .select('id, name, nickname, trade, zone, category, avatar, whatsapp, bio, schedule_mode, available_days, work_start_time, work_end_time, photo_url, gallery_urls, lat, lng, service_radius_km, featured, created_at, reviews(id, author, client_avatar, rating, text, created_at)')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -606,12 +712,23 @@ async function uploadWorkerImageToSupabase(file, folder = 'profiles') {
   const client = getSupabaseClient();
   if (!client || !file) return null;
 
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error('La imagen supera el límite de 5 MB');
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error('La imagen supera el límite de 10 MB');
   }
 
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const safeExt = ['jpg', 'jpeg', 'png', 'webp'].includes(ext) ? ext : 'jpg';
+  const mimeByExt = {
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    heic: 'image/heic',
+    heif: 'image/heif',
+    avif: 'image/avif',
+    gif: 'image/gif'
+  };
+  const safeExt = Object.prototype.hasOwnProperty.call(mimeByExt, ext) ? ext : 'jpg';
+  const contentType = file.type && file.type.startsWith('image/') ? file.type : mimeByExt[safeExt];
   const filePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
 
   const { error: uploadError } = await client.storage
@@ -619,7 +736,7 @@ async function uploadWorkerImageToSupabase(file, folder = 'profiles') {
     .upload(filePath, file, {
       cacheControl: '3600',
       upsert: false,
-      contentType: file.type || 'image/jpeg'
+      contentType
     });
 
   if (uploadError) {
@@ -635,23 +752,34 @@ async function createWorkerInSupabase(worker) {
   const client = getSupabaseClient();
   if (!client) return { savedToCloud: false };
 
+  const hasCoords = typeof worker.lat === 'number' && typeof worker.lng === 'number';
+  const cleanDays = Array.isArray(worker.availableDays) && worker.availableDays.length > 0
+    ? worker.availableDays
+    : null;
+
+  const radiusToSave = worker.serviceRadiusKm === 0
+    ? 0
+    : ((hasCoords && typeof worker.serviceRadiusKm === 'number' && worker.serviceRadiusKm > 0) ? worker.serviceRadiusKm : null);
+
   const { error: workerError } = await client.from('workers').insert({
     id: worker.id,
     name: worker.name,
     nickname: worker.nickname || null,
     trade: worker.trade,
-    zone: worker.zone || 'Tu comunidad',
+    zone: worker.zone || null,
     category: worker.category,
     avatar: worker.avatar,
     whatsapp: worker.whatsapp || null,
     bio: worker.bio || null,
-    availability: worker.availability || null,
-    free_quote: false,
+    schedule_mode: worker.scheduleMode || null,
+    available_days: cleanDays,
+    work_start_time: worker.workStartTime || null,
+    work_end_time: worker.workEndTime || null,
     photo_url: worker.photoUrl || null,
     gallery_urls: [],
-    lat: typeof worker.lat === 'number' ? worker.lat : null,
-    lng: typeof worker.lng === 'number' ? worker.lng : null,
-    service_radius_km: typeof worker.serviceRadiusKm === 'number' ? worker.serviceRadiusKm : null,
+    lat: hasCoords ? worker.lat : null,
+    lng: hasCoords ? worker.lng : null,
+    service_radius_km: radiusToSave,
     featured: true
   });
 

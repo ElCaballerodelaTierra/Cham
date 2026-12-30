@@ -31,8 +31,129 @@ const state = {
   regLat: null,
   regLng: null,
   regZoneLabel: '',
-  regRadiusKm: 5
+  regRadiusKm: 5,
+  regNoTravel: false,
+  regPhoneCountry: 'MX',
+  regPhoneCountryManual: false
 };
+
+const PHONE_COUNTRIES = [
+  { iso: 'MX', flag: '🇲🇽', name: 'México', dial: '52', groups: [2, 4, 4], minDigits: 10, maxDigits: 10, placeholder: '55 1234 5678', maskHint: 'XX XXXX XXXX' },
+  { iso: 'US', flag: '🇺🇸', name: 'Estados Unidos', dial: '1', groups: [3, 3, 4], minDigits: 10, maxDigits: 10, placeholder: '555 234 5678', maskHint: 'XXX XXX XXXX' },
+  { iso: 'CA', flag: '🇨🇦', name: 'Canadá', dial: '1', groups: [3, 3, 4], minDigits: 10, maxDigits: 10, placeholder: '416 234 5678', maskHint: 'XXX XXX XXXX' },
+  { iso: 'CO', flag: '🇨🇴', name: 'Colombia', dial: '57', groups: [3, 3, 4], minDigits: 10, maxDigits: 10, placeholder: '310 234 5678', maskHint: 'XXX XXX XXXX' },
+  { iso: 'ES', flag: '🇪🇸', name: 'España', dial: '34', groups: [3, 3, 3], minDigits: 9, maxDigits: 9, placeholder: '612 345 678', maskHint: 'XXX XXX XXX' },
+  { iso: 'AR', flag: '🇦🇷', name: 'Argentina', dial: '54', groups: [2, 4, 4], minDigits: 10, maxDigits: 10, placeholder: '11 2345 6789', maskHint: 'XX XXXX XXXX' },
+  { iso: 'PE', flag: '🇵🇪', name: 'Perú', dial: '51', groups: [3, 3, 3], minDigits: 9, maxDigits: 9, placeholder: '912 345 678', maskHint: 'XXX XXX XXX' },
+  { iso: 'CL', flag: '🇨🇱', name: 'Chile', dial: '56', groups: [1, 4, 4], minDigits: 9, maxDigits: 9, placeholder: '9 1234 5678', maskHint: 'X XXXX XXXX' },
+  { iso: 'GT', flag: '🇬🇹', name: 'Guatemala', dial: '502', groups: [4, 4], minDigits: 8, maxDigits: 8, placeholder: '5123 4567', maskHint: 'XXXX XXXX' },
+  { iso: 'EC', flag: '🇪🇨', name: 'Ecuador', dial: '593', groups: [2, 3, 4], minDigits: 9, maxDigits: 9, placeholder: '99 123 4567', maskHint: 'XX XXX XXXX' },
+  { iso: 'VE', flag: '🇻🇪', name: 'Venezuela', dial: '58', groups: [3, 3, 4], minDigits: 10, maxDigits: 10, placeholder: '412 234 5678', maskHint: 'XXX XXX XXXX' },
+  { iso: 'CR', flag: '🇨🇷', name: 'Costa Rica', dial: '506', groups: [4, 4], minDigits: 8, maxDigits: 8, placeholder: '8123 4567', maskHint: 'XXXX XXXX' },
+  { iso: 'SV', flag: '🇸🇻', name: 'El Salvador', dial: '503', groups: [4, 4], minDigits: 8, maxDigits: 8, placeholder: '7123 4567', maskHint: 'XXXX XXXX' },
+  { iso: 'HN', flag: '🇭🇳', name: 'Honduras', dial: '504', groups: [4, 4], minDigits: 8, maxDigits: 8, placeholder: '9123 4567', maskHint: 'XXXX XXXX' },
+  { iso: 'PA', flag: '🇵🇦', name: 'Panamá', dial: '507', groups: [4, 4], minDigits: 8, maxDigits: 8, placeholder: '6123 4567', maskHint: 'XXXX XXXX' },
+  { iso: 'DO', flag: '🇩🇴', name: 'Rep. Dominicana', dial: '1', groups: [3, 3, 4], minDigits: 10, maxDigits: 10, placeholder: '809 234 5678', maskHint: 'XXX XXX XXXX' },
+  { iso: 'BO', flag: '🇧🇴', name: 'Bolivia', dial: '591', groups: [1, 3, 4], minDigits: 8, maxDigits: 8, placeholder: '7 123 4567', maskHint: 'X XXX XXXX' },
+  { iso: 'PY', flag: '🇵🇾', name: 'Paraguay', dial: '595', groups: [3, 3, 3], minDigits: 9, maxDigits: 9, placeholder: '981 234 567', maskHint: 'XXX XXX XXX' },
+  { iso: 'UY', flag: '🇺🇾', name: 'Uruguay', dial: '598', groups: [2, 3, 3], minDigits: 8, maxDigits: 8, placeholder: '94 123 456', maskHint: 'XX XXX XXX' },
+  { iso: 'BR', flag: '🇧🇷', name: 'Brasil', dial: '55', groups: [2, 5, 4], minDigits: 10, maxDigits: 11, placeholder: '11 91234 5678', maskHint: 'XX XXXXX XXXX' },
+  { iso: 'GB', flag: '🇬🇧', name: 'Reino Unido', dial: '44', groups: [4, 6], minDigits: 10, maxDigits: 10, placeholder: '7700 900123', maskHint: 'XXXX XXXXXX' }
+];
+
+function getPhoneCountry(iso) {
+  return PHONE_COUNTRIES.find(c => c.iso === iso) || PHONE_COUNTRIES[0];
+}
+
+function detectUserCountryIso() {
+  const tzToCountry = [
+    [/Mexico|Monterrey|Guadalajara|Tijuana|Cancun|Merida|Mazatlan|Chihuahua|Hermosillo|Bahia_Banderas|Matamoros|Ojinaga|Ciudad_Juarez/i, 'MX'],
+    [/New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Indianapolis|Anchorage|Honolulu|Boise|Kentucky|Indiana/i, 'US'],
+    [/Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Montreal|Regina|St_Johns/i, 'CA'],
+    [/Bogota/i, 'CO'],
+    [/Madrid|Canary|Ceuta/i, 'ES'],
+    [/Argentina|Buenos_Aires|Cordoba|Mendoza/i, 'AR'],
+    [/Lima/i, 'PE'],
+    [/Santiago/i, 'CL'],
+    [/Guatemala/i, 'GT'],
+    [/Guayaquil/i, 'EC'],
+    [/Caracas/i, 'VE'],
+    [/Costa_Rica/i, 'CR'],
+    [/El_Salvador/i, 'SV'],
+    [/Tegucigalpa/i, 'HN'],
+    [/Panama/i, 'PA'],
+    [/Santo_Domingo/i, 'DO'],
+    [/La_Paz/i, 'BO'],
+    [/Asuncion/i, 'PY'],
+    [/Montevideo/i, 'UY'],
+    [/Sao_Paulo|Fortaleza|Recife|Manaus|Belem|Bahia/i, 'BR'],
+    [/London/i, 'GB']
+  ];
+
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    for (const [pattern, iso] of tzToCountry) {
+      if (pattern.test(tz)) return iso;
+    }
+  } catch {
+    // Ignorar si Intl no está disponible
+  }
+
+  const langs = Array.isArray(navigator.languages) && navigator.languages.length
+    ? navigator.languages
+    : [navigator.language || ''];
+  for (const lang of langs) {
+    const parts = String(lang).split(/[-_]/);
+    if (parts.length >= 2) {
+      const region = parts[1].toUpperCase();
+      if (PHONE_COUNTRIES.some(c => c.iso === region)) return region;
+    }
+  }
+
+  return 'MX';
+}
+
+function formatNationalPhone(rawDigits, country) {
+  const digits = String(rawDigits || '').replace(/\D/g, '').slice(0, country.maxDigits);
+  const chunks = [];
+  let cursor = 0;
+  for (const size of country.groups) {
+    if (cursor >= digits.length) break;
+    chunks.push(digits.slice(cursor, cursor + size));
+    cursor += size;
+  }
+  if (cursor < digits.length) {
+    chunks.push(digits.slice(cursor));
+  }
+  return chunks.join(' ');
+}
+
+function getFormattedMaxLength(country) {
+  return country.maxDigits + Math.max(0, country.groups.length - 1);
+}
+
+function sanitizePersonNameInput(input, maxLen = 60) {
+  if (!input) return;
+  const cleaned = input.value
+    .replace(/[^\p{L}\s'.-]/gu, '')
+    .replace(/\s{2,}/g, ' ')
+    .slice(0, maxLen);
+  if (input.value !== cleaned) {
+    input.value = cleaned;
+  }
+}
+
+function sanitizeCustomTradeInput(input) {
+  if (!input) return;
+  const cleaned = input.value
+    .replace(/[^\p{L}\s&/-]/gu, '')
+    .replace(/\s{2,}/g, ' ')
+    .slice(0, 40);
+  if (input.value !== cleaned) {
+    input.value = cleaned;
+  }
+  updateCustomTradeLabel(cleaned);
+}
 
 const BASE_TITLE = 'Cham - Personas confiables';
 const THEME_STORAGE_KEY = 'oficios_theme';
@@ -99,19 +220,23 @@ function slugify(text) {
     .slice(0, 36) || 'perfil';
 }
 
-function normalizeWhatsAppDigits(raw) {
+function normalizeWhatsAppDigits(raw, countryIso = state.regPhoneCountry) {
   const digits = String(raw || '').replace(/\D/g, '');
   if (!digits) return '';
-  if (digits.length === 10) return `52${digits}`;
-  return digits;
+  const country = getPhoneCountry(countryIso);
+  if (digits.length === country.maxDigits || (digits.length >= country.minDigits && digits.length <= country.maxDigits)) {
+    return `${country.dial}${digits}`;
+  }
+  return digits.slice(0, 15);
 }
 
 function getWhatsAppContactUrl(worker, customText) {
-  const digits = normalizeWhatsAppDigits(worker.whatsapp);
+  const digits = String(worker.whatsapp || '').replace(/\D/g, '');
   if (!digits) return '';
+  const fullDigits = digits.length === 10 ? `52${digits}` : digits;
   const displayName = worker.nickname ? `${worker.name} (${worker.nickname})` : worker.name;
   const message = customText || `Hola ${displayName}, vi tu perfil en Cham (${worker.trade}) y me gustaría contactarte para un trabajo.`;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${fullDigits}?text=${encodeURIComponent(message)}`;
 }
 
 function getPublicProfileUrl(workerId) {
@@ -683,13 +808,11 @@ function initProfileMap(lat, lng, serviceRadiusKm = null) {
   if (!el || typeof window.L === 'undefined') return;
 
   destroyProfileMap();
-  const radiusMeters = (typeof serviceRadiusKm === 'number' && serviceRadiusKm > 0)
-    ? serviceRadiusKm * 1000
-    : 1000;
+  const isFixedLocation = serviceRadiusKm === 0;
 
   profileMap = L.map(el, {
     center: [lat, lng],
-    zoom: 13,
+    zoom: isFixedLocation ? 15 : 13,
     zoomControl: false,
     dragging: false,
     scrollWheelZoom: false
@@ -699,6 +822,15 @@ function initProfileMap(lat, lng, serviceRadiusKm = null) {
     attribution: '&copy; OpenStreetMap',
     maxZoom: 18
   }).addTo(profileMap);
+
+  if (isFixedLocation) {
+    L.marker([lat, lng]).addTo(profileMap);
+    return;
+  }
+
+  const radiusMeters = (typeof serviceRadiusKm === 'number' && serviceRadiusKm > 0)
+    ? serviceRadiusKm * 1000
+    : 1000;
 
   const circle = L.circle([lat, lng], {
     radius: radiusMeters,
@@ -727,6 +859,12 @@ function renderProfileView() {
   const whatsappUrl = getWhatsAppContactUrl(worker);
   const gallery = (worker.galleryUrls || []).map(safeImageUrl).filter(Boolean);
   const hasCoords = typeof worker.lat === 'number' && typeof worker.lng === 'number';
+  const scheduleLabel = formatWorkerAvailability(
+    worker.scheduleMode,
+    worker.availableDays,
+    worker.workStartTime,
+    worker.workEndTime
+  );
 
   return `
     <div class="w-full max-w-[1200px] mx-auto px-5 md:px-8 lg:px-10 pt-5 lg:pt-8 pb-12 view-enter">
@@ -773,23 +911,23 @@ function renderProfileView() {
             ${escapeHtml(worker.trade)}
           </p>
 
-          ${(worker.zone || worker.availability || worker.serviceRadiusKm) ? `
+          ${(worker.zone || scheduleLabel || typeof worker.serviceRadiusKm === 'number') ? `
             <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
               ${worker.zone ? `
                 <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-surface dark:bg-brand-d-elevated border border-purple-200/60 dark:border-brand-d-border text-xs font-semibold text-brand-dark dark:text-brand-d-text">
-                  <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-d-primary" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
-                  ${escapeHtml(worker.zone)}${worker.serviceRadiusKm ? ` · hasta ${worker.serviceRadiusKm} km` : ''}
+                  <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-d-primary shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                  ${escapeHtml(worker.zone)}${worker.serviceRadiusKm === 0 ? ' · Solo en su ubicación' : (worker.serviceRadiusKm > 0 ? ` · hasta ${worker.serviceRadiusKm} km` : '')}
                 </span>
-              ` : (worker.serviceRadiusKm ? `
+              ` : (typeof worker.serviceRadiusKm === 'number' ? `
                 <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-surface dark:bg-brand-d-elevated border border-purple-200/60 dark:border-brand-d-border text-xs font-semibold text-brand-dark dark:text-brand-d-text">
-                  <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-d-primary" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
-                  Cobertura de ${worker.serviceRadiusKm} km
+                  <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-d-primary shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                  ${worker.serviceRadiusKm === 0 ? 'Atiende solo en su ubicación' : `Cobertura de ${worker.serviceRadiusKm} km`}
                 </span>
               ` : '')}
-              ${worker.availability ? `
+              ${scheduleLabel ? `
                 <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-surface dark:bg-brand-d-elevated border border-purple-200/60 dark:border-brand-d-border text-xs font-semibold text-brand-dark dark:text-brand-d-text">
-                  <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-d-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-                  ${escapeHtml(worker.availability)}
+                  <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-d-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                  ${escapeHtml(scheduleLabel)}
                 </span>
               ` : ''}
             </div>
@@ -832,7 +970,7 @@ function renderProfileView() {
         <div class="lg:col-span-7 space-y-7">
           ${worker.bio ? `
             <section class="p-5 rounded-3xl bg-brand-surface/50 dark:bg-brand-d-surface border border-purple-100/80 dark:border-brand-d-border">
-              <h2 class="text-sm font-bold text-brand-dark dark:text-brand-d-text mb-2">Acerca de su trabajo</h2>
+              <h2 class="text-sm font-bold text-brand-dark dark:text-brand-d-text mb-2">Acerca de mi trabajo</h2>
               <p class="text-sm text-brand-dark/80 dark:text-brand-d-muted leading-relaxed">
                 ${escapeHtml(worker.bio)}
               </p>
@@ -842,22 +980,25 @@ function renderProfileView() {
           ${hasCoords ? `
             <section>
               <div class="flex items-center justify-between gap-2 mb-2.5">
-                <div class="flex items-center gap-2">
-                  <h2 class="text-sm font-bold text-brand-dark dark:text-brand-d-text">Ubicación de trabajo</h2>
-                  ${worker.serviceRadiusKm ? `
-                    <span class="px-2.5 py-0.5 rounded-full bg-brand-accent dark:bg-brand-d-accent text-[11px] font-bold text-brand-primary dark:text-brand-d-primary">
-                      Radio ${worker.serviceRadiusKm} km
-                    </span>
-                  ` : ''}
-                </div>
-                <a href="https://www.google.com/maps?q=${worker.lat},${worker.lng}" target="_blank" rel="noopener noreferrer"
-                  class="text-xs font-semibold text-brand-primary dark:text-brand-d-primary hover:underline shrink-0">
-                  Abrir en Google Maps
-                </a>
+                <h2 class="text-sm font-bold text-brand-dark dark:text-brand-d-text whitespace-nowrap">Ubicación de trabajo</h2>
+                ${typeof worker.serviceRadiusKm === 'number' ? `
+                  <span class="px-3 py-1 rounded-full bg-brand-accent dark:bg-brand-d-accent text-xs font-bold text-brand-primary dark:text-brand-d-primary whitespace-nowrap shrink-0">
+                    ${worker.serviceRadiusKm === 0 ? 'Solo en su ubicación' : `Radio ${worker.serviceRadiusKm} km`}
+                  </span>
+                ` : ''}
               </div>
               <div class="rounded-2xl border border-purple-100 dark:border-brand-d-border overflow-hidden">
                 <div id="profile-map" class="cham-profile-map"></div>
               </div>
+              <a href="https://www.google.com/maps?q=${worker.lat},${worker.lng}" target="_blank" rel="noopener noreferrer"
+                class="mt-2.5 w-full py-2.5 px-4 rounded-full bg-brand-surface dark:bg-brand-d-elevated border border-purple-200/80 dark:border-brand-d-border text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent dark:hover:bg-brand-d-accent active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                  <polyline points="15 3 21 3 21 9"/>
+                  <line x1="10" y1="14" x2="21" y2="3"/>
+                </svg>
+                Abrir en Google Maps
+              </a>
             </section>
           ` : ''}
 
@@ -1199,20 +1340,97 @@ async function submitNewReview(e) {
 function openRegisterModal() {
   document.getElementById('register-modal').classList.remove('hidden');
   renderRegisterTradePicker();
+  initRegisterPhoneControls();
   initRegisterScheduleControls();
   renderRegisterRadiusControls();
   setTimeout(() => initRegisterMap(), 120);
 }
 
-const WEEK_DAYS = [
-  { idx: 0, pill: 'L', short: 'Lun' },
-  { idx: 1, pill: 'M', short: 'Mar' },
-  { idx: 2, pill: 'Mi', short: 'Mié' },
-  { idx: 3, pill: 'J', short: 'Jue' },
-  { idx: 4, pill: 'V', short: 'Vie' },
-  { idx: 5, pill: 'S', short: 'Sáb' },
-  { idx: 6, pill: 'D', short: 'Dom' }
-];
+function initRegisterPhoneControls() {
+  const select = document.getElementById('reg-whatsapp-country');
+  if (!select) return;
+
+  if (!state.regPhoneCountryManual) {
+    state.regPhoneCountry = detectUserCountryIso();
+  }
+
+  if (select.options.length === 0) {
+    select.innerHTML = PHONE_COUNTRIES.map(c =>
+      `<option value="${c.iso}">${c.flag} ${c.name} (+${c.dial})</option>`
+    ).join('');
+  }
+
+  select.value = state.regPhoneCountry;
+  syncRegisterPhoneCountryUI(false);
+}
+
+function syncRegisterPhoneCountryUI(reformatExisting = true) {
+  const country = getPhoneCountry(state.regPhoneCountry);
+  const select = document.getElementById('reg-whatsapp-country');
+  const badge = document.getElementById('reg-whatsapp-country-badge');
+  const input = document.getElementById('reg-whatsapp');
+
+  if (select && select.value !== country.iso) {
+    select.value = country.iso;
+  }
+  if (badge) {
+    badge.innerHTML = `
+      <span class="text-base leading-none">${country.flag}</span>
+      <span>+${country.dial}</span>
+      <svg class="w-3.5 h-3.5 text-brand-primary/80 dark:text-brand-d-primary/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    `;
+  }
+  if (input) {
+    input.placeholder = country.placeholder;
+    input.maxLength = getFormattedMaxLength(country);
+    if (reformatExisting && input.value) {
+      input.value = formatNationalPhone(input.value, country);
+    }
+  }
+}
+
+function onRegisterCountryChange(iso) {
+  state.regPhoneCountry = getPhoneCountry(iso).iso;
+  state.regPhoneCountryManual = true;
+  syncRegisterPhoneCountryUI(true);
+  document.getElementById('reg-whatsapp')?.focus();
+}
+
+function onRegisterWhatsAppInput(input) {
+  if (!input) return;
+  const raw = input.value;
+  let digits = raw.replace(/\D/g, '');
+
+  // Si la persona pegó un número con prefijo internacional (+52, +1, +34, etc.), detectar el país automáticamente
+  if (raw.trim().startsWith('+') && digits.length > 6) {
+    const sortedByDialLen = [...PHONE_COUNTRIES].sort((a, b) => b.dial.length - a.dial.length);
+    const matched = sortedByDialLen.find(c => digits.startsWith(c.dial) && (digits.length - c.dial.length) >= c.minDigits - 1);
+    if (matched) {
+      state.regPhoneCountry = matched.iso;
+      state.regPhoneCountryManual = true;
+      digits = digits.slice(matched.dial.length);
+      syncRegisterPhoneCountryUI(false);
+    }
+  }
+
+  const country = getPhoneCountry(state.regPhoneCountry);
+  // Si pegó el código del país actual delante de un número completo (ej. 525512345678), quitar el prefijo duplicado
+  if (digits.length === country.dial.length + country.maxDigits && digits.startsWith(country.dial)) {
+    digits = digits.slice(country.dial.length);
+  }
+
+  input.value = formatNationalPhone(digits, country);
+}
+
+function maybeSyncPhoneCountryFromMap(countryCode) {
+  if (state.regPhoneCountryManual || !countryCode) return;
+  const iso = String(countryCode).toUpperCase();
+  if (!PHONE_COUNTRIES.some(c => c.iso === iso)) return;
+  const input = document.getElementById('reg-whatsapp');
+  if (input && input.value.replace(/\D/g, '').length > 0) return;
+  state.regPhoneCountry = iso;
+  syncRegisterPhoneCountryUI(false);
+}
 
 const RADIUS_PRESETS_KM = [2, 5, 10, 15, 25];
 const DEFAULT_START_TIME = '09:00';
@@ -1491,51 +1709,10 @@ function bindTimeWheels() {
   });
 }
 
-function formatSelectedDaysLabel(days) {
-  if (!days || days.length === 0) return '';
-  const sorted = [...new Set(days)].sort((a, b) => a - b);
-  if (sorted.length === 7) return 'Todos los días';
-
-  const groups = [];
-  let start = sorted[0];
-  let prev = sorted[0];
-
-  for (let i = 1; i <= sorted.length; i++) {
-    const curr = sorted[i];
-    if (curr === prev + 1) {
-      prev = curr;
-    } else {
-      if (prev - start >= 2) {
-        groups.push(`${WEEK_DAYS[start].short} – ${WEEK_DAYS[prev].short}`);
-      } else if (prev - start === 1) {
-        groups.push(WEEK_DAYS[start].short, WEEK_DAYS[prev].short);
-      } else {
-        groups.push(WEEK_DAYS[start].short);
-      }
-      start = curr;
-      prev = curr;
-    }
-  }
-  return groups.join(', ');
-}
-
 function buildAvailabilityLabel() {
-  if (state.regScheduleMode === '24_7') {
-    return 'Disponible 24/7';
-  }
-
-  const daysText = formatSelectedDaysLabel(state.regDays);
-
-  if (state.regScheduleMode === 'appointment') {
-    return daysText ? `${daysText} · Solo por cita` : 'Solo por cita';
-  }
-
-  const hoursText = state.regHoursActive
-    ? `${state.regStartTime} a ${state.regEndTime}`
-    : '';
-
-  if (daysText && hoursText) return `${daysText} · ${hoursText}`;
-  return daysText || hoursText || '';
+  const start = state.regHoursActive ? state.regStartTime : '';
+  const end = state.regHoursActive ? state.regEndTime : '';
+  return formatWorkerAvailability(state.regScheduleMode, state.regDays, start, end);
 }
 
 function updateRegisterScheduleSummaryOnly() {
@@ -1660,13 +1837,26 @@ function renderRegisterRadiusControls() {
   const slider = document.getElementById('reg-radius-slider');
   const valueEl = document.getElementById('reg-radius-value');
   const presetsEl = document.getElementById('reg-radius-presets');
+  const controlsWrap = document.getElementById('reg-radius-controls-wrap');
+  const noTravelBtn = document.getElementById('reg-no-travel-btn');
 
   if (slider) slider.value = String(state.regRadiusKm);
-  if (valueEl) valueEl.textContent = `${state.regRadiusKm} km`;
+  if (valueEl) {
+    valueEl.textContent = state.regNoTravel ? 'Sin desplazamiento' : `${state.regRadiusKm} km`;
+  }
+  if (controlsWrap) {
+    controlsWrap.classList.toggle('hidden', state.regNoTravel);
+  }
+  if (noTravelBtn) {
+    const activeCls = 'w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-brand-primary dark:bg-brand-d-cta border-transparent text-white shadow-sm active:scale-[0.99]';
+    const inactiveCls = 'w-full py-2.5 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 bg-white dark:bg-brand-d-surface border-purple-200/80 dark:border-brand-d-border text-brand-dark dark:text-brand-d-text hover:bg-brand-accent/40 dark:hover:bg-brand-d-accent/50 active:scale-[0.99]';
+    noTravelBtn.className = state.regNoTravel ? activeCls : inactiveCls;
+    noTravelBtn.setAttribute('aria-pressed', String(state.regNoTravel));
+  }
 
   if (presetsEl) {
     presetsEl.innerHTML = RADIUS_PRESETS_KM.map(km => {
-      const active = state.regRadiusKm === km;
+      const active = !state.regNoTravel && state.regRadiusKm === km;
       return `
         <button type="button" onclick="setRegisterRadius(${km})"
           class="flex-1 py-1 rounded-full text-[11px] font-bold border transition ${active
@@ -1680,8 +1870,16 @@ function renderRegisterRadiusControls() {
   }
 }
 
+function toggleRegisterNoTravel() {
+  state.regNoTravel = !state.regNoTravel;
+  renderRegisterRadiusControls();
+  updateRegisterMapCircle(true);
+  updateRegisterLocationReadout();
+}
+
 function setRegisterRadius(val) {
   const km = Math.max(1, Math.min(30, parseInt(val, 10) || 5));
+  state.regNoTravel = false;
   state.regRadiusKm = km;
   renderRegisterRadiusControls();
   updateRegisterMapCircle(true);
@@ -1691,6 +1889,17 @@ function setRegisterRadius(val) {
 function updateRegisterMapCircle(fitView = false) {
   if (!registerMap || typeof window.L === 'undefined') return;
   if (typeof state.regLat !== 'number' || typeof state.regLng !== 'number') return;
+
+  if (state.regNoTravel) {
+    if (registerCircle) {
+      registerMap.removeLayer(registerCircle);
+      registerCircle = null;
+    }
+    if (fitView) {
+      registerMap.setView([state.regLat, state.regLng], 15);
+    }
+    return;
+  }
 
   const radiusMeters = state.regRadiusKm * 1000;
   if (!registerCircle) {
@@ -1715,11 +1924,15 @@ function updateRegisterLocationReadout() {
   const labelEl = document.getElementById('reg-location-label');
   if (!labelEl) return;
   if (typeof state.regLat !== 'number' || typeof state.regLng !== 'number') {
-    labelEl.textContent = 'Toca el mapa para marcar tu ubicación de trabajo';
+    labelEl.textContent = state.regNoTravel
+      ? 'Atiendes solo en tu ubicación (puedes marcarla en el mapa)'
+      : 'Toca el mapa para marcar tu ubicación de trabajo';
     return;
   }
   const base = state.regZoneLabel ? `Zona: ${state.regZoneLabel}` : 'Ubicación marcada en el mapa';
-  labelEl.textContent = `${base} · Radio ${state.regRadiusKm} km`;
+  labelEl.textContent = state.regNoTravel
+    ? `${base} · Sin desplazamiento`
+    : `${base} · Radio ${state.regRadiusKm} km`;
 }
 
 function closeRegisterModal() {
@@ -1825,24 +2038,51 @@ function updateCustomTradeLabel(val) {
 }
 
 function previewProfilePhoto(e) {
-  const file = e.target.files?.[0];
+  const input = e.target;
+  const file = input?.files?.[0];
   const img = document.getElementById('reg-photo-preview');
   const placeholder = document.getElementById('reg-photo-placeholder');
+  const placeholderText = document.getElementById('reg-photo-placeholder-text');
   const badge = document.getElementById('reg-photo-badge');
   if (!img) return;
   if (!file) {
     img.classList.add('hidden');
     img.src = '';
     placeholder?.classList.remove('hidden');
+    if (placeholderText) placeholderText.textContent = 'Foto de perfil';
     badge?.classList.add('hidden');
     return;
   }
+
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'avif', 'gif'];
+  const isImageMime = file.type && file.type.startsWith('image/');
+  if (!isImageMime && !allowedExts.includes(ext)) {
+    showToast('Selecciona una imagen válida (JPG, PNG, WebP, HEIC, AVIF)');
+    input.value = '';
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    showToast('La foto debe pesar máximo 10 MB');
+    input.value = '';
+    return;
+  }
+
   const reader = new FileReader();
   reader.onload = () => {
+    img.onerror = () => {
+      // Algunos navegadores de escritorio no previsualizan HEIC nativamente, pero sí se sube correctamente
+      img.classList.add('hidden');
+      placeholder?.classList.remove('hidden');
+      if (placeholderText) placeholderText.textContent = 'Foto lista';
+      badge?.classList.remove('hidden');
+    };
+    img.onload = () => {
+      img.classList.remove('hidden');
+      placeholder?.classList.add('hidden');
+      badge?.classList.remove('hidden');
+    };
     img.src = reader.result;
-    img.classList.remove('hidden');
-    placeholder?.classList.add('hidden');
-    badge?.classList.remove('hidden');
   };
   reader.readAsDataURL(file);
 }
@@ -1872,7 +2112,7 @@ function initRegisterMap() {
   registerMap.invalidateSize();
 }
 
-async function setRegisterLocation(lat, lng) {
+async function setRegisterLocation(lat, lng, presetZoneLabel = '') {
   state.regLat = Number(lat.toFixed(6));
   state.regLng = Number(lng.toFixed(6));
 
@@ -1899,6 +2139,14 @@ async function setRegisterLocation(lat, lng) {
     clearBtn.classList.remove('hidden');
     clearBtn.classList.add('inline-flex');
   }
+
+  if (presetZoneLabel) {
+    state.regZoneLabel = presetZoneLabel;
+    syncRegisterAddressInput(presetZoneLabel);
+    updateRegisterLocationReadout();
+    return;
+  }
+
   if (labelEl) labelEl.textContent = `Ubicación marcada · Radio ${state.regRadiusKm} km...`;
 
   // Geocodificación inversa opcional (OpenStreetMap Nominatim) para obtener nombre de colonia/ciudad
@@ -1909,11 +2157,13 @@ async function setRegisterLocation(lat, lng) {
     if (res.ok) {
       const data = await res.json();
       const addr = data.address || {};
+      maybeSyncPhoneCountryFromMap(addr.country_code);
       const parts = [
-        addr.neighbourhood || addr.suburb || addr.quarter || addr.village,
+        addr.neighbourhood || addr.suburb || addr.quarter || addr.village || addr.road,
         addr.city || addr.town || addr.municipality || addr.state
       ].filter(Boolean);
       state.regZoneLabel = parts.slice(0, 2).join(', ') || 'Ubicación en mapa';
+      syncRegisterAddressInput(state.regZoneLabel);
       updateRegisterLocationReadout();
       return;
     }
@@ -1923,6 +2173,162 @@ async function setRegisterLocation(lat, lng) {
 
   state.regZoneLabel = 'Ubicación marcada en mapa';
   updateRegisterLocationReadout();
+}
+
+let addressSearchTimer = null;
+let addressSearchSeq = 0;
+let lastAddressSuggestions = [];
+
+function syncRegisterAddressInput(value) {
+  const input = document.getElementById('reg-address-input');
+  const clearInputBtn = document.getElementById('reg-address-clear-input');
+  if (input) input.value = value || '';
+  if (clearInputBtn) clearInputBtn.classList.toggle('hidden', !String(value || '').trim());
+}
+
+function hideRegisterAddressResults() {
+  const box = document.getElementById('reg-address-results');
+  if (box) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+  }
+}
+
+function clearRegisterAddressInput() {
+  syncRegisterAddressInput('');
+  hideRegisterAddressResults();
+  document.getElementById('reg-address-input')?.focus();
+}
+
+function onRegisterAddressInput(val) {
+  const trimmed = String(val || '').trim();
+  const clearInputBtn = document.getElementById('reg-address-clear-input');
+  if (clearInputBtn) clearInputBtn.classList.toggle('hidden', !trimmed);
+
+  clearTimeout(addressSearchTimer);
+  if (trimmed.length < 3) {
+    hideRegisterAddressResults();
+    return;
+  }
+
+  addressSearchTimer = setTimeout(() => {
+    searchRegisterAddress(true);
+  }, 450);
+}
+
+function formatNominatimSuggestion(item) {
+  const addr = item.address || {};
+  const primary = [
+    addr.road ? `${addr.road}${addr.house_number ? ' ' + addr.house_number : ''}` : '',
+    addr.neighbourhood || addr.suburb || addr.quarter || addr.village || addr.hamlet
+  ].filter(Boolean);
+  const locality = addr.city || addr.town || addr.municipality || addr.state || '';
+  const shortParts = [];
+  if (primary.length > 0) shortParts.push(primary[0]);
+  if (locality && (!primary[0] || !primary[0].toLowerCase().includes(locality.toLowerCase()))) {
+    shortParts.push(locality);
+  }
+  const shortLabel = shortParts.join(', ') || (item.display_name || '').split(',').slice(0, 2).join(', ').trim();
+  return {
+    shortLabel,
+    fullLabel: item.display_name || shortLabel,
+    countryCode: addr.country_code || '',
+    lat: Number(item.lat),
+    lng: Number(item.lon)
+  };
+}
+
+async function queryNominatimAddress(query) {
+  const baseUrl = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=es';
+  const resMx = await fetch(`${baseUrl}&countrycodes=mx&q=${encodeURIComponent(query)}`);
+  let data = resMx.ok ? await resMx.json() : [];
+  if (!Array.isArray(data) || data.length === 0) {
+    const resGlobal = await fetch(`${baseUrl}&q=${encodeURIComponent(query)}`);
+    data = resGlobal.ok ? await resGlobal.json() : [];
+  }
+  return Array.isArray(data) ? data.map(formatNominatimSuggestion).filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lng)) : [];
+}
+
+async function searchRegisterAddress(isAuto = false) {
+  const input = document.getElementById('reg-address-input');
+  const box = document.getElementById('reg-address-results');
+  const searchBtn = document.getElementById('reg-address-search-btn');
+  const query = (input?.value || '').trim();
+
+  if (query.length < 3) {
+    if (!isAuto) showToast('Escribe al menos 3 letras para buscar');
+    hideRegisterAddressResults();
+    return;
+  }
+
+  clearTimeout(addressSearchTimer);
+  const seq = ++addressSearchSeq;
+
+  if (searchBtn && !isAuto) {
+    searchBtn.disabled = true;
+    searchBtn.textContent = '...';
+  }
+  if (box) {
+    box.classList.remove('hidden');
+    box.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-brand-dark/65 dark:text-brand-d-muted">Buscando dirección...</div>`;
+  }
+
+  try {
+    const suggestions = await queryNominatimAddress(query);
+    if (seq !== addressSearchSeq) return;
+
+    lastAddressSuggestions = suggestions;
+
+    if (suggestions.length === 0) {
+      if (box) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-brand-dark/65 dark:text-brand-d-muted">No encontramos esa dirección. Intenta agregando tu ciudad o toca el mapa.</div>`;
+      }
+      return;
+    }
+
+    // Si el usuario presionó Buscar / Enter y hay un único resultado, ubicarlo directo
+    if (!isAuto && suggestions.length === 1) {
+      selectRegisterAddressSuggestion(0);
+      return;
+    }
+
+    if (box) {
+      box.classList.remove('hidden');
+      box.innerHTML = suggestions.map((s, idx) => `
+        <button type="button" onclick="selectRegisterAddressSuggestion(${idx})"
+          class="w-full px-3.5 py-2.5 text-left hover:bg-brand-surface dark:hover:bg-brand-d-elevated active:bg-brand-accent/50 transition flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-brand-primary dark:text-brand-d-primary shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+          </svg>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-bold text-brand-dark dark:text-brand-d-text truncate">${escapeHtml(s.shortLabel)}</span>
+            <span class="block text-[11px] text-brand-dark/60 dark:text-brand-d-muted truncate">${escapeHtml(s.fullLabel)}</span>
+          </span>
+        </button>
+      `).join('');
+    }
+  } catch {
+    if (seq !== addressSearchSeq) return;
+    if (box) {
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-brand-dark/65 dark:text-brand-d-muted">No se pudo conectar al buscador. Puedes marcar tu ubicación tocando el mapa.</div>`;
+    }
+  } finally {
+    if (searchBtn && !isAuto) {
+      searchBtn.disabled = false;
+      searchBtn.textContent = 'Buscar';
+    }
+  }
+}
+
+function selectRegisterAddressSuggestion(idx) {
+  const chosen = lastAddressSuggestions[idx];
+  if (!chosen) return;
+  hideRegisterAddressResults();
+  maybeSyncPhoneCountryFromMap(chosen.countryCode);
+  if (!registerMap) initRegisterMap();
+  setRegisterLocation(chosen.lat, chosen.lng, chosen.shortLabel);
 }
 
 function locateUserOnRegisterMap() {
@@ -1954,6 +2360,8 @@ function clearRegisterLocation() {
     registerMap.removeLayer(registerCircle);
     registerCircle = null;
   }
+  syncRegisterAddressInput('');
+  hideRegisterAddressResults();
   const clearBtn = document.getElementById('reg-location-clear');
   updateRegisterLocationReadout();
   if (clearBtn) {
@@ -1964,18 +2372,44 @@ function clearRegisterLocation() {
 
 async function submitRegisterWorker(e) {
   e.preventDefault();
-  const name = document.getElementById('reg-name').value.trim();
-  const nickname = (document.getElementById('reg-nickname')?.value || '').trim();
-  const whatsapp = normalizeWhatsAppDigits(document.getElementById('reg-whatsapp')?.value || '');
+  const nameInput = document.getElementById('reg-name');
+  const nicknameInput = document.getElementById('reg-nickname');
+  const whatsappInput = document.getElementById('reg-whatsapp');
+
+  const name = (nameInput?.value || '').trim().replace(/\s{2,}/g, ' ');
+  const nickname = (nicknameInput?.value || '').trim().replace(/\s{2,}/g, ' ');
+  const phoneCountry = getPhoneCountry(state.regPhoneCountry);
+  const localWhatsAppDigits = (whatsappInput?.value || '').replace(/\D/g, '');
   const photoFile = document.getElementById('reg-photo')?.files?.[0] || null;
+
+  if (name.length < 2) {
+    showToast('Escribe tu nombre completo (mínimo 2 letras)');
+    nameInput?.focus();
+    return;
+  }
+
+  if (localWhatsAppDigits.length === 0) {
+    showToast('Ingresa tu número de WhatsApp');
+    whatsappInput?.focus();
+    return;
+  }
+  if (localWhatsAppDigits.length < phoneCountry.minDigits || localWhatsAppDigits.length > phoneCountry.maxDigits) {
+    const reqLabel = phoneCountry.minDigits === phoneCountry.maxDigits
+      ? `${phoneCountry.maxDigits} dígitos`
+      : `${phoneCountry.minDigits} a ${phoneCountry.maxDigits} dígitos`;
+    showToast(`Ingresa ${reqLabel} para ${phoneCountry.name} (+${phoneCountry.dial})`);
+    whatsappInput?.focus();
+    return;
+  }
+  const whatsapp = `${phoneCountry.dial}${localWhatsAppDigits}`;
 
   let finalTrade = state.regTradeLabel;
   let finalCategory = state.regTradeId;
 
   if (state.regTradeId === 'otro') {
-    const custom = (document.getElementById('reg-custom-trade')?.value || '').trim();
-    if (!custom) {
-      showToast('Escribe el nombre de tu oficio');
+    const custom = (document.getElementById('reg-custom-trade')?.value || '').trim().replace(/\s{2,}/g, ' ');
+    if (custom.length < 2) {
+      showToast('Escribe el nombre de tu oficio (mínimo 2 letras)');
       document.getElementById('reg-custom-trade')?.focus();
       return;
     }
@@ -2019,22 +2453,38 @@ async function submitRegisterWorker(e) {
   }
 
   const availability = buildAvailabilityLabel();
+  const hasSchedule = Boolean(availability);
+  const scheduleMode = hasSchedule ? state.regScheduleMode : null;
+  const availableDays = (state.regScheduleMode !== '24_7' && state.regDays.length > 0)
+    ? [...state.regDays]
+    : [];
+  const workStartTime = (state.regScheduleMode === 'custom' && state.regHoursActive)
+    ? state.regStartTime
+    : '';
+  const workEndTime = (state.regScheduleMode === 'custom' && state.regHoursActive)
+    ? state.regEndTime
+    : '';
   const hasLocation = typeof state.regLat === 'number' && typeof state.regLng === 'number';
+  const typedZone = (document.getElementById('reg-address-input')?.value || '').trim();
+  const finalZone = state.regZoneLabel || typedZone || '';
 
   const newWorker = {
     id: uniqueId,
     name,
     nickname,
     trade: finalTrade,
-    zone: state.regZoneLabel || '',
+    zone: finalZone,
     whatsapp,
-    availability,
+    scheduleMode,
+    availableDays,
+    workStartTime,
+    workEndTime,
     bio: '',
     photoUrl,
     galleryUrls: [],
     lat: state.regLat,
     lng: state.regLng,
-    serviceRadiusKm: hasLocation ? state.regRadiusKm : null,
+    serviceRadiusKm: state.regNoTravel ? 0 : (hasLocation ? state.regRadiusKm : null),
     category: finalCategory,
     rating: 0,
     reviewCount: 0,
@@ -2060,12 +2510,17 @@ async function submitRegisterWorker(e) {
     previewImg.src = '';
   }
   document.getElementById('reg-photo-placeholder')?.classList.remove('hidden');
+  const placeholderText = document.getElementById('reg-photo-placeholder-text');
+  if (placeholderText) placeholderText.textContent = 'Foto de perfil';
   document.getElementById('reg-photo-badge')?.classList.add('hidden');
   state.regTradeId = 'carpinteria';
   state.regTradeLabel = 'Carpintería';
   state.regShowExtraTrades = false;
   state.regRadiusKm = 5;
+  state.regNoTravel = false;
+  state.regPhoneCountryManual = false;
   document.getElementById('reg-custom-trade-wrap')?.classList.add('hidden');
+  initRegisterPhoneControls();
   clearRegisterSchedule();
   clearRegisterLocation();
   renderRegisterRadiusControls();
