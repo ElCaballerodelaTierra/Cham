@@ -215,21 +215,8 @@ function isDarkThemeActive() {
   return document.documentElement.classList.contains('dark');
 }
 
-function createThemeTileGroup(isDark = isDarkThemeActive()) {
+function createThemeTileGroup() {
   if (typeof window.L === 'undefined') return null;
-  if (isDark) {
-    return L.layerGroup([
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-        attribution: '&copy; Esri',
-        maxNativeZoom: 16,
-        maxZoom: 18
-      }),
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
-        maxNativeZoom: 16,
-        maxZoom: 18
-      })
-    ]);
-  }
   return L.layerGroup([
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
       attribution: '&copy; Esri',
@@ -258,16 +245,10 @@ function createBrandMapPinIcon() {
   });
 }
 
-function applyTileGroupToMap(map, currentGroup, isDark) {
+function applyTileGroupToMap(map, currentGroup) {
   if (!map || typeof window.L === 'undefined') return null;
-  if (currentGroup) {
-    try {
-      map.removeLayer(currentGroup);
-    } catch {
-      // Ignorar
-    }
-  }
-  const nextGroup = createThemeTileGroup(isDark);
+  if (currentGroup) return currentGroup;
+  const nextGroup = createThemeTileGroup();
   if (nextGroup) nextGroup.addTo(map);
   return nextGroup;
 }
@@ -276,13 +257,7 @@ function refreshActiveMapsTheme() {
   const isDark = isDarkThemeActive();
   const circleStyle = getMapCircleStyle(isDark);
 
-  if (registerMap) {
-    registerTileLayer = applyTileGroupToMap(registerMap, registerTileLayer, isDark);
-  }
   if (registerCircle) registerCircle.setStyle(circleStyle);
-  if (profileMap) {
-    profileTileLayer = applyTileGroupToMap(profileMap, profileTileLayer, isDark);
-  }
   if (profileCircle) profileCircle.setStyle(circleStyle);
 }
 
@@ -576,28 +551,14 @@ function updateBadgesAndNav() {
 // PANTALLA 1: EXPLORA
 // =========================================================================
 
-function renderActiveCategoryBarHTML() {
-  const exploreCategories = getExploreCategories();
-  const activeCatObj = exploreCategories.find(c => c.id === state.selectedCategory);
-  if (!activeCatObj) return '<div class="mb-2"></div>';
-  return `
-    <div class="mb-5 text-center">
-      <button onclick="toggleCategory('${escapeHtml(activeCatObj.id)}')" class="text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:underline">
-        Quitar filtro: ${escapeHtml(activeCatObj.label)} ×
-      </button>
-    </div>
-  `;
-}
-
 function toggleCategory(catId) {
   state.selectedCategory = state.selectedCategory === catId ? null : catId;
 
   // Actualización directa sin reconstruir el carrusel (conserva la posición exacta en móvil y anima el aro)
   const rail = document.getElementById('trades-rail');
   const grid = document.getElementById('workers-grid-container');
-  const activeBar = document.getElementById('active-category-bar');
 
-  if (state.view === 'explore' && rail && grid && activeBar) {
+  if (state.view === 'explore' && rail && grid) {
     rail.querySelectorAll('button[data-cat-id]').forEach(btn => {
       const isSelected = btn.dataset.catId === state.selectedCategory;
       const circle = btn.querySelector('.trade-circle');
@@ -613,8 +574,7 @@ function toggleCategory(catId) {
         label.classList.toggle('dark:text-brand-d-muted', !isSelected);
       }
     });
-    activeBar.innerHTML = renderActiveCategoryBarHTML();
-    grid.innerHTML = renderWorkersGridHTML();
+    grid.innerHTML = renderWorkersGridHTML(true);
     return;
   }
 
@@ -626,13 +586,13 @@ function setSortBy(sortMode) {
   render();
 }
 
-function handleSearchInput(value) {
+function handleSearchInput(value, animate = false) {
   state.searchQuery = value;
   const container = document.getElementById('workers-grid-container');
   const clearBtn = document.getElementById('search-clear-btn');
   if (clearBtn) clearBtn.classList.toggle('hidden', !value.trim());
   if (container) {
-    container.innerHTML = renderWorkersGridHTML();
+    container.innerHTML = renderWorkersGridHTML(animate);
   }
 }
 
@@ -643,7 +603,7 @@ function clearSearch() {
     input.value = '';
     input.focus();
   }
-  handleSearchInput('');
+  handleSearchInput('', true);
 }
 
 function getWorkerCategories(worker) {
@@ -758,7 +718,7 @@ function renderWorkerTradeBadges(worker, variant = 'card') {
   return `<div class="${wrapClass}">${badgesHtml}${overflowHtml}</div>`;
 }
 
-function renderWorkersGridHTML() {
+function renderWorkersGridHTML(animate = false) {
   if (state.isLoadingCloud) {
     return renderSkeletonGrid();
   }
@@ -767,7 +727,7 @@ function renderWorkersGridHTML() {
 
   if (visibleWorkers.length === 0) {
     return `
-      <div class="text-center py-12 px-4 rounded-3xl bg-brand-surface/50 dark:bg-brand-d-surface border border-purple-100 dark:border-brand-d-border">
+      <div class="text-center py-12 px-4 rounded-3xl bg-brand-surface/50 dark:bg-brand-d-surface border border-purple-100 dark:border-brand-d-border ${animate ? 'worker-card-enter' : ''}">
         <p class="text-sm font-semibold text-brand-dark dark:text-brand-d-text mb-1">No encontramos personas con esa búsqueda</p>
         <p class="text-xs text-brand-dark/65 dark:text-brand-d-muted mb-4">Prueba con otro término o regístrate en Cham.</p>
         <button onclick="openRegisterModal()" class="px-5 py-2.5 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold hover:opacity-95 transition">
@@ -779,9 +739,10 @@ function renderWorkersGridHTML() {
 
   return `
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-8 md:gap-x-8 md:gap-y-10">
-      ${visibleWorkers.map(worker => `
+      ${visibleWorkers.map((worker, idx) => `
         <button onclick="navigateTo('profile', { workerId: '${escapeHtml(worker.id)}' })"
-          class="flex flex-col items-center group focus:outline-none text-center">
+          ${animate ? `style="--stagger:${Math.min(idx * 28, 168)}ms"` : ''}
+          class="flex flex-col items-center group focus:outline-none text-center ${animate ? 'worker-card-enter' : ''}">
           <div class="relative w-full aspect-square max-w-[164px] md:max-w-[184px] rounded-full overflow-hidden shadow-md dark:ring-2 dark:ring-white/10 group-hover:scale-[1.04] group-active:scale-95 transition-transform duration-200">
             ${renderWorkerVisual(worker)}
           </div>
@@ -902,10 +863,7 @@ function renderExploreView() {
           ` : ''}
         </div>
 
-        <!-- Botón discreto solo cuando hay un oficio filtrado -->
-        <div id="active-category-bar">
-          ${renderActiveCategoryBarHTML()}
-        </div>
+        <div class="mb-2"></div>
 
         <!-- Cuadrícula de personas -->
         <div id="workers-grid-container">
