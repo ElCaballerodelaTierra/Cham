@@ -44,19 +44,51 @@ function formatSelectedDaysLabel(days) {
   return groups.join(', ');
 }
 
-function formatWorkerAvailability(scheduleMode, availableDays, workStartTime, workEndTime) {
-  if (scheduleMode === '24_7') {
-    return 'Disponible 24/7';
+const ALLOWED_EXTRA_PHONE_TYPES = new Set(['negocio', 'casa', 'movil']);
+
+function normalizeAdditionalPhones(phones) {
+  if (!Array.isArray(phones)) return [];
+  const clean = [];
+  const seen = new Set();
+  for (const item of phones) {
+    if (!item || typeof item !== 'object') continue;
+    const type = ALLOWED_EXTRA_PHONE_TYPES.has(item.type) ? item.type : 'negocio';
+    const number = String(item.number || '').replace(/\D/g, '');
+    if (number.length < 7 || number.length > 15) continue;
+    if (seen.has(number)) continue;
+    seen.add(number);
+    clean.push({ type, number });
+    if (clean.length >= 3) break;
   }
+  return clean;
+}
 
-  const daysText = formatSelectedDaysLabel(availableDays);
-
-  if (scheduleMode === 'appointment') {
-    return daysText ? `${daysText} · Solo por cita` : 'Solo por cita';
+function normalizeScheduleBlocks(blocks) {
+  if (!Array.isArray(blocks)) return [];
+  const clean = [];
+  for (const b of blocks) {
+    if (!b || typeof b !== 'object') continue;
+    const days = Array.isArray(b.days)
+      ? [...new Set(b.days.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 6))].sort((a, c) => a - c)
+      : [];
+    const start = typeof b.start === 'string' ? b.start.trim().slice(0, 5) : '';
+    const end = typeof b.end === 'string' ? b.end.trim().slice(0, 5) : '';
+    if (days.length === 0 && !start && !end) continue;
+    clean.push({ days, start, end });
+    if (clean.length >= 3) break;
   }
+  return clean.sort((a, b) => {
+    const da = a.days.length ? a.days[0] : 99;
+    const db = b.days.length ? b.days[0] : 99;
+    return da - db;
+  });
+}
 
-  const start = typeof workStartTime === 'string' ? workStartTime.slice(0, 5) : '';
-  const end = typeof workEndTime === 'string' ? workEndTime.slice(0, 5) : '';
+function formatScheduleBlockLine(block) {
+  if (!block) return '';
+  const daysText = formatSelectedDaysLabel(block.days);
+  const start = typeof block.start === 'string' ? block.start.slice(0, 5) : '';
+  const end = typeof block.end === 'string' ? block.end.slice(0, 5) : '';
 
   let hoursText = '';
   if (start && end) hoursText = `${start} a ${end}`;
@@ -65,6 +97,39 @@ function formatWorkerAvailability(scheduleMode, availableDays, workStartTime, wo
 
   if (daysText && hoursText) return `${daysText} · ${hoursText}`;
   return daysText || hoursText || '';
+}
+
+function formatWorkerAvailabilityLines(scheduleMode, availableDays, workStartTime, workEndTime, scheduleBlocks) {
+  if (scheduleMode === '24_7') {
+    return ['Disponible 24/7'];
+  }
+
+  if (scheduleMode === 'appointment') {
+    const daysText = formatSelectedDaysLabel(availableDays);
+    return [daysText ? `${daysText} · Solo por cita` : 'Solo por cita'];
+  }
+
+  const blocks = normalizeScheduleBlocks(scheduleBlocks);
+  if (blocks.length > 0) {
+    return blocks.map(formatScheduleBlockLine).filter(Boolean);
+  }
+
+  const line = formatScheduleBlockLine({
+    days: availableDays,
+    start: workStartTime,
+    end: workEndTime
+  });
+  return line ? [line] : [];
+}
+
+function formatWorkerAvailability(scheduleMode, availableDays, workStartTime, workEndTime, scheduleBlocks) {
+  return formatWorkerAvailabilityLines(
+    scheduleMode,
+    availableDays,
+    workStartTime,
+    workEndTime,
+    scheduleBlocks
+  ).join(' / ');
 }
 
 const CATEGORIES = [
@@ -430,6 +495,10 @@ const INITIAL_DATA = {
       availableDays: [0, 1, 2, 3, 4, 5],
       workStartTime: '08:30',
       workEndTime: '18:00',
+      scheduleBlocks: [
+        { days: [0, 1, 2, 3, 4], start: '08:30', end: '18:00' },
+        { days: [5], start: '09:00', end: '14:00' }
+      ],
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
@@ -554,6 +623,10 @@ const INITIAL_DATA = {
       availableDays: [0, 1, 2, 3, 4, 5],
       workStartTime: '09:00',
       workEndTime: '18:30',
+      scheduleBlocks: [
+        { days: [0, 1, 2, 3, 4], start: '09:00', end: '18:30' },
+        { days: [5], start: '09:00', end: '14:00' }
+      ],
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
@@ -822,6 +895,10 @@ const INITIAL_DATA = {
       availableDays: [0, 1, 2, 3, 4, 5],
       workStartTime: '08:00',
       workEndTime: '19:00',
+      scheduleBlocks: [
+        { days: [0, 1, 2, 3, 4], start: '08:00', end: '19:00' },
+        { days: [5], start: '08:30', end: '14:00' }
+      ],
       whatsapp: '',
       photoUrl: '',
       galleryUrls: [],
@@ -925,6 +1002,8 @@ function normalizeSupabaseWorker(row) {
   const availableDays = Array.isArray(row.available_days) ? row.available_days.map(Number) : [];
   const workStartTime = typeof row.work_start_time === 'string' ? row.work_start_time.slice(0, 5) : '';
   const workEndTime = typeof row.work_end_time === 'string' ? row.work_end_time.slice(0, 5) : '';
+  const scheduleBlocks = normalizeScheduleBlocks(row.schedule_blocks);
+  const additionalPhones = normalizeAdditionalPhones(row.additional_phones);
 
   const categories = Array.isArray(row.categories) && row.categories.length > 0
     ? row.categories.filter(Boolean)
@@ -943,7 +1022,9 @@ function normalizeSupabaseWorker(row) {
     availableDays,
     workStartTime,
     workEndTime,
+    scheduleBlocks,
     whatsapp: row.whatsapp || '',
+    additionalPhones,
     photoUrl: row.photo_url || '',
     galleryUrls: Array.isArray(row.gallery_urls) ? row.gallery_urls.filter(Boolean) : [],
     lat: typeof row.lat === 'number' ? row.lat : null,
@@ -971,7 +1052,7 @@ async function fetchWorkersFromSupabase() {
 
   const { data, error } = await client
     .from('workers')
-    .select('id, name, nickname, trade, zone, category, categories, avatar, whatsapp, bio, schedule_mode, available_days, work_start_time, work_end_time, photo_url, gallery_urls, lat, lng, service_radius_km, featured, created_at, reviews(id, author, client_avatar, rating, text, tags, created_at)')
+    .select('id, name, nickname, trade, zone, category, categories, avatar, whatsapp, additional_phones, bio, schedule_mode, available_days, work_start_time, work_end_time, schedule_blocks, photo_url, gallery_urls, lat, lng, service_radius_km, featured, created_at, reviews(id, author, client_avatar, rating, text, tags, created_at)')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -1027,9 +1108,17 @@ async function createWorkerInSupabase(worker) {
   if (!client) return { savedToCloud: false };
 
   const hasCoords = typeof worker.lat === 'number' && typeof worker.lng === 'number';
-  const cleanDays = Array.isArray(worker.availableDays) && worker.availableDays.length > 0
-    ? worker.availableDays
-    : null;
+  const cleanBlocks = worker.scheduleMode === 'custom'
+    ? normalizeScheduleBlocks(worker.scheduleBlocks)
+    : [];
+  const mergedDaysFromBlocks = cleanBlocks.length > 0
+    ? [...new Set(cleanBlocks.flatMap(b => b.days))].sort((a, b) => a - b)
+    : [];
+  const cleanDays = mergedDaysFromBlocks.length > 0
+    ? mergedDaysFromBlocks
+    : (Array.isArray(worker.availableDays) && worker.availableDays.length > 0 ? worker.availableDays : null);
+  const startTimeToSave = (cleanBlocks[0]?.start) || worker.workStartTime || null;
+  const endTimeToSave = (cleanBlocks[0]?.end) || worker.workEndTime || null;
 
   const radiusToSave = worker.serviceRadiusKm === 0
     ? 0
@@ -1038,6 +1127,7 @@ async function createWorkerInSupabase(worker) {
   const cleanCategories = Array.isArray(worker.categories) && worker.categories.length > 0
     ? [...new Set(worker.categories.filter(Boolean))].slice(0, 10)
     : (worker.category ? [worker.category] : []);
+  const cleanExtraPhones = normalizeAdditionalPhones(worker.additionalPhones);
 
   const { error: workerError } = await client.from('workers').insert({
     id: worker.id,
@@ -1049,11 +1139,13 @@ async function createWorkerInSupabase(worker) {
     categories: cleanCategories,
     avatar: worker.avatar,
     whatsapp: worker.whatsapp || null,
+    additional_phones: cleanExtraPhones.length > 0 ? cleanExtraPhones : null,
     bio: worker.bio || null,
     schedule_mode: worker.scheduleMode || null,
     available_days: cleanDays,
-    work_start_time: worker.workStartTime || null,
-    work_end_time: worker.workEndTime || null,
+    work_start_time: startTimeToSave,
+    work_end_time: endTimeToSave,
+    schedule_blocks: cleanBlocks.length > 0 ? cleanBlocks : null,
     photo_url: worker.photoUrl || null,
     gallery_urls: [],
     lat: hasCoords ? worker.lat : null,

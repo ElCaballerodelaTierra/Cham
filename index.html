@@ -76,7 +76,7 @@
   </script>
 
   <!-- Estilos propios -->
-  <link rel="stylesheet" href="./css/styles.css?v=20261229f" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261231c" />
 </head>
 <body>
 
@@ -414,6 +414,15 @@
                 oninput="onRegisterWhatsAppInput(this)"
                 class="flex-1 min-w-0 bg-transparent px-3.5 py-2.5 text-sm font-medium tracking-wide text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none" />
             </div>
+
+            <!-- Teléfonos adicionales opcionales (casa, negocio o móvil) -->
+            <div id="reg-extra-phones-list" class="hidden space-y-2.5 mt-2.5"></div>
+
+            <button id="reg-add-phone-btn" type="button" onclick="addRegisterExtraPhone()"
+              class="hidden mt-2 w-full py-2.5 px-3 rounded-xl border border-dashed border-brand-primary/45 dark:border-brand-d-primary/45 bg-brand-surface/45 dark:bg-brand-d-elevated/60 text-brand-primary dark:text-brand-d-primary text-xs font-bold hover:bg-brand-accent/50 dark:hover:bg-brand-d-accent/60 active:scale-[0.99] transition items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Agregar otro teléfono</span>
+            </button>
           </div>
 
           <!-- Horario y días disponibles (opcional) -->
@@ -430,23 +439,15 @@
             </div>
 
             <div class="p-3.5 rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border space-y-3.5">
+              <!-- Bloques de horario ya guardados (editables / eliminables) -->
+              <div id="reg-schedule-blocks-list" class="hidden space-y-1.5"></div>
+
               <!-- 1. Días disponibles (arriba) -->
               <div id="reg-days-wrap" class="space-y-2">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                   <span id="reg-days-title" class="text-[11px] font-semibold text-brand-dark/75 dark:text-brand-d-muted">Días disponibles</span>
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="applyRegisterDaysPreset('lv')"
-                      class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/90 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent/60 dark:hover:bg-brand-d-accent/60 transition">
-                      L–V
-                    </button>
-                    <button type="button" onclick="applyRegisterDaysPreset('ls')"
-                      class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/90 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent/60 dark:hover:bg-brand-d-accent/60 transition">
-                      L–S
-                    </button>
-                    <button type="button" onclick="applyRegisterDaysPreset('all')"
-                      class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/90 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent/60 dark:hover:bg-brand-d-accent/60 transition">
-                      Todos
-                    </button>
+                  <div id="reg-days-presets" class="flex items-center gap-1.5">
+                    <!-- Atajos de días generados por JS (L–V, L–S, Todos, S–D...) -->
                   </div>
                 </div>
                 <div id="reg-days-picker" class="grid grid-cols-7 gap-1.5">
@@ -455,31 +456,40 @@
               </div>
 
               <!-- 2. Selector de horario tipo rueda (en medio) -->
-              <div id="reg-hours-wrap" class="grid grid-cols-2 gap-3">
-                <div>
-                  <span class="block text-[11px] font-semibold text-brand-dark/75 dark:text-brand-d-muted mb-1.5 text-center">Desde</span>
-                  <div id="reg-wheel-card-start" tabindex="0" role="spinbutton" aria-label="Hora de inicio"
-                    class="cham-wheel-card is-idle bg-white dark:bg-brand-d-surface border border-purple-200/80 dark:border-brand-d-border shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary">
-                    <div class="cham-wheel-highlight"></div>
-                    <div class="cham-wheel-fade-top"></div>
-                    <div id="reg-wheel-track-start" class="cham-wheel-track">
-                      <!-- 5 ranuras renderizadas con animación continua por JS -->
+              <div id="reg-hours-wrap" class="space-y-2.5">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <span class="block text-[11px] font-semibold text-brand-dark/75 dark:text-brand-d-muted mb-1.5 text-center">Desde</span>
+                    <div id="reg-wheel-card-start" tabindex="0" role="spinbutton" aria-label="Hora de inicio"
+                      class="cham-wheel-card is-idle bg-white dark:bg-brand-d-surface border border-purple-200/80 dark:border-brand-d-border shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary">
+                      <div class="cham-wheel-highlight"></div>
+                      <div class="cham-wheel-fade-top"></div>
+                      <div id="reg-wheel-track-start" class="cham-wheel-track">
+                        <!-- 5 ranuras renderizadas con animación continua por JS -->
+                      </div>
+                      <div class="cham-wheel-fade-bottom"></div>
                     </div>
-                    <div class="cham-wheel-fade-bottom"></div>
+                  </div>
+                  <div>
+                    <span class="block text-[11px] font-semibold text-brand-dark/75 dark:text-brand-d-muted mb-1.5 text-center">Hasta</span>
+                    <div id="reg-wheel-card-end" tabindex="0" role="spinbutton" aria-label="Hora de cierre"
+                      class="cham-wheel-card is-idle bg-white dark:bg-brand-d-surface border border-purple-200/80 dark:border-brand-d-border shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary">
+                      <div class="cham-wheel-highlight"></div>
+                      <div class="cham-wheel-fade-top"></div>
+                      <div id="reg-wheel-track-end" class="cham-wheel-track">
+                        <!-- 5 ranuras renderizadas con animación continua por JS -->
+                      </div>
+                      <div class="cham-wheel-fade-bottom"></div>
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <span class="block text-[11px] font-semibold text-brand-dark/75 dark:text-brand-d-muted mb-1.5 text-center">Hasta</span>
-                  <div id="reg-wheel-card-end" tabindex="0" role="spinbutton" aria-label="Hora de cierre"
-                    class="cham-wheel-card is-idle bg-white dark:bg-brand-d-surface border border-purple-200/80 dark:border-brand-d-border shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary">
-                    <div class="cham-wheel-highlight"></div>
-                    <div class="cham-wheel-fade-top"></div>
-                    <div id="reg-wheel-track-end" class="cham-wheel-track">
-                      <!-- 5 ranuras renderizadas con animación continua por JS -->
-                    </div>
-                    <div class="cham-wheel-fade-bottom"></div>
-                  </div>
-                </div>
+
+                <!-- Botón para agregar otro bloque de horario (ej. sábado o fin de semana) -->
+                <button id="reg-add-schedule-block" type="button" onclick="addRegisterScheduleBlock()"
+                  class="hidden w-full py-2.5 px-3 rounded-xl border border-dashed border-brand-primary/45 dark:border-brand-d-primary/45 bg-white/75 dark:bg-brand-d-surface/75 text-brand-primary dark:text-brand-d-primary text-xs font-bold hover:bg-brand-accent/50 dark:hover:bg-brand-d-accent/60 active:scale-[0.99] transition items-center justify-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  <span id="reg-add-schedule-block-label">Agregar otro horario</span>
+                </button>
               </div>
 
               <!-- 3. Opciones rápidas abajo: Disponible 24/7 o Solo por cita -->
@@ -505,60 +515,16 @@
               </div>
 
               <!-- Resumen en vivo -->
-              <p id="reg-schedule-summary" class="hidden text-[11px] font-bold text-brand-primary dark:text-brand-d-primary text-center pt-0.5"></p>
+              <div id="reg-schedule-summary" class="hidden text-[11px] font-bold text-brand-primary dark:text-brand-d-primary text-center pt-0.5 space-y-0.5"></div>
             </div>
           </div>
 
-          <!-- Ubicación de trabajo (opcional) + Buscador + Mapa interactivo + Radio en km -->
+          <!-- Ubicación de trabajo (opcional) · Tarjeta unificada -->
           <div>
-            <label class="block text-xs font-semibold text-brand-dark dark:text-brand-d-text mb-2">
-              Ubicación de trabajo <span class="font-normal text-brand-dark/60 dark:text-brand-d-muted">(opcional)</span>
-            </label>
-
-            <!-- Buscador de dirección o colonia (antes de Usar mi ubicación) -->
-            <div class="relative mb-2.5">
-              <div class="flex items-center gap-1.5">
-                <div class="relative flex-1">
-                  <svg class="w-4 h-4 text-brand-primary/70 dark:text-brand-d-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"/>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                  </svg>
-                  <input id="reg-address-input" type="text" autocomplete="off" maxlength="240"
-                    placeholder="Escribe una dirección, colonia o ciudad..."
-                    oninput="onRegisterAddressInput(this.value)"
-                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); searchRegisterAddress(); }"
-                    class="w-full rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border pl-10 pr-8 py-2.5 text-xs sm:text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary" />
-                  <button id="reg-address-clear-input" type="button" onclick="clearRegisterAddressInput()" aria-label="Borrar dirección"
-                    class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-dark/50 dark:text-brand-d-muted hover:bg-purple-200/60 dark:hover:bg-brand-d-surface transition">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                  </button>
-                </div>
-                <button id="reg-address-search-btn" type="button" onclick="searchRegisterAddress()"
-                  class="px-3.5 py-2.5 rounded-2xl bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-95 transition shrink-0 shadow-sm">
-                  Buscar
-                </button>
-              </div>
-              <div id="reg-address-results"
-                class="hidden mt-1.5 rounded-2xl bg-white dark:bg-brand-d-surface border border-purple-200/80 dark:border-brand-d-border shadow-lg overflow-hidden divide-y divide-purple-100/80 dark:divide-brand-d-border">
-                <!-- Sugerencias de direcciones generadas por JS -->
-              </div>
-            </div>
-
-            <button type="button" onclick="locateUserOnRegisterMap()"
-              class="w-full mb-2.5 py-2.5 px-4 rounded-full bg-brand-accent/80 dark:bg-brand-d-accent border border-purple-200/80 dark:border-brand-d-primary/25 text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent dark:hover:bg-brand-d-cta dark:hover:text-white active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-1.5">
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
-              </svg>
-              Usar mi ubicación
-            </button>
-            <div class="rounded-2xl border border-purple-200/80 dark:border-brand-d-border overflow-hidden bg-brand-surface/50 dark:bg-brand-d-elevated">
-              <div id="reg-map" class="cham-map-container"></div>
-            </div>
-            <div class="flex items-center justify-between gap-2 mt-2 px-1">
-              <p id="reg-location-label" class="text-[11px] text-brand-dark/65 dark:text-brand-d-muted truncate">
-                Toca el mapa para marcar tu ubicación de trabajo
-              </p>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="reg-address-input" class="text-xs font-semibold text-brand-dark dark:text-brand-d-text">
+                Ubicación de trabajo <span class="font-normal text-brand-dark/60 dark:text-brand-d-muted">(opcional)</span>
+              </label>
               <button id="reg-location-clear" type="button" onclick="clearRegisterLocation()"
                 class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-brand-accent/80 dark:bg-brand-d-accent border border-purple-200/80 dark:border-brand-d-primary/25 text-[11px] font-bold text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent dark:hover:bg-brand-d-cta dark:hover:text-white active:scale-95 transition shrink-0 shadow-sm">
                 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -566,35 +532,94 @@
               </button>
             </div>
 
-            <!-- Radio de cobertura en kilómetros + opción sin desplazamiento -->
-            <div class="mt-2.5 p-3.5 rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <label for="reg-radius-slider" class="text-[11px] font-semibold text-brand-dark/80 dark:text-brand-d-muted">
-                  Radio de desplazamiento
-                </label>
-                <span id="reg-radius-value" class="px-2.5 py-0.5 rounded-full bg-brand-accent dark:bg-brand-d-accent text-xs font-extrabold text-brand-primary dark:text-brand-d-primary whitespace-nowrap">
-                  5 km
-                </span>
-              </div>
-
-              <div id="reg-radius-controls-wrap" class="space-y-2.5">
-                <input id="reg-radius-slider" type="range" min="1" max="30" step="1" value="5"
-                  oninput="setRegisterRadius(this.value)"
-                  class="cham-range-slider" aria-label="Radio de desplazamiento en kilómetros" />
-                <div id="reg-radius-presets" class="flex items-center justify-between gap-1.5">
-                  <!-- Botones rápidos: 2 km, 5 km, 10 km, 15 km, 25 km -->
+            <div class="p-3.5 rounded-2xl bg-brand-surface/70 dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border space-y-3">
+              <!-- 1. Buscador a todo lo ancho con acciones integradas adentro -->
+              <div class="relative z-20">
+                <div class="flex items-center rounded-xl bg-white dark:bg-brand-d-surface border border-purple-200/80 dark:border-brand-d-border focus-within:ring-2 focus-within:ring-brand-primary dark:focus-within:ring-brand-d-primary transition">
+                  <svg class="w-4 h-4 text-brand-primary/70 dark:text-brand-d-muted ml-3 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                  <input id="reg-address-input" type="text" autocomplete="off" maxlength="240"
+                    placeholder="Busca colonia, calle o ciudad..."
+                    oninput="onRegisterAddressInput(this.value)"
+                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); searchRegisterAddress(); }"
+                    class="flex-1 min-w-0 bg-transparent px-2.5 py-2.5 text-xs sm:text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/40 dark:placeholder-brand-d-muted/60 focus:outline-none" />
+                  <div id="reg-address-actions" class="hidden items-center gap-1 pr-1.5 shrink-0">
+                    <button id="reg-address-clear-input" type="button" onclick="clearRegisterAddressInput()" aria-label="Borrar dirección"
+                      class="p-1.5 rounded-lg text-brand-dark/50 dark:text-brand-d-muted hover:bg-brand-surface dark:hover:bg-brand-d-elevated transition">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </button>
+                    <button id="reg-address-search-btn" type="button" onclick="searchRegisterAddress()" aria-label="Buscar dirección"
+                      class="w-7 h-7 rounded-lg bg-brand-primary dark:bg-brand-d-cta text-white hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-95 transition flex items-center justify-center shadow-sm">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div id="reg-address-results"
+                  class="hidden mt-1.5 rounded-xl bg-white dark:bg-brand-d-surface border border-purple-200/80 dark:border-brand-d-border shadow-lg overflow-hidden divide-y divide-purple-100/80 dark:divide-brand-d-border">
+                  <!-- Sugerencias de direcciones generadas por JS -->
                 </div>
               </div>
 
-              <button id="reg-no-travel-btn" type="button" onclick="toggleRegisterNoTravel()"
-                class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 bg-white dark:bg-brand-d-surface border-purple-200/80 dark:border-brand-d-border text-brand-dark dark:text-brand-d-text hover:bg-brand-accent/40 dark:hover:bg-brand-d-accent/50 active:scale-[0.99]">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 10.5L12 3l9 7.5"/>
-                  <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
-                  <path d="M9.5 21v-6.5h5V21"/>
+              <!-- 2. Mapa interactivo con controles glass y botón flotante Usar mi ubicación -->
+              <div class="relative rounded-xl border border-purple-200/80 dark:border-brand-d-border overflow-hidden bg-brand-surface/50 dark:bg-brand-d-surface">
+                <div id="reg-map" class="cham-map-container"></div>
+
+                <!-- Etiqueta guía flotante (se oculta al marcar ubicación) -->
+                <div id="reg-map-hint" class="pointer-events-none absolute top-2.5 right-2.5 z-10 px-2.5 py-1 rounded-full cham-map-glass text-[10.5px] font-semibold text-brand-dark dark:text-brand-d-text shadow-sm">
+                  Toca para fijar tu zona
+                </div>
+
+                <!-- Botón flotante translúcido: Usar mi ubicación -->
+                <button id="reg-locate-btn" type="button" onclick="locateUserOnRegisterMap()"
+                  class="absolute bottom-2.5 right-2.5 z-10 px-3 py-1.5 rounded-full cham-map-glass text-[11px] font-bold text-brand-primary dark:text-brand-d-primary hover:brightness-105 active:scale-95 transition shadow-md flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                  </svg>
+                  <span>Usar mi ubicación</span>
+                </button>
+              </div>
+
+              <!-- Resumen de ubicación seleccionada -->
+              <div id="reg-location-summary-row" class="hidden items-center gap-2 px-3 py-2 rounded-xl bg-white/90 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border">
+                <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-d-primary shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
                 </svg>
-                No me desplazo
-              </button>
+                <p id="reg-location-label" class="text-[11px] font-semibold text-brand-dark dark:text-brand-d-text truncate flex-1"></p>
+              </div>
+
+              <!-- 3. Radio de cobertura en kilómetros + opción sin desplazamiento -->
+              <div class="pt-2.5 border-t border-purple-200/60 dark:border-brand-d-border/80 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="reg-radius-slider" class="text-[11px] font-semibold text-brand-dark/80 dark:text-brand-d-muted">
+                    Radio de desplazamiento
+                  </label>
+                  <span id="reg-radius-value" class="px-2.5 py-0.5 rounded-full bg-brand-accent dark:bg-brand-d-accent text-xs font-extrabold text-brand-primary dark:text-brand-d-primary whitespace-nowrap">
+                    5 km
+                  </span>
+                </div>
+
+                <div id="reg-radius-controls-wrap" class="space-y-2.5">
+                  <input id="reg-radius-slider" type="range" min="1" max="30" step="1" value="5"
+                    oninput="setRegisterRadius(this.value)"
+                    class="cham-range-slider" aria-label="Radio de desplazamiento en kilómetros" />
+                  <div id="reg-radius-presets" class="flex items-center justify-between gap-1.5">
+                    <!-- Botones rápidos: 2 km, 5 km, 10 km, 15 km, 25 km -->
+                  </div>
+                </div>
+
+                <button id="reg-no-travel-btn" type="button" onclick="toggleRegisterNoTravel()"
+                  class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 bg-white dark:bg-brand-d-surface border-purple-200/80 dark:border-brand-d-border text-brand-dark dark:text-brand-d-text hover:bg-brand-accent/40 dark:hover:bg-brand-d-accent/50 active:scale-[0.99]">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 10.5L12 3l9 7.5"/>
+                    <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+                    <path d="M9.5 21v-6.5h5V21"/>
+                  </svg>
+                  No me desplazo
+                </button>
+              </div>
             </div>
           </div>
 
@@ -728,7 +753,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/supabase-config.js?v=20261228"></script>
   <script src="./js/avatars.js?v=20261230l"></script>
-  <script src="./js/data.js?v=20261230q"></script>
-  <script src="./js/app.js?v=20261230q"></script>
+  <script src="./js/data.js?v=20261231g"></script>
+  <script src="./js/app.js?v=20261231g"></script>
 </body>
 </html>
