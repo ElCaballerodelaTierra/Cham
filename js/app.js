@@ -1681,15 +1681,15 @@ function renderExploreView() {
             </div>
 
             <!-- Filtros de oficios compactos (4 en móvil/apaisado, 5 en escritorio) -->
-            <div class="cham-map-trades-wrap mb-2 lg:mb-3 shrink-0">
+            <div class="cham-map-trades-wrap mb-1.5 lg:mb-3 shrink-0">
               <div id="trades-rail" onscroll="syncTradesRailDots(this)" onwheel="handleTradesRailWheel(event, this)"
                 class="cham-map-trades-rail flex flex-nowrap items-start overflow-x-auto no-scrollbar snap-x snap-mandatory py-2.5">
                 ${exploreCategories.map(cat => {
       const isSelected = state.selectedCategory === cat.id;
       return `
                     <button data-cat-id="${escapeHtml(cat.id)}" title="${escapeHtml(cat.label)}" onclick="toggleCategory('${escapeHtml(cat.id)}')" aria-label="${escapeHtml(cat.label)}"
-                      class="flex flex-col items-center gap-2 w-1/4 lg:w-1/5 shrink-0 snap-start px-0.5 group focus:outline-none">
-                      <div class="trade-circle w-[56px] h-[56px] lg:w-[52px] lg:h-[52px] rounded-full bg-brand-primary dark:bg-brand-d-cta dark:ring-1 dark:ring-white/10 flex items-center justify-center group-hover:opacity-95 group-active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : 'shadow-sm'}">
+                      class="flex flex-col items-center gap-2.5 w-1/4 lg:w-1/5 shrink-0 snap-start px-0.5 group focus:outline-none">
+                      <div class="trade-circle w-[62px] h-[62px] sm:w-[66px] sm:h-[66px] md:w-[68px] md:h-[68px] lg:w-[52px] lg:h-[52px] rounded-full bg-brand-primary dark:bg-brand-d-cta dark:ring-1 dark:ring-white/10 flex items-center justify-center group-hover:opacity-95 group-active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : 'shadow-sm'}">
                         ${cat.icon}
                       </div>
                       <span class="trade-label text-[11px] font-semibold ${isSelected ? 'text-brand-primary dark:text-brand-d-primary' : 'text-brand-dark/80 dark:text-brand-d-muted'} leading-tight text-center truncate w-full">${escapeHtml(cat.label)}</span>
@@ -1753,38 +1753,38 @@ function renderExploreView() {
   }
 
   return `
-    <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 lg:px-10 pt-5 lg:pt-7 pb-10 flex flex-col min-h-full justify-between view-enter">
+    <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 lg:px-10 pt-3 lg:pt-7 pb-10 flex flex-col min-h-full justify-between view-enter">
       <div>
         <!-- Título + Buscador centrado a todo lo ancho -->
-        <div class="max-w-2xl mx-auto mb-4 lg:mb-5">
+        <div class="max-w-2xl mx-auto mb-2 lg:mb-5">
           <h1 class="hidden lg:block text-center text-2xl xl:text-3xl font-extrabold text-brand-dark dark:text-brand-d-text tracking-tight mb-4">
             Personas confiables en sus oficios
           </h1>
           <div class="relative">
-            <svg class="w-4 h-4 text-brand-primary/70 dark:text-brand-d-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-4 h-4 text-brand-primary/70 dark:text-brand-d-muted absolute left-3.5 lg:left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"/>
               <line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
             <input id="explore-search-input" type="search" value="${escapeHtml(state.searchQuery)}"
               oninput="handleSearchInput(this.value)"
-              placeholder="Buscar persona, apodo, oficio o zona..."
-              class="w-full rounded-full bg-brand-surface/80 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border pl-11 pr-10 py-3 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/45 dark:placeholder-brand-d-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary transition" />
+              placeholder="Buscar persona, oficio o zona..."
+              class="w-full rounded-full bg-brand-surface/80 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border pl-10 lg:pl-11 pr-9 lg:pr-10 py-2.5 lg:py-3 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/45 dark:placeholder-brand-d-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary transition" />
             <button id="search-clear-btn" type="button" onclick="clearSearch()" aria-label="Limpiar búsqueda"
-              class="${state.searchQuery ? '' : 'hidden'} absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-dark/50 dark:text-brand-d-muted hover:bg-purple-200/50 dark:hover:bg-brand-d-elevated">
+              class="${state.searchQuery ? '' : 'hidden'} absolute right-2.5 lg:right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-dark/50 dark:text-brand-d-muted hover:bg-purple-200/50 dark:hover:bg-brand-d-elevated">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
           </div>
         </div>
 
         <!-- Botones principales de oficios: 4 visibles en móvil vertical, 6 en apaisado, todos centrados cuando caben en escritorio -->
-        <div class="mb-3 lg:mb-5">
+        <div class="mb-4 lg:mb-5">
           <div id="trades-rail" onscroll="syncTradesRailDots(this)" onwheel="handleTradesRailWheel(event, this)"
-            class="flex flex-nowrap items-start md:gap-3 lg:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory py-3">
+            class="flex flex-nowrap items-start md:gap-3 lg:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory py-2.5 lg:py-3">
             ${exploreCategories.map(cat => {
     const isSelected = state.selectedCategory === cat.id;
     return `
                 <button data-cat-id="${escapeHtml(cat.id)}" title="${escapeHtml(cat.label)}" onclick="toggleCategory('${escapeHtml(cat.id)}')" aria-label="${escapeHtml(cat.label)}"
-                  class="flex flex-col items-center gap-3 w-1/4 sm:w-1/6 md:w-[88px] lg:w-[92px] shrink-0 snap-start px-1 md:px-0 group focus:outline-none">
+                  class="flex flex-col items-center gap-2.5 lg:gap-3 w-1/4 sm:w-1/6 md:w-[88px] lg:w-[92px] shrink-0 snap-start px-0.5 md:px-0 group focus:outline-none">
                   <div class="trade-circle w-[62px] h-[62px] sm:w-[66px] sm:h-[66px] md:w-[68px] md:h-[68px] rounded-full bg-brand-primary dark:bg-brand-d-cta dark:ring-1 dark:ring-white/10 flex items-center justify-center group-hover:opacity-95 group-active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : 'shadow-sm'}">
                     ${cat.icon}
                   </div>
@@ -1796,13 +1796,11 @@ function renderExploreView() {
 
           <!-- Indicador discreto cuando la fila de oficios excede el ancho visible -->
           ${exploreCategories.length > 4 ? `
-            <div id="trades-rail-dots" class="flex items-center justify-center gap-1.5 mt-1.5">
+            <div id="trades-rail-dots" class="flex items-center justify-center gap-1.5 mt-1">
               ${renderTradesRailDotsHTML(exploreCategories.length, 4)}
             </div>
           ` : ''}
         </div>
-
-        <div class="mb-2"></div>
 
         <!-- Cuadrícula de personas -->
         <div id="workers-grid-container">
