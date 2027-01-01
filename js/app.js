@@ -559,6 +559,7 @@ function render() {
   }
 
   window.scrollTo(0, 0);
+  syncHeaderDesktopSearch();
 }
 
 function updateBadgesAndNav() {
@@ -667,11 +668,25 @@ function setSortBy(sortMode) {
   render();
 }
 
-function handleSearchInput(value, animate = false) {
+function handleSearchInput(value, animate = false, source = 'main') {
   state.searchQuery = value;
   const container = document.getElementById('workers-grid-container');
+  const mainInput = document.getElementById('explore-search-input');
+  const headerInput = document.getElementById('header-desktop-search-input');
   const clearBtn = document.getElementById('search-clear-btn');
-  if (clearBtn) clearBtn.classList.toggle('hidden', !value.trim());
+  const headerClearBtn = document.getElementById('header-search-clear-btn');
+
+  if (source !== 'main' && mainInput && mainInput.value !== value) {
+    mainInput.value = value;
+  }
+  if (source !== 'header' && headerInput && headerInput.value !== value) {
+    headerInput.value = value;
+  }
+
+  const isEmpty = !value.trim();
+  if (clearBtn) clearBtn.classList.toggle('hidden', isEmpty);
+  if (headerClearBtn) headerClearBtn.classList.toggle('hidden', isEmpty);
+
   if (state.exploreMode === 'map' && document.getElementById('explore-map')) {
     syncExploreMapMarkers(false);
     return;
@@ -679,16 +694,77 @@ function handleSearchInput(value, animate = false) {
   if (container) {
     container.innerHTML = renderWorkersGridHTML(animate);
   }
+  syncHeaderDesktopSearch();
 }
 
-function clearSearch() {
+function clearSearch(source = 'main') {
   state.searchQuery = '';
-  const input = document.getElementById('explore-search-input');
-  if (input) {
-    input.value = '';
-    input.focus();
+  const mainInput = document.getElementById('explore-search-input');
+  const headerInput = document.getElementById('header-desktop-search-input');
+  if (mainInput) mainInput.value = '';
+  if (headerInput) headerInput.value = '';
+
+  const targetInput = source === 'header' ? headerInput : mainInput;
+  if (targetInput) targetInput.focus();
+
+  handleSearchInput('', true, source);
+}
+
+function handleHeaderSearchKeydown(e) {
+  if (e.key === 'Escape') {
+    if (state.searchQuery) {
+      clearSearch('header');
+    } else {
+      e.target.blur();
+    }
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    const grid = document.getElementById('workers-grid-container');
+    const header = document.getElementById('app-header');
+    if (grid && header) {
+      const top = grid.getBoundingClientRect().top + window.scrollY - header.offsetHeight - 16;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
   }
-  handleSearchInput('', true);
+}
+
+function syncHeaderDesktopSearch() {
+  const wrap = document.getElementById('header-desktop-search');
+  const headerInput = document.getElementById('header-desktop-search-input');
+  const headerClear = document.getElementById('header-search-clear-btn');
+  if (!wrap) return;
+
+  if (headerInput && headerInput.value !== state.searchQuery) {
+    headerInput.value = state.searchQuery;
+  }
+  if (headerClear) {
+    headerClear.classList.toggle('hidden', !state.searchQuery.trim());
+  }
+
+  const isExploreList = state.view === 'explore' && state.exploreMode === 'list';
+  const isDesktop = window.innerWidth >= 1024;
+  if (!isExploreList || !isDesktop) {
+    wrap.classList.remove('is-visible');
+    wrap.setAttribute('aria-hidden', 'true');
+    if (headerInput) headerInput.tabIndex = -1;
+    return;
+  }
+
+  const header = document.getElementById('app-header');
+  const mainSearch = document.getElementById('explore-search-input');
+  const isFocused = Boolean(headerInput && document.activeElement === headerInput);
+  let scrolledPastMain = false;
+
+  if (header && mainSearch) {
+    const headerBottom = header.getBoundingClientRect().bottom;
+    const mainSearchBottom = mainSearch.getBoundingClientRect().bottom;
+    scrolledPastMain = mainSearchBottom <= headerBottom + 6;
+  }
+
+  const shouldShow = scrolledPastMain || isFocused;
+  wrap.classList.toggle('is-visible', shouldShow);
+  wrap.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+  if (headerInput) headerInput.tabIndex = shouldShow ? 0 : -1;
 }
 
 function getWorkerCategories(worker) {
@@ -976,6 +1052,10 @@ function setExploreModeFromHeader(mode) {
     render();
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleExploreModeFromHeader() {
+  setExploreModeFromHeader(state.exploreMode === 'map' ? 'list' : 'map');
 }
 
 function syncHeaderExploreCapsule() {
@@ -4544,18 +4624,20 @@ async function syncFromSupabase() {
   }
 }
 
-// Sombra y borde sutil en el encabezado translúcido al hacer scroll
+// Sombra y borde sutil en el encabezado translúcido al hacer scroll + buscador en escritorio
 function updateHeaderScrollState() {
   const header = document.getElementById('app-header');
   if (header) {
     header.classList.toggle('is-scrolled', window.scrollY > 8);
   }
+  syncHeaderDesktopSearch();
 }
 
 window.addEventListener('scroll', updateHeaderScrollState, { passive: true });
 window.addEventListener('resize', () => {
   if (exploreMap) exploreMap.invalidateSize();
   syncTradesRailOverflow(document.getElementById('trades-rail'));
+  syncHeaderDesktopSearch();
 });
 window.addEventListener('orientationchange', () => {
   setTimeout(() => {

@@ -76,7 +76,7 @@
   </script>
 
   <!-- Estilos propios -->
-  <link rel="stylesheet" href="./css/styles.css?v=20270101b" />
+  <link rel="stylesheet" href="./css/styles.css?v=20270101c" />
 </head>
 <body>
 
@@ -87,7 +87,7 @@
     <header id="app-header" class="sticky top-0 cham-glass-header shrink-0 z-20">
       <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 lg:px-10 py-3 flex items-center justify-between gap-3">
         <!-- Izquierda: Volver (perfil) + Marca en escritorio -->
-        <div class="flex items-center gap-2 flex-1 lg:flex-none lg:min-w-[260px]">
+        <div class="flex items-center gap-2 flex-1 lg:min-w-0">
           <button id="btn-back" onclick="goBack()" aria-label="Volver"
             class="hidden p-2 -ml-2 rounded-full text-brand-primary dark:text-brand-d-primary hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition flex items-center gap-1.5 shrink-0">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -140,8 +140,8 @@
               </button>
             </div>
 
-            <!-- Logotipo central sin fondo, totalmente transparente sobre el vidrio esmerilado de la barra -->
-            <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Inicio de Cham"
+            <!-- Logotipo central sin fondo: alterna entre Lista y Mapa al tocarlo -->
+            <button type="button" onclick="toggleExploreModeFromHeader()" aria-label="Cambiar entre Lista y Mapa" title="Cambiar entre Lista y Mapa"
               class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-transparent flex items-center justify-center text-brand-primary dark:text-brand-d-primary active:scale-95 transition">
               <svg class="w-8 h-8 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M43.0 4.5C45.8 3.9 47.6 4.7 46.8 6.5C44.0 10.6 37.0 18.0 34.8 21.6C33.8 23.4 34.2 26.8 36.4 29.5L93.4 82.4C97.1 85.9 96.4 91.2 92.6 93.7C89.2 95.8 85.2 94.7 82.4 91.8L41.8 46.9C36.2 40.9 31.6 36.2 28.2 34.2C25.2 32.5 22.4 32.8 20.5 34.5L12.7 42.8C11.4 44.0 9.8 43.3 8.4 41.8L4.7 37.9C3.6 36.7 3.8 35.4 5.2 34.0L24.8 14.6C30.8 9.0 37.8 5.6 43.0 4.5Z" fill="currentColor"/>
@@ -161,8 +161,27 @@
           </button>
         </div>
 
-        <!-- Centro escritorio: Cápsula vidrio esmerilado Lista | Mapa + Navegación (si inició sesión) -->
-        <div class="hidden lg:flex items-center gap-2.5">
+        <!-- Centro escritorio: Buscador al desplazarse + Cápsula Lista | Mapa + Navegación (si inició sesión) -->
+        <div class="hidden lg:flex items-center justify-center gap-2.5 shrink-0">
+          <!-- Buscador compacto en barra superior (aparece al desplazarse abajo en Explora) -->
+          <div id="header-desktop-search" aria-hidden="true" class="cham-header-search relative shrink-0">
+            <svg class="w-3.5 h-3.5 text-brand-primary/75 dark:text-brand-d-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="header-desktop-search-input" type="search" tabindex="-1"
+              oninput="handleSearchInput(this.value, false, 'header')"
+              onkeydown="handleHeaderSearchKeydown(event)"
+              onblur="syncHeaderDesktopSearch()"
+              placeholder="Buscar persona, oficio o zona..."
+              aria-label="Buscar persona, oficio o zona"
+              class="w-full h-[36px] rounded-full cham-glass-capsule border border-purple-200/60 dark:border-brand-d-border/80 pl-9 pr-8 text-xs font-medium text-brand-dark dark:text-brand-d-text placeholder-brand-dark/50 dark:placeholder-brand-d-muted/75 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-brand-primary dark:focus:ring-brand-d-primary focus:border-brand-primary dark:focus:border-brand-d-primary transition" />
+            <button id="header-search-clear-btn" type="button" onmousedown="event.preventDefault()" onclick="clearSearch('header')" aria-label="Limpiar búsqueda"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-dark/55 dark:text-brand-d-muted hover:bg-purple-200/50 dark:hover:bg-brand-d-elevated transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
           <div id="header-desktop-explore-capsule" role="tablist" aria-label="Modo de vista"
             class="inline-flex items-center p-0 rounded-full overflow-hidden cham-glass-capsule shadow-sm">
             <button type="button" data-explore-tab="list" onclick="setExploreModeFromHeader('list')" role="tab" aria-selected="true"
@@ -206,7 +225,7 @@
         </div>
 
         <!-- Derecha: Botón Registrarme (escritorio) + Menú hamburguesa -->
-        <div class="flex items-center justify-end gap-1.5 flex-1 lg:flex-none lg:min-w-[260px]">
+        <div class="flex items-center justify-end gap-1.5 flex-1 lg:min-w-0">
           <button onclick="openRegisterModal()"
             class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold shadow-sm hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-95 transition mr-0.5 shrink-0">
             Registrarme
@@ -819,6 +838,6 @@
   <script src="./js/supabase-config.js?v=20261228"></script>
   <script src="./js/avatars.js?v=20270101c"></script>
   <script src="./js/data.js?v=20270101d"></script>
-  <script src="./js/app.js?v=20270101c"></script>
+  <script src="./js/app.js?v=20270101e"></script>
 </body>
 </html>
