@@ -42,6 +42,8 @@ const state = {
   mapListLayout: initialExplorePrefs.mapListLayout, // 'list' | 'grid'
   mapSelectedWorkerId: null,
   exploreMapView: null, // { lat, lng, zoom } para conservar zoom y posición al navegar o filtrar
+  exploreListScrollY: 0, // posición vertical en Lista para conservarla al volver del Mapa o de un perfil
+  exploreMapSideScrollTop: 0, // posición vertical de la lista lateral en Mapa
   userLat: null,
   userLng: null,
   selectedCategory: null,
@@ -400,6 +402,7 @@ function renderWorkerVisual(worker) {
 // =========================================================================
 
 let internalHistoryDepth = 0;
+let isRestoringExploreScroll = false;
 
 function syncUrlHash(replace = false) {
   let targetHash = state.exploreMode === 'map' ? '#mapa' : '#explora';
@@ -428,6 +431,7 @@ function syncUrlHash(replace = false) {
 }
 
 function applyRouteFromHash() {
+  saveCurrentExploreScroll();
   const hash = decodeURIComponent(window.location.hash || '').replace(/^#/, '');
   if (!hash) {
     state.view = 'explore';
@@ -462,7 +466,41 @@ function applyRouteFromHash() {
 // NAVEGACIÓN Y RENDERIZADO PRINCIPAL
 // =========================================================================
 
+function saveCurrentExploreScroll() {
+  if (state.view !== 'explore') return;
+  if (state.exploreMode === 'list') {
+    state.exploreListScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  } else if (state.exploreMode === 'map') {
+    const sideScroll = document.querySelector('.cham-map-side-scroll');
+    const sidebar = document.querySelector('.cham-map-sidebar');
+    if (sideScroll && sideScroll.scrollHeight > sideScroll.clientHeight) {
+      state.exploreMapSideScrollTop = sideScroll.scrollTop;
+    } else if (sidebar && sidebar.scrollHeight > sidebar.clientHeight) {
+      state.exploreMapSideScrollTop = sidebar.scrollTop;
+    }
+  }
+}
+
+function restoreExploreMapSideScroll() {
+  if (state.exploreMapSideScrollTop <= 0) return;
+  const sideScroll = document.querySelector('.cham-map-side-scroll');
+  const sidebar = document.querySelector('.cham-map-sidebar');
+  if (sideScroll && sideScroll.scrollHeight > sideScroll.clientHeight) {
+    sideScroll.scrollTop = state.exploreMapSideScrollTop;
+  } else if (sidebar && sidebar.scrollHeight > sidebar.clientHeight) {
+    sidebar.scrollTop = state.exploreMapSideScrollTop;
+  }
+}
+
 function navigateTo(view, params = {}) {
+  saveCurrentExploreScroll();
+
+  if (state.view === 'explore' && view === 'explore' && state.exploreMode === 'list') {
+    state.exploreListScrollY = 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
   if (state.view !== view) {
     state.previousView = state.view;
   }
@@ -541,7 +579,10 @@ function render() {
       syncTradesRailOverflow(rail);
     }
     if (state.exploreMode === 'map') {
-      requestAnimationFrame(() => initExploreMap());
+      requestAnimationFrame(() => {
+        initExploreMap();
+        restoreExploreMapSideScroll();
+      });
     }
   } else if (state.view === 'profile') {
     const worker = state.workers.find(w => w.id === state.selectedWorkerId) || state.workers[0];
@@ -558,8 +599,22 @@ function render() {
     main.innerHTML = renderSavedView();
   }
 
-  window.scrollTo(0, 0);
-  syncHeaderDesktopSearch();
+  if (state.view === 'explore' && state.exploreMode === 'list') {
+    const targetY = Math.max(0, state.exploreListScrollY || 0);
+    isRestoringExploreScroll = true;
+    window.scrollTo(0, targetY);
+    requestAnimationFrame(() => {
+      if (state.view === 'explore' && state.exploreMode === 'list') {
+        window.scrollTo(0, targetY);
+      }
+      isRestoringExploreScroll = false;
+      updateHeaderScrollState();
+    });
+  } else {
+    isRestoringExploreScroll = false;
+    window.scrollTo(0, 0);
+  }
+  updateHeaderScrollState();
 }
 
 function updateBadgesAndNav() {
@@ -588,10 +643,15 @@ function updateBadgesAndNav() {
     }
   });
 
-  // Mostrar navegación de escritorio únicamente con sesión iniciada
+  // Mostrar navegación de escritorio y secciones privadas del menú lateral únicamente con sesión iniciada
   const desktopNav = document.getElementById('desktop-nav');
   if (desktopNav) {
     desktopNav.classList.toggle('lg:flex', Boolean(state.currentUser));
+  }
+  const drawerAuthSection = document.getElementById('drawer-auth-section');
+  if (drawerAuthSection) {
+    drawerAuthSection.classList.toggle('hidden', !state.currentUser);
+    drawerAuthSection.classList.toggle('flex', Boolean(state.currentUser));
   }
 
   // Sincronizar navegación de escritorio
@@ -653,6 +713,8 @@ function toggleCategory(catId) {
       }
     });
     if (mapActive) {
+      state.exploreListScrollY = 0;
+      state.exploreMapSideScrollTop = 0;
       syncExploreMapMarkers(false);
     } else if (grid) {
       grid.innerHTML = renderWorkersGridHTML(true);
@@ -688,6 +750,8 @@ function handleSearchInput(value, animate = false, source = 'main') {
   if (headerClearBtn) headerClearBtn.classList.toggle('hidden', isEmpty);
 
   if (state.exploreMode === 'map' && document.getElementById('explore-map')) {
+    state.exploreListScrollY = 0;
+    state.exploreMapSideScrollTop = 0;
     syncExploreMapMarkers(false);
     return;
   }
@@ -1033,6 +1097,7 @@ function getExploreMapWorkers() {
 function setExploreMode(mode) {
   const nextMode = mode === 'map' ? 'map' : 'list';
   if (state.exploreMode === nextMode) return;
+  saveCurrentExploreScroll();
   state.exploreMode = nextMode;
   saveExplorePrefs();
   syncUrlHash(false);
@@ -1046,12 +1111,15 @@ function setExploreModeFromHeader(mode) {
     saveExplorePrefs();
     navigateTo('explore');
   } else if (state.exploreMode !== nextMode) {
+    saveCurrentExploreScroll();
     state.exploreMode = nextMode;
     saveExplorePrefs();
     syncUrlHash(false);
     render();
+  } else if (nextMode === 'list') {
+    state.exploreListScrollY = 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function toggleExploreModeFromHeader() {
@@ -4622,11 +4690,19 @@ async function syncFromSupabase() {
   }
 }
 
-// Sombra y borde sutil en el encabezado translúcido al hacer scroll + buscador en escritorio
+// Sombra y borde sutil en el encabezado translúcido al hacer scroll + buscador en escritorio + memoria de posición
 function updateHeaderScrollState() {
   const header = document.getElementById('app-header');
   if (header) {
     header.classList.toggle('is-scrolled', window.scrollY > 8);
+  }
+  if (
+    !isRestoringExploreScroll
+    && state.view === 'explore'
+    && state.exploreMode === 'list'
+    && !document.documentElement.classList.contains('cham-map-locked')
+  ) {
+    state.exploreListScrollY = window.scrollY || document.documentElement.scrollTop || 0;
   }
   syncHeaderDesktopSearch();
 }
@@ -4645,6 +4721,9 @@ window.addEventListener('orientationchange', () => {
 });
 
 // Inicialización y soporte para botón Atrás/Adelante del navegador y enlaces directos
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
 window.addEventListener('popstate', applyRouteFromHash);
 window.addEventListener('hashchange', applyRouteFromHash);
 window.addEventListener('DOMContentLoaded', () => {

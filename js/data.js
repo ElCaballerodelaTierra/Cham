@@ -138,9 +138,11 @@ const CATEGORIES = [
     label: 'Carpintería',
     icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <g transform="translate(0 1) rotate(-28 18 18)">
-        <path d="M5 15.8L22.5 13V21.2L20.5 23.2L19 21.2L17 23.2L15.5 21.2L13.5 23.2L12 21.2L10 23.2L8.5 21.2L6.5 23.2L5 21.2Z"/>
-        <path d="M22 12H28C29.6 12 30.8 13.2 30.8 14.8V20.8C30.8 22.4 29.6 23.6 28 23.6H23.8C22.8 23.6 22 22.8 22 21.8V12Z" fill="currentColor" stroke="none"/>
-        <rect x="24.5" y="15" width="3.6" height="5.6" rx="1.4" class="fill-brand-primary dark:fill-brand-d-cta" stroke="none"/>
+        <g class="trade-anim-saw">
+          <path d="M5 15.8L22.5 13V21.2L20.5 23.2L19 21.2L17 23.2L15.5 21.2L13.5 23.2L12 21.2L10 23.2L8.5 21.2L6.5 23.2L5 21.2Z"/>
+          <path d="M22 12H28C29.6 12 30.8 13.2 30.8 14.8V20.8C30.8 22.4 29.6 23.6 28 23.6H23.8C22.8 23.6 22 22.8 22 21.8V12Z" fill="currentColor" stroke="none"/>
+          <rect x="24.5" y="15" width="3.6" height="5.6" rx="1.4" class="fill-brand-primary dark:fill-brand-d-cta" stroke="none"/>
+        </g>
       </g>
     </svg>`
   },
@@ -152,34 +154,46 @@ const CATEGORIES = [
       <path d="M19 8V13.5"/>
       <path d="M27.5 14H17C13.7 14 11 16.7 11 20V20.5"/>
       <path d="M27.5 11.5V16.5"/>
-      <path d="M11 23.2C11 23.2 8 26.2 8 28C8 29.7 9.3 31 11 31C12.7 31 14 29.7 14 28C14 26.2 11 23.2 11 23.2Z" fill="currentColor" stroke="none"/>
+      <path class="trade-anim-drop" d="M11 23.2C11 23.2 8 26.2 8 28C8 29.7 9.3 31 11 31C12.7 31 14 29.7 14 28C14 26.2 11 23.2 11 23.2Z" fill="currentColor" stroke="none"/>
     </svg>`
   },
   {
     id: 'electricidad',
     label: 'Electricidad',
     icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <g class="trade-anim-hidden-rest trade-anim-bulb-rays" stroke-width="2">
+        <path d="M18 2.2V4.1"/>
+        <path d="M8.5 6.8L9.9 8.1"/>
+        <path d="M27.5 6.8L26.1 8.1"/>
+        <path d="M4.3 15.2H6.2"/>
+        <path d="M29.8 15.2H31.7"/>
+      </g>
+      <path class="trade-anim-hidden-rest trade-anim-bulb-glow" d="M18 6.5C13 6.5 9 10.4 9 15.2C9 18.4 10.8 21.1 13.4 22.5H22.6C25.2 21.1 27 18.4 27 15.2C27 10.4 23 6.5 18 6.5Z" fill="currentColor" stroke="none"/>
       <path d="M18 6.5C13 6.5 9 10.4 9 15.2C9 18.4 10.8 21.1 13.4 22.5V24.8C13.4 25.5 14 26 14.7 26H21.3C22 26 22.6 25.5 22.6 24.8V22.5C25.2 21.1 27 18.4 27 15.2C27 10.4 23 6.5 18 6.5Z"/>
       <path d="M14.5 29.5H21.5"/>
-      <path d="M19.2 10.8L14.6 16.8H18.2L16.8 21.5L21.6 15.2H18L19.2 10.8Z" fill="currentColor" stroke="none"/>
+      <path class="trade-anim-bolt" d="M19.2 10.8L14.6 16.8H18.2L16.8 21.5L21.6 15.2H18L19.2 10.8Z" fill="currentColor" stroke="none"/>
     </svg>`
   },
   {
     id: 'albanileria',
     label: 'Albañilería',
     icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="6.5" y="9" width="23" height="18" rx="2.5"/>
-      <path d="M6.5 15H29.5M6.5 21H29.5"/>
-      <path d="M18 9V15M12.5 15V21M23.5 15V21M18 21V27"/>
+      <path d="M6.5 15V24.5C6.5 25.9 7.6 27 9 27H27C28.4 27 29.5 25.9 29.5 24.5V15H6.5Z"/>
+      <path d="M6.5 21H29.5M12.5 15V21M23.5 15V21M18 21V27"/>
+      <path class="trade-anim-brick-a" d="M6.5 15V11.5C6.5 10.1 7.6 9 9 9H18V15H6.5Z"/>
+      <path class="trade-anim-brick-b" d="M18 9H27C28.4 9 29.5 10.1 29.5 11.5V15H18V9Z"/>
     </svg>`
   },
   {
     id: 'pintura',
     label: 'Pintura',
     icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="7" y="8" width="18" height="7" rx="2.5" fill="currentColor" stroke="none"/>
-      <path d="M25 11.5H28V16.5L18 19.5V22.5"/>
-      <rect x="15.5" y="22.5" width="5" height="7.5" rx="2" fill="currentColor" stroke="none"/>
+      <rect class="trade-anim-hidden-rest trade-anim-paint-trail" x="7" y="4.5" width="18" height="10" rx="2.5" fill="currentColor" stroke="none"/>
+      <g class="trade-anim-roller">
+        <rect x="7" y="8" width="18" height="7" rx="2.5" fill="currentColor" stroke="none"/>
+        <path d="M25 11.5H28V16.5L18 19.5V22.5"/>
+        <rect x="15.5" y="22.5" width="5" height="7.5" rx="2" fill="currentColor" stroke="none"/>
+      </g>
     </svg>`
   },
   {
@@ -187,8 +201,8 @@ const CATEGORIES = [
     label: 'Jardinería',
     icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M18 29V15"/>
-      <path d="M18 21C18 14 23 9 29 9C29 15 24.5 21 18 21Z" fill="currentColor" stroke="none"/>
-      <path d="M18 18C18 12.5 13.5 8.5 8 8.5C8 14 12 18 18 18Z" fill="currentColor" stroke="none" opacity="0.88"/>
+      <path class="trade-anim-leaf-r" d="M18 21C18 14 23 9 29 9C29 15 24.5 21 18 21Z" fill="currentColor" stroke="none"/>
+      <path class="trade-anim-leaf-l" d="M18 18C18 12.5 13.5 8.5 8 8.5C8 14 12 18 18 18Z" fill="currentColor" stroke="none" opacity="0.88"/>
       <path d="M12 29H24"/>
     </svg>`
   },
@@ -196,7 +210,10 @@ const CATEGORIES = [
     id: 'herreria',
     label: 'Herrería',
     icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M5.2 12.9C7.5 11.1 10.4 10.5 13.2 10.5H28.8C29.9 10.5 30.8 11.4 30.8 12.5V14.5C30.8 16.2 29.5 17.5 27.8 17.5H25.5C23.2 18.8 23.2 21 25.4 22.4H27.4C28.4 22.4 29.2 23.2 29.2 24.2V25.3C29.2 26 28.6 26.6 27.9 26.6H10.6C9.9 26.6 9.3 26 9.3 25.3V24.2C9.3 23.2 10.1 22.4 11.1 22.4H13.1C15.3 21 15.3 18.8 13.2 17.5C9.5 17.3 6.8 15.5 5.2 13.8C4.8 13.4 4.8 13.2 5.2 12.9Z" fill="currentColor" stroke="none"/>
+      <circle class="trade-anim-hidden-rest trade-anim-spark-1" cx="16" cy="9.5" r="1.2" fill="currentColor" stroke="none"/>
+      <circle class="trade-anim-hidden-rest trade-anim-spark-2" cx="21" cy="9.5" r="1.1" fill="currentColor" stroke="none"/>
+      <circle class="trade-anim-hidden-rest trade-anim-spark-3" cx="24" cy="9.5" r="1" fill="currentColor" stroke="none"/>
+      <path class="trade-anim-anvil" d="M5.2 12.9C7.5 11.1 10.4 10.5 13.2 10.5H28.8C29.9 10.5 30.8 11.4 30.8 12.5V14.5C30.8 16.2 29.5 17.5 27.8 17.5H25.5C23.2 18.8 23.2 21 25.4 22.4H27.4C28.4 22.4 29.2 23.2 29.2 24.2V25.3C29.2 26 28.6 26.6 27.9 26.6H10.6C9.9 26.6 9.3 26 9.3 25.3V24.2C9.3 23.2 10.1 22.4 11.1 22.4H13.1C15.3 21 15.3 18.8 13.2 17.5C9.5 17.3 6.8 15.5 5.2 13.8C4.8 13.4 4.8 13.2 5.2 12.9Z" fill="currentColor" stroke="none"/>
     </svg>`
   }
 ];
@@ -210,41 +227,59 @@ const EXTRA_TRADES = [
     id: 'cerrajeria',
     label: 'Cerrajería',
     icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="9.5" y="16.5" width="17" height="12.5" rx="3.2" fill="currentColor" stroke="none"/>
-      <path d="M13 16.5V12.5C13 9.7 15.2 7.5 18 7.5C20.8 7.5 23 9.7 23 12.5V16.5"/>
-      <circle cx="18" cy="22.5" r="1.8" class="fill-brand-primary dark:fill-brand-d-cta" stroke="none"/>
+      <path class="trade-anim-shackle" d="M13 16.5V12.5C13 9.7 15.2 7.5 18 7.5C20.8 7.5 23 9.7 23 12.5V22.5"/>
+      <g class="trade-anim-lock-body">
+        <rect x="9.5" y="16.5" width="17" height="12.5" rx="3.2" fill="currentColor" stroke="none"/>
+        <circle cx="18" cy="22.5" r="1.8" class="fill-brand-primary dark:fill-brand-d-cta" stroke="none"/>
+      </g>
     </svg>`
   },
   {
     id: 'limpieza',
     label: 'Limpieza',
     icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M16 7L18 14L25 16L18 18L16 25L14 18L7 16L14 14L16 7Z" fill="currentColor" stroke="none"/>
-      <path d="M25.5 20L26.7 23.3L30 24.5L26.7 25.7L25.5 29L24.3 25.7L21 24.5L24.3 23.3L25.5 20Z" fill="currentColor" stroke="none" opacity="0.88"/>
+      <path class="trade-anim-sparkle-1" d="M16 7L18 14L25 16L18 18L16 25L14 18L7 16L14 14L16 7Z" fill="currentColor" stroke="none"/>
+      <path class="trade-anim-sparkle-2" d="M25.5 20L26.7 23.3L30 24.5L26.7 25.7L25.5 29L24.3 25.7L21 24.5L24.3 23.3L25.5 20Z" fill="currentColor" stroke="none" opacity="0.88"/>
     </svg>`
   },
   {
     id: 'mecanica',
     label: 'Mecánica',
     icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M26.5 9.5C24.8 8.7 22.7 9 21.3 10.4C20 11.7 19.7 13.5 20.3 15.1L10.3 25.1C9.4 26 9.4 27.4 10.3 28.3C11.2 29.2 12.6 29.2 13.5 28.3L23.5 18.3C25.1 18.9 26.9 18.6 28.2 17.3C29.6 15.9 29.9 13.8 29.1 12.1L26.4 14.8L23.8 12.2L26.5 9.5Z" fill="currentColor" stroke="none"/>
+      <path class="trade-anim-wrench" d="M26.5 9.5C24.8 8.7 22.7 9 21.3 10.4C20 11.7 19.7 13.5 20.3 15.1L10.3 25.1C9.4 26 9.4 27.4 10.3 28.3C11.2 29.2 12.6 29.2 13.5 28.3L23.5 18.3C25.1 18.9 26.9 18.6 28.2 17.3C29.6 15.9 29.9 13.8 29.1 12.1L26.4 14.8L23.8 12.2L26.5 9.5Z" fill="currentColor" stroke="none"/>
     </svg>`
   },
   {
     id: 'clima',
     label: 'Aire acondicionado',
-    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M18 7V29M7 18H29M10.5 10.5L25.5 25.5M25.5 10.5L10.5 25.5"/>
-      <circle cx="18" cy="18" r="2.5" fill="currentColor" stroke="none"/>
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <g class="trade-anim-snow-wrap">
+        <path class="trade-anim-snow-arm" pathLength="100" d="M18 18L18 6.5"/>
+        <path class="trade-anim-snow-arm" pathLength="100" d="M18 18L28 12.2"/>
+        <path class="trade-anim-snow-arm" pathLength="100" d="M18 18L28 23.8"/>
+        <path class="trade-anim-snow-arm" pathLength="100" d="M18 18L18 29.5"/>
+        <path class="trade-anim-snow-arm" pathLength="100" d="M18 18L8 23.8"/>
+        <path class="trade-anim-snow-arm" pathLength="100" d="M18 18L8 12.2"/>
+        <path class="trade-anim-snow-tip" pathLength="100" d="M15.4 8.3L18 10.8L20.6 8.3"/>
+        <path class="trade-anim-snow-tip" pathLength="100" d="M25.1 10.9L24.2 14.4L27.7 15.4"/>
+        <path class="trade-anim-snow-tip" pathLength="100" d="M27.7 20.6L24.2 21.6L25.1 25.1"/>
+        <path class="trade-anim-snow-tip" pathLength="100" d="M20.6 27.7L18 25.2L15.4 27.7"/>
+        <path class="trade-anim-snow-tip" pathLength="100" d="M10.9 25.1L11.8 21.6L8.3 20.6"/>
+        <path class="trade-anim-snow-tip" pathLength="100" d="M8.3 15.4L11.8 14.4L10.9 10.9"/>
+      </g>
     </svg>`
   },
   {
     id: 'tapiceria',
     label: 'Tapicería',
-    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M10 17V12.5C10 10.8 11.3 9.5 13 9.5H23C24.7 9.5 26 10.8 26 12.5V17"/>
-      <rect x="7" y="16.5" width="22" height="8.5" rx="3" fill="currentColor" stroke="none"/>
-      <path d="M10.5 25V28M25.5 25V28"/>
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <path class="trade-anim-hidden-rest trade-anim-sofa-cover-back" d="M8.5 20V12.5C8.5 10.8 9.8 9.5 11.5 9.5H24.5C26.2 9.5 27.5 10.8 27.5 12.5V20Z" fill="currentColor" stroke="none"/>
+      <path class="trade-anim-hidden-rest trade-anim-sofa-cover-seat" d="M7 15.5C5.6 15.5 4.5 16.6 4.5 18V23C4.5 24.1 5.4 25 6.5 25H29.5C30.6 25 31.5 24.1 31.5 23V18C31.5 16.6 30.4 15.5 29 15.5C27.6 15.5 26.5 16.6 26.5 18V20H9.5V18C9.5 16.6 8.4 15.5 7 15.5Z" fill="currentColor" stroke="none"/>
+      <g class="trade-anim-sofa-outline">
+        <path d="M8.5 15.5V12.5C8.5 10.8 9.8 9.5 11.5 9.5H24.5C26.2 9.5 27.5 10.8 27.5 12.5V15.5"/>
+        <path d="M7 15.5C5.6 15.5 4.5 16.6 4.5 18V23C4.5 24.1 5.4 25 6.5 25H29.5C30.6 25 31.5 24.1 31.5 23V18C31.5 16.6 30.4 15.5 29 15.5C27.6 15.5 26.5 16.6 26.5 18V20H9.5V18C9.5 16.6 8.4 15.5 7 15.5Z"/>
+        <path d="M8 25V27.5M28 25V27.5"/>
+      </g>
     </svg>`
   },
   { id: 'otro', label: 'Otro...' }

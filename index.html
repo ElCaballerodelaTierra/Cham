@@ -76,7 +76,7 @@
   </script>
 
   <!-- Estilos propios -->
-  <link rel="stylesheet" href="./css/styles.css?v=20270101c" />
+  <link rel="stylesheet" href="./css/styles.css?v=20270101i" />
 </head>
 <body>
 
@@ -116,9 +116,9 @@
         <div class="lg:hidden shrink-0 h-12 flex items-center justify-center">
           <div id="header-mobile-explore-capsule" role="tablist" aria-label="Modo de vista"
             class="relative h-12 inline-flex items-center">
-            <div class="inline-flex items-center p-0 rounded-full overflow-hidden cham-glass-capsule cham-glass-capsule-cutout shadow-sm">
+            <div class="w-[212px] h-[36px] inline-flex items-center p-0 rounded-full overflow-hidden cham-glass-capsule cham-glass-capsule-cutout shadow-sm">
               <button type="button" data-explore-tab="list" onclick="setExploreModeFromHeader('list')" role="tab" aria-selected="true"
-                class="min-w-[106px] pl-3.5 pr-9 h-[36px] rounded-l-full text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5 cham-explore-tab-active">
+                class="w-[106px] pl-3.5 pr-9 h-[36px] rounded-l-full text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5 cham-explore-tab-active">
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
                   <line x1="8" y1="6" x2="21" y2="6"/>
                   <line x1="8" y1="12" x2="21" y2="12"/>
@@ -131,7 +131,7 @@
               </button>
 
               <button type="button" data-explore-tab="map" onclick="setExploreModeFromHeader('map')" role="tab" aria-selected="false"
-                class="min-w-[106px] pl-9 pr-3.5 h-[36px] rounded-r-full text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5 text-brand-dark/70 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text">
+                class="w-[106px] pl-9 pr-3.5 h-[36px] rounded-r-full text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5 text-brand-dark/70 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text">
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="9"/>
                   <polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/>
@@ -248,13 +248,13 @@
       <!-- Renderizado por JavaScript -->
     </main>
 
-    <!-- MENÚ LATERAL DESLIZABLE (DRAWER) -->
+    <!-- MENÚ LATERAL DESLIZABLE (DRAWER TRANSLÚCIDO ESTILO VIDRIO ESMERILADO) -->
     <div id="drawer-overlay" class="hidden fixed inset-0 z-40">
-      <div onclick="closeDrawer()" class="drawer-backdrop absolute inset-0 bg-brand-dark/30 dark:bg-black/60 backdrop-blur-[2px]"></div>
-      <aside id="drawer-panel" class="drawer-panel absolute top-0 right-0 h-full w-72 bg-white dark:bg-brand-d-surface dark:border-l dark:border-brand-d-border shadow-2xl rounded-l-3xl p-6 flex flex-col translate-x-full">
+      <div onclick="closeDrawer()" class="drawer-backdrop absolute inset-0 bg-brand-dark/18 dark:bg-black/35"></div>
+      <aside id="drawer-panel" class="drawer-panel cham-glass-drawer absolute top-0 right-0 h-full w-72 rounded-l-3xl p-6 flex flex-col translate-x-full">
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-full bg-brand-surface dark:bg-brand-d-accent flex items-center justify-center text-brand-primary dark:text-brand-d-primary">
+            <div class="w-9 h-9 rounded-full bg-brand-primary/10 dark:bg-white/10 flex items-center justify-center text-brand-primary dark:text-brand-d-primary">
               <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none">
                 <path d="M43.0 4.5C45.8 3.9 47.6 4.7 46.8 6.5C44.0 10.6 37.0 18.0 34.8 21.6C33.8 23.4 34.2 26.8 36.4 29.5L93.4 82.4C97.1 85.9 96.4 91.2 92.6 93.7C89.2 95.8 85.2 94.7 82.4 91.8L41.8 46.9C36.2 40.9 31.6 36.2 28.2 34.2C25.2 32.5 22.4 32.8 20.5 34.5L12.7 42.8C11.4 44.0 9.8 43.3 8.4 41.8L4.7 37.9C3.6 36.7 3.8 35.4 5.2 34.0L24.8 14.6C30.8 9.0 37.8 5.6 43.0 4.5Z" fill="currentColor"/>
                 <path d="M86.8 5.4L78.4 13.8A4.9 4.9 0 0 0 85.3 20.7L93.8 12.2A15.8 15.8 0 0 1 73.1 34.6L64.1 43.4C62.2 45.2 59.8 44.5 57.6 42.3C55.4 40.1 54.9 38.4 56.6 36.6L66.1 26.9A15.8 15.8 0 0 1 86.8 5.4Z" fill="currentColor"/>
@@ -266,7 +266,7 @@
               <span class="block text-[11px] text-brand-primary dark:text-brand-d-muted">Personas confiables</span>
             </div>
           </div>
-          <button onclick="closeDrawer()" aria-label="Cerrar menú" class="p-2 rounded-full hover:bg-brand-surface dark:hover:bg-brand-d-elevated text-brand-primary dark:text-brand-d-primary">
+          <button onclick="closeDrawer()" aria-label="Cerrar menú" class="p-2 rounded-full hover:bg-brand-primary/10 dark:hover:bg-white/10 text-brand-primary dark:text-brand-d-primary transition">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
               <path d="M18 6L6 18M6 6l12 12"/>
             </svg>
@@ -274,47 +274,8 @@
         </div>
 
         <div class="flex flex-col gap-2 flex-1">
-          <button onclick="closeDrawer(); navigateTo('explore')" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-surface dark:hover:bg-brand-d-elevated text-left transition">
-            <span class="text-brand-primary dark:text-brand-d-primary">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
-            </span>
-            Explorar personas
-          </button>
-
-          <button onclick="closeDrawer(); openRegisterModal()" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-surface dark:hover:bg-brand-d-elevated text-left transition">
-            <span class="text-brand-primary dark:text-brand-d-primary">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-            </span>
-            Registrarme
-          </button>
-
-          <button onclick="closeDrawer(); navigateTo('saved')" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-surface dark:hover:bg-brand-d-elevated text-left transition">
-            <div class="flex items-center gap-3.5">
-              <span class="text-brand-primary dark:text-brand-d-primary">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-              </span>
-              Mis guardados
-            </div>
-            <span id="saved-count-badge" class="text-xs font-bold bg-brand-accent dark:bg-brand-d-accent text-brand-dark dark:text-brand-d-primary px-2 py-0.5 rounded-full">1</span>
-          </button>
-
-          <button onclick="closeDrawer(); navigateTo('requests')" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-surface dark:hover:bg-brand-d-elevated text-left transition">
-            <div class="flex items-center gap-3.5">
-              <span class="text-brand-primary dark:text-brand-d-primary">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <line x1="8" y1="13" x2="16" y2="13"/>
-                  <line x1="8" y1="17" x2="13" y2="17"/>
-                </svg>
-              </span>
-              Mis solicitudes
-            </div>
-            <span id="drawer-req-badge" class="hidden text-xs font-bold bg-brand-primary dark:bg-brand-d-cta text-white px-2 py-0.5 rounded-full">0</span>
-          </button>
-
-          <!-- Interruptor de Tema Oscuro -->
-          <button onclick="toggleTheme()" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-surface dark:hover:bg-brand-d-elevated text-left transition">
+          <!-- Interruptor de Tema Oscuro (arriba) -->
+          <button onclick="toggleTheme()" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-primary/10 dark:hover:bg-white/10 text-left transition">
             <div class="flex items-center gap-3.5">
               <span class="text-brand-primary dark:text-brand-d-primary">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -328,7 +289,42 @@
             </span>
           </button>
 
-          <button onclick="closeDrawer(); openAboutModal()" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-surface dark:hover:bg-brand-d-elevated text-left transition">
+          <button onclick="closeDrawer(); openRegisterModal()" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-brand-primary/10 dark:bg-brand-d-cta/25 text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-primary/15 dark:hover:bg-brand-d-cta/35 text-left transition">
+            <span class="text-brand-primary dark:text-brand-d-primary">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            </span>
+            Registrarme
+          </button>
+
+          <!-- Secciones visibles únicamente al iniciar sesión -->
+          <div id="drawer-auth-section" class="hidden flex-col gap-2">
+            <button onclick="closeDrawer(); navigateTo('saved')" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-primary/10 dark:hover:bg-white/10 text-left transition">
+              <div class="flex items-center gap-3.5">
+                <span class="text-brand-primary dark:text-brand-d-primary">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                </span>
+                Mis guardados
+              </div>
+              <span id="saved-count-badge" class="text-xs font-bold bg-brand-accent dark:bg-brand-d-accent text-brand-dark dark:text-brand-d-primary px-2 py-0.5 rounded-full">1</span>
+            </button>
+
+            <button onclick="closeDrawer(); navigateTo('requests')" class="flex items-center justify-between px-4 py-3.5 rounded-2xl text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-primary/10 dark:hover:bg-white/10 text-left transition">
+              <div class="flex items-center gap-3.5">
+                <span class="text-brand-primary dark:text-brand-d-primary">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="8" y1="13" x2="16" y2="13"/>
+                    <line x1="8" y1="17" x2="13" y2="17"/>
+                  </svg>
+                </span>
+                Mis solicitudes
+              </div>
+              <span id="drawer-req-badge" class="hidden text-xs font-bold bg-brand-primary dark:bg-brand-d-cta text-white px-2 py-0.5 rounded-full">0</span>
+            </button>
+          </div>
+
+          <button onclick="closeDrawer(); openAboutModal()" class="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-brand-dark dark:text-brand-d-text font-semibold hover:bg-brand-primary/10 dark:hover:bg-white/10 text-left transition">
             <span class="text-brand-primary dark:text-brand-d-primary">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             </span>
@@ -336,7 +332,7 @@
           </button>
         </div>
 
-        <div class="pt-4 border-t border-purple-100 dark:border-brand-d-border">
+        <div class="pt-4 border-t border-brand-primary/15 dark:border-white/10">
           <p class="text-xs text-brand-dark/60 dark:text-brand-d-muted">
             Encontrando y destacando a personas confiables en tu comunidad.
           </p>
@@ -837,7 +833,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/supabase-config.js?v=20261228"></script>
   <script src="./js/avatars.js?v=20270101c"></script>
-  <script src="./js/data.js?v=20270101d"></script>
-  <script src="./js/app.js?v=20270101f"></script>
+  <script src="./js/data.js?v=20270101g"></script>
+  <script src="./js/app.js?v=20270101h"></script>
 </body>
 </html>
