@@ -76,7 +76,7 @@
   </script>
 
   <!-- Estilos propios -->
-  <link rel="stylesheet" href="./css/styles.css?v=20261231j" />
+  <link rel="stylesheet" href="./css/styles.css?v=20270101a" />
 </head>
 <body>
 
@@ -86,8 +86,8 @@
     <!-- ENCABEZADO SUPERIOR (Header sticky translúcido estilo vidrio esmerilado) -->
     <header id="app-header" class="sticky top-0 cham-glass-header shrink-0 z-20">
       <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 lg:px-10 py-3 flex items-center justify-between gap-3">
-        <!-- Izquierda: Volver (móvil/perfil) + Marca en escritorio -->
-        <div class="flex items-center gap-2 min-w-[44px] lg:min-w-[260px]">
+        <!-- Izquierda: Volver (perfil) + Marca en escritorio -->
+        <div class="flex items-center gap-2 flex-1 lg:flex-none lg:min-w-[260px]">
           <button id="btn-back" onclick="goBack()" aria-label="Volver"
             class="hidden p-2 -ml-2 rounded-full text-brand-primary dark:text-brand-d-primary hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition flex items-center gap-1.5 shrink-0">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -112,38 +112,105 @@
           </button>
         </div>
 
-        <!-- Centro: Solo ícono en móvil/tablet -->
-        <button onclick="navigateTo('explore')" aria-label="Ir a Explora"
-          class="lg:hidden p-2 rounded-2xl hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition flex items-center justify-center">
-          <svg class="w-8 h-8 text-brand-primary dark:text-brand-d-primary shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M43.0 4.5C45.8 3.9 47.6 4.7 46.8 6.5C44.0 10.6 37.0 18.0 34.8 21.6C33.8 23.4 34.2 26.8 36.4 29.5L93.4 82.4C97.1 85.9 96.4 91.2 92.6 93.7C89.2 95.8 85.2 94.7 82.4 91.8L41.8 46.9C36.2 40.9 31.6 36.2 28.2 34.2C25.2 32.5 22.4 32.8 20.5 34.5L12.7 42.8C11.4 44.0 9.8 43.3 8.4 41.8L4.7 37.9C3.6 36.7 3.8 35.4 5.2 34.0L24.8 14.6C30.8 9.0 37.8 5.6 43.0 4.5Z" fill="currentColor"/>
-            <path d="M86.8 5.4L78.4 13.8A4.9 4.9 0 0 0 85.3 20.7L93.8 12.2A15.8 15.8 0 0 1 73.1 34.6L64.1 43.4C62.2 45.2 59.8 44.5 57.6 42.3C55.4 40.1 54.9 38.4 56.6 36.6L66.1 26.9A15.8 15.8 0 0 1 86.8 5.4Z" fill="currentColor"/>
-            <path d="M38.0 55.4C39.8 53.6 42.1 54.3 44.3 56.5C46.4 58.6 46.7 60.6 44.8 62.6L34.8 72.6A15.8 15.8 0 0 1 13.9 94.1L22.5 85.5A4.9 4.9 0 0 0 15.6 78.6L6.8 87.4A15.8 15.8 0 0 1 27.8 65.7L38.0 55.4Z" fill="currentColor"/>
-          </svg>
-        </button>
+        <!-- Centro móvil/tablet: Cápsula vidrio esmerilado con recorte circular transparente al centro -->
+        <div class="lg:hidden shrink-0 h-12 flex items-center justify-center">
+          <div id="header-mobile-explore-capsule" role="tablist" aria-label="Modo de vista"
+            class="relative h-12 inline-flex items-center">
+            <div class="inline-flex items-center p-0 rounded-full overflow-hidden cham-glass-capsule cham-glass-capsule-cutout shadow-sm">
+              <button type="button" data-explore-tab="list" onclick="setExploreModeFromHeader('list')" role="tab" aria-selected="true"
+                class="min-w-[106px] pl-3.5 pr-9 h-[36px] rounded-l-full text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5 cham-explore-tab-active">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                  <line x1="8" y1="6" x2="21" y2="6"/>
+                  <line x1="8" y1="12" x2="21" y2="12"/>
+                  <line x1="8" y1="18" x2="21" y2="18"/>
+                  <circle cx="4" cy="6" r="1" fill="currentColor"/>
+                  <circle cx="4" cy="12" r="1" fill="currentColor"/>
+                  <circle cx="4" cy="18" r="1" fill="currentColor"/>
+                </svg>
+                <span>Lista</span>
+              </button>
 
-        <!-- Navegación horizontal para escritorio (solo visible al iniciar sesión) -->
-        <nav id="desktop-nav" aria-label="Navegación principal" class="hidden items-center gap-1.5 bg-brand-surface/75 dark:bg-brand-d-surface px-2 py-1.5 rounded-full border border-purple-100/80 dark:border-brand-d-border">
-          <button onclick="navigateTo('explore')" data-desktop-tab="explore"
-            class="desktop-nav-item px-4 py-1.5 rounded-full text-sm font-semibold transition flex items-center gap-1.5 bg-brand-accent dark:bg-brand-d-accent text-brand-dark dark:text-brand-d-primary">
-            Explora
+              <button type="button" data-explore-tab="map" onclick="setExploreModeFromHeader('map')" role="tab" aria-selected="false"
+                class="min-w-[106px] pl-9 pr-3.5 h-[36px] rounded-r-full text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5 text-brand-dark/70 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                  <line x1="8" y1="2" x2="8" y2="18"/>
+                  <line x1="16" y1="6" x2="16" y2="22"/>
+                </svg>
+                <span>Mapa</span>
+              </button>
+            </div>
+
+            <!-- Logotipo central sin fondo, totalmente transparente sobre el vidrio esmerilado de la barra -->
+            <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Inicio de Cham"
+              class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-transparent flex items-center justify-center text-brand-primary dark:text-brand-d-primary active:scale-95 transition">
+              <svg class="w-8 h-8 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M43.0 4.5C45.8 3.9 47.6 4.7 46.8 6.5C44.0 10.6 37.0 18.0 34.8 21.6C33.8 23.4 34.2 26.8 36.4 29.5L93.4 82.4C97.1 85.9 96.4 91.2 92.6 93.7C89.2 95.8 85.2 94.7 82.4 91.8L41.8 46.9C36.2 40.9 31.6 36.2 28.2 34.2C25.2 32.5 22.4 32.8 20.5 34.5L12.7 42.8C11.4 44.0 9.8 43.3 8.4 41.8L4.7 37.9C3.6 36.7 3.8 35.4 5.2 34.0L24.8 14.6C30.8 9.0 37.8 5.6 43.0 4.5Z" fill="currentColor"/>
+                <path d="M86.8 5.4L78.4 13.8A4.9 4.9 0 0 0 85.3 20.7L93.8 12.2A15.8 15.8 0 0 1 73.1 34.6L64.1 43.4C62.2 45.2 59.8 44.5 57.6 42.3C55.4 40.1 54.9 38.4 56.6 36.6L66.1 26.9A15.8 15.8 0 0 1 86.8 5.4Z" fill="currentColor"/>
+                <path d="M38.0 55.4C39.8 53.6 42.1 54.3 44.3 56.5C46.4 58.6 46.7 60.6 44.8 62.6L34.8 72.6A15.8 15.8 0 0 1 13.9 94.1L22.5 85.5A4.9 4.9 0 0 0 15.6 78.6L6.8 87.4A15.8 15.8 0 0 1 27.8 65.7L38.0 55.4Z" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
+
+          <button id="header-mobile-brand-only" onclick="navigateTo('explore')" aria-label="Ir a Explora"
+            class="hidden w-12 h-12 rounded-full hover:bg-brand-surface dark:hover:bg-brand-d-surface active:scale-95 transition items-center justify-center">
+            <svg class="w-8 h-8 text-brand-primary dark:text-brand-d-primary shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M43.0 4.5C45.8 3.9 47.6 4.7 46.8 6.5C44.0 10.6 37.0 18.0 34.8 21.6C33.8 23.4 34.2 26.8 36.4 29.5L93.4 82.4C97.1 85.9 96.4 91.2 92.6 93.7C89.2 95.8 85.2 94.7 82.4 91.8L41.8 46.9C36.2 40.9 31.6 36.2 28.2 34.2C25.2 32.5 22.4 32.8 20.5 34.5L12.7 42.8C11.4 44.0 9.8 43.3 8.4 41.8L4.7 37.9C3.6 36.7 3.8 35.4 5.2 34.0L24.8 14.6C30.8 9.0 37.8 5.6 43.0 4.5Z" fill="currentColor"/>
+              <path d="M86.8 5.4L78.4 13.8A4.9 4.9 0 0 0 85.3 20.7L93.8 12.2A15.8 15.8 0 0 1 73.1 34.6L64.1 43.4C62.2 45.2 59.8 44.5 57.6 42.3C55.4 40.1 54.9 38.4 56.6 36.6L66.1 26.9A15.8 15.8 0 0 1 86.8 5.4Z" fill="currentColor"/>
+              <path d="M38.0 55.4C39.8 53.6 42.1 54.3 44.3 56.5C46.4 58.6 46.7 60.6 44.8 62.6L34.8 72.6A15.8 15.8 0 0 1 13.9 94.1L22.5 85.5A4.9 4.9 0 0 0 15.6 78.6L6.8 87.4A15.8 15.8 0 0 1 27.8 65.7L38.0 55.4Z" fill="currentColor"/>
+            </svg>
           </button>
-          <button onclick="navigateTo('requests')" data-desktop-tab="requests"
-            class="desktop-nav-item px-4 py-1.5 rounded-full text-sm font-medium transition flex items-center gap-1.5 text-brand-dark/75 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text">
-            Solicitudes
-            <span id="desktop-req-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-[10px] font-bold flex items-center justify-center">0</span>
-          </button>
-          <button onclick="navigateTo('saved')" data-desktop-tab="saved"
-            class="desktop-nav-item px-4 py-1.5 rounded-full text-sm font-medium transition flex items-center gap-1.5 text-brand-dark/75 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text">
-            Guardados
-            <span id="desktop-saved-badge" class="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-brand-accent/80 dark:bg-brand-d-elevated text-brand-dark dark:text-brand-d-primary">1</span>
-          </button>
-        </nav>
+        </div>
+
+        <!-- Centro escritorio: Cápsula vidrio esmerilado Lista | Mapa + Navegación (si inició sesión) -->
+        <div class="hidden lg:flex items-center gap-2.5">
+          <div id="header-desktop-explore-capsule" role="tablist" aria-label="Modo de vista"
+            class="inline-flex items-center p-0 rounded-full overflow-hidden cham-glass-capsule shadow-sm">
+            <button type="button" data-explore-tab="list" onclick="setExploreModeFromHeader('list')" role="tab" aria-selected="true"
+              class="min-w-[92px] px-4 h-[36px] rounded-full text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5 cham-explore-tab-active">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                <line x1="8" y1="6" x2="21" y2="6"/>
+                <line x1="8" y1="12" x2="21" y2="12"/>
+                <line x1="8" y1="18" x2="21" y2="18"/>
+                <circle cx="4" cy="6" r="1" fill="currentColor"/>
+                <circle cx="4" cy="12" r="1" fill="currentColor"/>
+                <circle cx="4" cy="18" r="1" fill="currentColor"/>
+              </svg>
+              <span>Lista</span>
+            </button>
+            <button type="button" data-explore-tab="map" onclick="setExploreModeFromHeader('map')" role="tab" aria-selected="false"
+              class="min-w-[92px] px-4 h-[36px] rounded-full text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5 text-brand-dark/70 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                <line x1="8" y1="2" x2="8" y2="18"/>
+                <line x1="16" y1="6" x2="16" y2="22"/>
+              </svg>
+              <span>Mapa</span>
+            </button>
+          </div>
+
+          <nav id="desktop-nav" aria-label="Navegación principal" class="hidden items-center gap-1.5 bg-brand-surface/75 dark:bg-brand-d-surface px-2 py-1.5 rounded-full border border-purple-100/80 dark:border-brand-d-border">
+            <button onclick="navigateTo('explore')" data-desktop-tab="explore"
+              class="desktop-nav-item px-4 py-1.5 rounded-full text-sm font-semibold transition flex items-center gap-1.5 bg-brand-accent dark:bg-brand-d-accent text-brand-dark dark:text-brand-d-primary">
+              Explora
+            </button>
+            <button onclick="navigateTo('requests')" data-desktop-tab="requests"
+              class="desktop-nav-item px-4 py-1.5 rounded-full text-sm font-medium transition flex items-center gap-1.5 text-brand-dark/75 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text">
+              Solicitudes
+              <span id="desktop-req-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </button>
+            <button onclick="navigateTo('saved')" data-desktop-tab="saved"
+              class="desktop-nav-item px-4 py-1.5 rounded-full text-sm font-medium transition flex items-center gap-1.5 text-brand-dark/75 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text">
+              Guardados
+              <span id="desktop-saved-badge" class="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-brand-accent/80 dark:bg-brand-d-elevated text-brand-dark dark:text-brand-d-primary">1</span>
+            </button>
+          </nav>
+        </div>
 
         <!-- Derecha: Botón Registrarme (escritorio) + Menú hamburguesa -->
-        <div class="flex items-center justify-end gap-1 min-w-[44px] lg:min-w-[260px]">
+        <div class="flex items-center justify-end gap-1.5 flex-1 lg:flex-none lg:min-w-[260px]">
           <button onclick="openRegisterModal()"
-            class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold shadow-sm hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-95 transition mr-1">
+            class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold shadow-sm hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-95 transition mr-0.5 shrink-0">
             Registrarme
           </button>
 
@@ -754,6 +821,6 @@
   <script src="./js/supabase-config.js?v=20261228"></script>
   <script src="./js/avatars.js?v=20261230l"></script>
   <script src="./js/data.js?v=20261231g"></script>
-  <script src="./js/app.js?v=20261231j"></script>
+  <script src="./js/app.js?v=20270101a"></script>
 </body>
 </html>

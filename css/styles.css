@@ -64,6 +64,33 @@ html.dark .cham-glass-header.is-scrolled {
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
 }
 
+/* Cápsula Lista | Mapa en vidrio esmerilado con recorte circular transparente al centro */
+.cham-glass-capsule {
+  background-color: rgba(243, 237, 247, 0.40);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  border: none;
+}
+
+html.dark .cham-glass-capsule {
+  background-color: rgba(38, 33, 54, 0.36);
+}
+
+.cham-glass-capsule-cutout {
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 29.5px, #000 30.5px);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 29.5px, #000 30.5px);
+}
+
+.cham-explore-tab-active {
+  background-color: rgba(101, 85, 143, 0.72);
+  color: #FFFFFF;
+}
+
+html.dark .cham-explore-tab-active {
+  background-color: rgba(124, 105, 179, 0.58);
+  color: #FFFFFF;
+}
+
 /* Ocultar scrollbar en áreas desplazables horizontales */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -285,9 +312,289 @@ html.dark .leaflet-control-attribution a {
   border: none;
 }
 
-/* 6 círculos visibles en formato apaisado móvil */
+/* Mapa interactivo de Explorar (Móvil vertical + Móvil apaisado dividido + Escritorio pantalla completa) */
+.cham-explore-map {
+  position: relative;
+  width: 100%;
+  height: calc(100dvh - 255px);
+  min-height: 410px;
+  z-index: 1;
+}
+
+@media (min-width: 1024px) {
+  .cham-explore-map {
+    height: 100%;
+    min-height: 100%;
+    max-height: none;
+  }
+}
+
+/* Modo mapa en celular/tablet apaisado: distribución dividida idéntica a escritorio */
+@media (orientation: landscape) and (max-width: 1023px) and (min-width: 560px) {
+  #app-header > div {
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .cham-map-shell {
+    padding: 0.5rem 0.75rem !important;
+  }
+
+  .cham-map-workspace {
+    flex-direction: row !important;
+    gap: 0.75rem !important;
+    height: calc(100dvh - 76px) !important;
+    min-height: 260px !important;
+  }
+
+  .cham-map-sidebar {
+    width: clamp(275px, 44vw, 355px) !important;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-right: 2px;
+  }
+
+  .cham-map-sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cham-map-search-wrap {
+    margin-bottom: 0.35rem !important;
+  }
+
+  .cham-map-search-wrap input {
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+    font-size: 12px !important;
+  }
+
+  .cham-map-trades-wrap {
+    margin-bottom: 0.35rem !important;
+  }
+
+  .cham-map-trades-rail {
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
+  }
+
+  .cham-map-trades-rail > button {
+    width: 25% !important;
+    gap: 0.25rem !important;
+  }
+
+  .cham-map-trades-rail .trade-circle {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  .cham-map-trades-rail .trade-circle svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .cham-map-trades-rail .trade-label {
+    font-size: 10px !important;
+  }
+
+  .cham-map-side-list {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: none !important;
+    overflow: visible !important;
+  }
+
+  .cham-map-side-scroll {
+    flex: none !important;
+    overflow: visible !important;
+    padding-right: 0 !important;
+  }
+
+  .cham-map-side-card {
+    padding: 0.55rem 0.65rem !important;
+    gap: 0.55rem !important;
+    border-radius: 1rem !important;
+  }
+
+  .cham-map-side-avatar-col {
+    width: 54px !important;
+  }
+
+  .cham-map-side-avatar {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  .cham-map-side-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.65rem 0.5rem !important;
+  }
+
+  .cham-map-side-grid-avatar {
+    width: 68px !important;
+    height: 68px !important;
+  }
+
+  .cham-map-panel {
+    height: 100% !important;
+  }
+
+  .cham-map-frame {
+    border-radius: 1.25rem !important;
+  }
+
+  .cham-explore-map {
+    height: 100% !important;
+    min-height: 100% !important;
+  }
+}
+
+.cham-worker-pin-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.cham-worker-pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center bottom;
+}
+
+.cham-worker-pin:hover {
+  transform: scale(1.08);
+}
+
+.cham-worker-pin.is-selected {
+  transform: scale(1.16);
+}
+
+.cham-worker-pin-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 3px solid #FFFFFF;
+  background: #F3EDF7;
+  box-shadow: 0 4px 12px rgba(20, 18, 27, 0.32);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+html.dark .cham-worker-pin-avatar {
+  border-color: #282336;
+  background: #1E1A29;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.55);
+}
+
+.cham-worker-pin.covers-user .cham-worker-pin-avatar {
+  border-color: #10B981;
+}
+
+.cham-worker-pin.is-selected .cham-worker-pin-avatar {
+  border-color: #65558F;
+  box-shadow: 0 0 0 3px rgba(101, 85, 143, 0.28), 0 8px 20px rgba(73, 59, 107, 0.42);
+}
+
+html.dark .cham-worker-pin.is-selected .cham-worker-pin-avatar {
+  border-color: #C4B5FD;
+  box-shadow: 0 0 0 3px rgba(196, 181, 253, 0.32), 0 8px 22px rgba(0, 0, 0, 0.65);
+}
+
+.cham-worker-pin-avatar img,
+.cham-worker-pin-avatar svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cham-worker-pin-rating {
+  margin-top: -7px;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  background: #FFFFFF;
+  color: #493B6B;
+  border: 1px solid rgba(101, 85, 143, 0.22);
+  box-shadow: 0 2px 6px rgba(20, 18, 27, 0.22);
+  z-index: 2;
+}
+
+html.dark .cham-worker-pin-rating {
+  background: #1E1A29;
+  color: #F4F0FA;
+  border-color: rgba(196, 181, 253, 0.3);
+}
+
+.cham-worker-pin.is-selected .cham-worker-pin-rating {
+  background: #65558F;
+  color: #FFFFFF;
+  border-color: transparent;
+}
+
+html.dark .cham-worker-pin.is-selected .cham-worker-pin-rating {
+  background: #C4B5FD;
+  color: #14121B;
+}
+
+/* Punto azul pulsante de la ubicación del usuario */
+.cham-user-dot-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.cham-user-dot {
+  position: relative;
+  width: 18px;
+  height: 18px;
+}
+
+.cham-user-dot-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #3B82F6;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.55);
+}
+
+.cham-user-dot-pulse {
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+  background: rgba(59, 130, 246, 0.28);
+  animation: userDotPulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes userDotPulse {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cham-user-dot-pulse {
+    animation: none;
+  }
+}
+
+/* 6 círculos visibles en formato apaisado móvil (solo vista lista) */
 @media (orientation: landscape) and (max-width: 767px) {
-  #trades-rail > button {
+  #trades-rail:not(.cham-map-trades-rail) > button {
     width: 16.666667%;
   }
 }

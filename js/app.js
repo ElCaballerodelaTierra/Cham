@@ -3,10 +3,47 @@
 // =========================================================================
 
 const persisted = loadAppData();
+const EXPLORE_PREFS_KEY = 'cham_explore_prefs_v1';
+
+function loadExplorePrefs() {
+  try {
+    const raw = localStorage.getItem(EXPLORE_PREFS_KEY);
+    if (!raw) return { exploreMode: 'list', mapListLayout: 'list' };
+    const parsed = JSON.parse(raw);
+    return {
+      exploreMode: parsed.exploreMode === 'map' ? 'map' : 'list',
+      mapListLayout: parsed.mapListLayout === 'grid' ? 'grid' : 'list'
+    };
+  } catch {
+    return { exploreMode: 'list', mapListLayout: 'list' };
+  }
+}
+
+function saveExplorePrefs() {
+  try {
+    localStorage.setItem(
+      EXPLORE_PREFS_KEY,
+      JSON.stringify({
+        exploreMode: state.exploreMode,
+        mapListLayout: state.mapListLayout
+      })
+    );
+  } catch {
+    // Ignorar si almacenamiento local no está disponible
+  }
+}
+
+const initialExplorePrefs = loadExplorePrefs();
 
 const state = {
   view: 'explore', // 'explore' | 'profile' | 'requests' | 'saved'
   previousView: 'explore',
+  exploreMode: initialExplorePrefs.exploreMode, // 'list' | 'map'
+  mapListLayout: initialExplorePrefs.mapListLayout, // 'list' | 'grid'
+  mapSelectedWorkerId: null,
+  exploreMapView: null, // { lat, lng, zoom } para conservar zoom y posición al navegar o filtrar
+  userLat: null,
+  userLng: null,
   selectedCategory: null,
   tradesRailScrollLeft: 0,
   searchQuery: '',
@@ -210,6 +247,12 @@ let registerCircle = null;
 let profileMap = null;
 let profileTileLayer = null;
 let profileCircle = null;
+let exploreMap = null;
+let exploreTileLayer = null;
+let exploreMarkersLayer = null;
+let exploreCoverageCircle = null;
+let exploreUserMarker = null;
+let exploreMarkerById = new Map();
 
 function isDarkThemeActive() {
   return document.documentElement.classList.contains('dark');
@@ -259,6 +302,7 @@ function refreshActiveMapsTheme() {
 
   if (registerCircle) registerCircle.setStyle(circleStyle);
   if (profileCircle) profileCircle.setStyle(circleStyle);
+  if (exploreCoverageCircle) exploreCoverageCircle.setStyle(circleStyle);
 }
 
 // =========================================================================
@@ -358,7 +402,7 @@ function renderWorkerVisual(worker) {
 let internalHistoryDepth = 0;
 
 function syncUrlHash(replace = false) {
-  let targetHash = '#explora';
+  let targetHash = state.exploreMode === 'map' ? '#mapa' : '#explora';
   if (state.view === 'profile' && state.selectedWorkerId) {
     targetHash = `#perfil/${encodeURIComponent(state.selectedWorkerId)}`;
   } else if (state.view === 'requests') {
@@ -371,6 +415,7 @@ function syncUrlHash(replace = false) {
     const historyState = {
       cham: true,
       view: state.view,
+      exploreMode: state.exploreMode,
       workerId: state.selectedWorkerId
     };
     if (replace) {
@@ -384,8 +429,16 @@ function syncUrlHash(replace = false) {
 
 function applyRouteFromHash() {
   const hash = decodeURIComponent(window.location.hash || '').replace(/^#/, '');
-  if (!hash || hash === 'explora') {
+  if (!hash) {
     state.view = 'explore';
+  } else if (hash === 'mapa') {
+    state.view = 'explore';
+    state.exploreMode = 'map';
+    saveExplorePrefs();
+  } else if (hash === 'explora') {
+    state.view = 'explore';
+    state.exploreMode = 'list';
+    saveExplorePrefs();
   } else if (hash.startsWith('perfil/')) {
     const workerId = hash.slice('perfil/'.length);
     const exists = state.workers.some(w => w.id === workerId);
@@ -446,14 +499,32 @@ function destroyProfileMap() {
   profileCircle = null;
 }
 
+function destroyExploreMap() {
+  if (exploreMap) {
+    try {
+      exploreMap.remove();
+    } catch {
+      // Ignorar si ya fue removido
+    }
+    exploreMap = null;
+  }
+  exploreTileLayer = null;
+  exploreMarkersLayer = null;
+  exploreCoverageCircle = null;
+  exploreUserMarker = null;
+  exploreMarkerById.clear();
+}
+
 function render() {
   destroyProfileMap();
+  destroyExploreMap();
 
   const main = document.getElementById('main-content');
   const btnBack = document.getElementById('btn-back');
 
   const showBack = ['profile', 'saved', 'requests'].includes(state.view);
   btnBack.classList.toggle('hidden', !showBack);
+  syncHeaderExploreCapsule();
 
   updateBadgesAndNav();
 
@@ -466,6 +537,9 @@ function render() {
         rail.scrollLeft = state.tradesRailScrollLeft;
         syncTradesRailDots(rail);
       }
+    }
+    if (state.exploreMode === 'map') {
+      requestAnimationFrame(() => initExploreMap());
     }
   } else if (state.view === 'profile') {
     const worker = state.workers.find(w => w.id === state.selectedWorkerId) || state.workers[0];
@@ -557,8 +631,9 @@ function toggleCategory(catId) {
   // Actualización directa sin reconstruir el carrusel (conserva la posición exacta en móvil y anima el aro)
   const rail = document.getElementById('trades-rail');
   const grid = document.getElementById('workers-grid-container');
+  const mapActive = state.exploreMode === 'map' && Boolean(document.getElementById('explore-map'));
 
-  if (state.view === 'explore' && rail && grid) {
+  if (state.view === 'explore' && rail && (grid || mapActive)) {
     rail.querySelectorAll('button[data-cat-id]').forEach(btn => {
       const isSelected = btn.dataset.catId === state.selectedCategory;
       const circle = btn.querySelector('.trade-circle');
@@ -574,7 +649,11 @@ function toggleCategory(catId) {
         label.classList.toggle('dark:text-brand-d-muted', !isSelected);
       }
     });
-    grid.innerHTML = renderWorkersGridHTML(true);
+    if (mapActive) {
+      syncExploreMapMarkers(false);
+    } else if (grid) {
+      grid.innerHTML = renderWorkersGridHTML(true);
+    }
     return;
   }
 
@@ -591,6 +670,10 @@ function handleSearchInput(value, animate = false) {
   const container = document.getElementById('workers-grid-container');
   const clearBtn = document.getElementById('search-clear-btn');
   if (clearBtn) clearBtn.classList.toggle('hidden', !value.trim());
+  if (state.exploreMode === 'map' && document.getElementById('explore-map')) {
+    syncExploreMapMarkers(false);
+    return;
+  }
   if (container) {
     container.innerHTML = renderWorkersGridHTML(animate);
   }
@@ -683,20 +766,26 @@ function renderWorkerTradeBadges(worker, variant = 'card') {
   if (cats.length === 0) return '';
 
   const isProfile = variant === 'profile';
-  const maxVisible = isProfile ? cats.length : 4;
+  const isCompact = variant === 'compact';
+  const maxVisible = isProfile ? cats.length : (isCompact ? 3 : 4);
   const hasOverflow = !isProfile && cats.length > maxVisible;
   const shownCats = hasOverflow ? cats.slice(0, maxVisible - 1) : cats.slice(0, maxVisible);
   const overflowCount = hasOverflow ? cats.length - shownCats.length : 0;
 
   const wrapClass = isProfile
     ? 'flex flex-wrap items-center justify-center gap-2 mb-3.5'
-    : 'flex items-center justify-center gap-1.5 mt-2.5';
+    : (isCompact
+      ? 'flex items-center justify-center gap-1 mt-1.5'
+      : 'flex items-center justify-center gap-1.5 mt-2.5');
   const circleClass = isProfile
     ? 'w-9 h-9 md:w-10 md:h-10 rounded-full bg-brand-surface dark:bg-brand-d-elevated flex items-center justify-center'
-    : 'w-7 h-7 md:w-8 md:h-8 rounded-full bg-brand-surface dark:bg-brand-d-elevated flex items-center justify-center';
+    : (isCompact
+      ? 'w-[18px] h-[18px] rounded-full bg-brand-surface dark:bg-brand-d-elevated flex items-center justify-center'
+      : 'w-7 h-7 md:w-8 md:h-8 rounded-full bg-brand-surface dark:bg-brand-d-elevated flex items-center justify-center');
   const svgSizeClass = isProfile
     ? 'w-5 h-5 md:w-[22px] md:h-[22px]'
-    : 'w-4 h-4 md:w-[18px] md:h-[18px]';
+    : (isCompact ? 'w-[11px] h-[11px]' : 'w-4 h-4 md:w-[18px] md:h-[18px]');
+  const overflowSizeClass = isCompact ? 'text-[8.5px]' : 'text-[11px]';
 
   const badgesHtml = shownCats.map(catId => {
     const meta = getTradeBadgeMeta(catId);
@@ -712,7 +801,7 @@ function renderWorkerTradeBadges(worker, variant = 'card') {
   }).join('');
 
   const overflowHtml = overflowCount > 0
-    ? `<span title="${overflowCount} oficios más" class="${circleClass} text-[11px] font-extrabold text-brand-primary dark:text-white">+${overflowCount}</span>`
+    ? `<span title="${overflowCount} oficios más" class="${circleClass} ${overflowSizeClass} font-extrabold text-brand-primary dark:text-white">+${overflowCount}</span>`
     : '';
 
   return `<div class="${wrapClass}">${badgesHtml}${overflowHtml}</div>`;
@@ -806,15 +895,789 @@ function getExploreCategories() {
   return list;
 }
 
+// =========================================================================
+// MAPA INTERACTIVO EN EXPLORA (DISTANCIA, COBERTURA Y VISTA DIVIDIDA)
+// =========================================================================
+
+function calculateDistanceKm(lat1, lng1, lat2, lng2) {
+  const toRad = deg => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatDistanceLabel(km) {
+  if (typeof km !== 'number' || !Number.isFinite(km)) return '';
+  if (km < 1) {
+    const meters = Math.max(50, Math.round((km * 1000) / 50) * 50);
+    return `a ${meters} m`;
+  }
+  if (km < 10) return `a ${km.toFixed(1)} km`;
+  return `a ${Math.round(km)} km`;
+}
+
+function getWorkerDistanceKm(worker) {
+  if (typeof state.userLat !== 'number' || typeof state.userLng !== 'number') return null;
+  if (typeof worker?.lat !== 'number' || typeof worker?.lng !== 'number') return null;
+  return calculateDistanceKm(state.userLat, state.userLng, worker.lat, worker.lng);
+}
+
+function getWorkerCoverageBadge(worker, distKm) {
+  if (worker.serviceRadiusKm === 0) {
+    return { label: 'Solo en su ubicación', tone: 'neutral' };
+  }
+  if (typeof worker.serviceRadiusKm === 'number' && worker.serviceRadiusKm > 0) {
+    if (typeof distKm === 'number' && distKm <= worker.serviceRadiusKm) {
+      return { label: 'Cubre tu zona', tone: 'emerald' };
+    }
+    return { label: `Radio ${worker.serviceRadiusKm} km`, tone: 'neutral' };
+  }
+  return null;
+}
+
+function getExploreMapWorkers() {
+  const list = getFilteredWorkers().filter(w => typeof w.lat === 'number' && typeof w.lng === 'number');
+  if (typeof state.userLat === 'number' && typeof state.userLng === 'number') {
+    return [...list].sort((a, b) => {
+      const da = getWorkerDistanceKm(a) ?? Infinity;
+      const db = getWorkerDistanceKm(b) ?? Infinity;
+      return da - db;
+    });
+  }
+  return list;
+}
+
+function setExploreMode(mode) {
+  const nextMode = mode === 'map' ? 'map' : 'list';
+  if (state.exploreMode === nextMode) return;
+  state.exploreMode = nextMode;
+  saveExplorePrefs();
+  syncUrlHash(false);
+  render();
+}
+
+function setExploreModeFromHeader(mode) {
+  const nextMode = mode === 'map' ? 'map' : 'list';
+  if (state.view !== 'explore') {
+    state.exploreMode = nextMode;
+    saveExplorePrefs();
+    navigateTo('explore');
+  } else if (state.exploreMode !== nextMode) {
+    state.exploreMode = nextMode;
+    saveExplorePrefs();
+    syncUrlHash(false);
+    render();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function syncHeaderExploreCapsule() {
+  const isExplore = state.view === 'explore';
+  const mobileCapsule = document.getElementById('header-mobile-explore-capsule');
+  const mobileBrandOnly = document.getElementById('header-mobile-brand-only');
+  const desktopCapsule = document.getElementById('header-desktop-explore-capsule');
+
+  if (mobileCapsule) {
+    mobileCapsule.classList.toggle('hidden', !isExplore);
+    mobileCapsule.classList.toggle('inline-flex', isExplore);
+  }
+  if (mobileBrandOnly) {
+    mobileBrandOnly.classList.toggle('hidden', isExplore);
+    mobileBrandOnly.classList.toggle('flex', !isExplore);
+  }
+  if (desktopCapsule) {
+    desktopCapsule.classList.toggle('hidden', !isExplore);
+    desktopCapsule.classList.toggle('inline-flex', isExplore);
+  }
+
+  document.querySelectorAll('[data-explore-tab]').forEach(btn => {
+    const tab = btn.dataset.exploreTab;
+    const isActive = tab === state.exploreMode;
+    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    btn.classList.toggle('cham-explore-tab-active', isActive);
+    btn.classList.toggle('text-brand-dark/70', !isActive);
+    btn.classList.toggle('dark:text-brand-d-muted', !isActive);
+    btn.classList.toggle('hover:text-brand-dark', !isActive);
+    btn.classList.toggle('dark:hover:text-brand-d-text', !isActive);
+  });
+}
+
+function createWorkerMapPinIcon(worker, isSelected, coversUser) {
+  const imgUrl = safeImageUrl(worker.photoUrl);
+  const visual = imgUrl
+    ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(worker.name)}" />`
+    : getAvatarSVG(worker.avatar, 'w-full h-full');
+  const ratingHtml = worker.reviewCount > 0
+    ? `<span class="cham-worker-pin-rating">★ ${worker.rating.toFixed(1)}</span>`
+    : '';
+  const height = worker.reviewCount > 0 ? 54 : 46;
+  return L.divIcon({
+    className: 'cham-worker-pin-wrapper',
+    html: `
+      <div class="cham-worker-pin ${isSelected ? 'is-selected' : ''} ${coversUser ? 'covers-user' : ''}">
+        <div class="cham-worker-pin-avatar">${visual}</div>
+        ${ratingHtml}
+      </div>
+    `,
+    iconSize: [48, height],
+    iconAnchor: [24, 24]
+  });
+}
+
+function setMapListLayout(layout) {
+  const next = layout === 'grid' ? 'grid' : 'list';
+  if (state.mapListLayout === next) return;
+  state.mapListLayout = next;
+  saveExplorePrefs();
+  const sideList = document.getElementById('explore-map-side-list');
+  if (sideList) {
+    sideList.innerHTML = renderExploreMapSideListHTML(true);
+  }
+}
+
+function renderExploreMapSideListHTML(animate = false) {
+  const workers = getExploreMapWorkers();
+  const hasUserLoc = typeof state.userLat === 'number' && typeof state.userLng === 'number';
+  const isGrid = state.mapListLayout === 'grid';
+
+  if (workers.length === 0) {
+    return `
+      <div class="p-6 rounded-3xl bg-brand-surface/50 dark:bg-brand-d-surface border border-purple-100 dark:border-brand-d-border text-center">
+        <p class="text-sm font-semibold text-brand-dark dark:text-brand-d-text mb-1">Sin ubicaciones para este filtro</p>
+        <p class="text-xs text-brand-dark/65 dark:text-brand-d-muted">Prueba eligiendo otro oficio o limpiando la búsqueda.</p>
+      </div>
+    `;
+  }
+
+  const headerHtml = `
+    <div class="flex items-center justify-between gap-2 px-1 mb-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <p class="text-xs font-bold text-brand-dark/75 dark:text-brand-d-muted truncate">
+          ${workers.length} ${workers.length === 1 ? 'persona en el mapa' : 'personas en el mapa'}
+        </p>
+        ${hasUserLoc ? `
+          <span class="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Cerca
+          </span>
+        ` : ''}
+      </div>
+      <div class="inline-flex items-center p-0.5 rounded-full bg-brand-surface/90 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border shrink-0" role="group" aria-label="Formato de perfiles">
+        <button type="button" onclick="setMapListLayout('list')" aria-label="Vista en lista" aria-pressed="${!isGrid}" title="Vista en lista"
+          class="p-1.5 rounded-full transition ${!isGrid
+            ? 'bg-brand-primary dark:bg-brand-d-cta text-white shadow-sm'
+            : 'text-brand-dark/60 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text'
+          }">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="8" y1="6" x2="21" y2="6"/>
+            <line x1="8" y1="12" x2="21" y2="12"/>
+            <line x1="8" y1="18" x2="21" y2="18"/>
+            <circle cx="4" cy="6" r="1" fill="currentColor"/>
+            <circle cx="4" cy="12" r="1" fill="currentColor"/>
+            <circle cx="4" cy="18" r="1" fill="currentColor"/>
+          </svg>
+        </button>
+        <button type="button" onclick="setMapListLayout('grid')" aria-label="Vista en retratos" aria-pressed="${isGrid}" title="Vista como inicio"
+          class="p-1.5 rounded-full transition ${isGrid
+            ? 'bg-brand-primary dark:bg-brand-d-cta text-white shadow-sm'
+            : 'text-brand-dark/60 dark:text-brand-d-muted hover:text-brand-dark dark:hover:text-brand-d-text'
+          }">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  `;
+
+  if (isGrid) {
+    return `
+      ${headerHtml}
+      <div class="cham-map-side-scroll flex-1 min-h-0 overflow-y-auto pr-1 no-scrollbar">
+        <div class="cham-map-side-grid grid grid-cols-3 gap-x-3 gap-y-5 pt-2 pb-3 px-1">
+          ${workers.map((worker, idx) => {
+            const isSelected = state.mapSelectedWorkerId === worker.id;
+            const distKm = getWorkerDistanceKm(worker);
+            const distText = formatDistanceLabel(distKm);
+            const onCardClick = isSelected
+              ? `navigateTo('profile', { workerId: '${escapeHtml(worker.id)}' })`
+              : `selectExploreMapWorker('${escapeHtml(worker.id)}', true)`;
+            return `
+              <button type="button" onclick="${onCardClick}"
+                ${animate ? `style="--stagger:${Math.min(idx * 24, 150)}ms"` : ''}
+                title="${isSelected ? 'Abrir perfil completo' : 'Ver en el mapa (toca de nuevo para abrir perfil)'}"
+                class="flex flex-col items-center group focus:outline-none text-center ${animate ? 'worker-card-enter' : ''}">
+                <div class="cham-map-side-grid-avatar relative w-[84px] h-[84px] xl:w-[94px] xl:h-[94px] rounded-full overflow-hidden shadow-md dark:ring-2 dark:ring-white/10 group-hover:scale-[1.04] group-active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : ''}">
+                  ${renderWorkerVisual(worker)}
+                </div>
+                ${renderWorkerTradeBadges(worker, 'compact')}
+                ${worker.reviewCount > 0 ? `
+                  <div class="mt-1.5 flex items-center justify-center gap-0.5 text-xs font-bold text-brand-dark dark:text-brand-d-text">
+                    <span>${worker.rating.toFixed(1)}</span>
+                    <svg class="w-3 h-3 text-brand-primary dark:text-brand-d-primary -mt-0.5" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                    <span class="text-[11px] font-semibold text-brand-dark/65 dark:text-brand-d-muted">(${worker.reviewCount})</span>
+                  </div>
+                ` : `
+                  <span class="mt-1.5 inline-block px-2 py-0.5 rounded-full bg-brand-accent dark:bg-brand-d-accent text-[10px] font-bold text-brand-primary dark:text-brand-d-primary">
+                    Nuevo
+                  </span>
+                `}
+                ${worker.nickname ? `
+                  <p class="text-[13px] font-extrabold text-brand-dark dark:text-brand-d-text leading-snug mt-0.5 truncate w-full">
+                    ${escapeHtml(worker.nickname)}
+                  </p>
+                  <p class="text-[11px] font-semibold text-brand-dark/70 dark:text-brand-d-text/75 leading-tight truncate w-full">
+                    ${escapeHtml(worker.name)}
+                  </p>
+                ` : `
+                  <p class="text-[12.5px] font-extrabold text-brand-dark dark:text-brand-d-text leading-snug mt-0.5 truncate w-full">
+                    ${escapeHtml(worker.name)}
+                  </p>
+                `}
+                <p class="text-[10.5px] font-medium text-brand-primary dark:text-brand-d-primary leading-tight mt-0.5 truncate w-full">
+                  ${escapeHtml(worker.trade)}
+                </p>
+                ${distText ? `
+                  <p class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 truncate w-full">
+                    ${escapeHtml(distText)}
+                  </p>
+                ` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    ${headerHtml}
+    <div class="cham-map-side-scroll flex-1 min-h-0 overflow-y-auto pr-1 no-scrollbar space-y-2.5 pb-1">
+      ${workers.map(worker => {
+        const isSelected = state.mapSelectedWorkerId === worker.id;
+        const distKm = getWorkerDistanceKm(worker);
+        const distText = formatDistanceLabel(distKm);
+        const cov = getWorkerCoverageBadge(worker, distKm);
+        const displayTitle = worker.nickname || worker.name;
+        return `
+          <div onclick="selectExploreMapWorker('${escapeHtml(worker.id)}', true)" role="button" tabindex="0"
+            class="cham-map-side-card group p-3 rounded-2xl border transition cursor-pointer flex items-center gap-3 ${isSelected
+              ? 'bg-brand-accent/70 dark:bg-brand-d-accent/80 border-brand-primary/50 dark:border-brand-d-primary/50 shadow-sm'
+              : 'bg-brand-surface/55 dark:bg-brand-d-surface border-purple-100/80 dark:border-brand-d-border hover:bg-brand-surface dark:hover:bg-brand-d-elevated'
+            }">
+            <div class="cham-map-side-avatar-col flex flex-col items-center shrink-0 w-[64px]">
+              <div class="cham-map-side-avatar w-14 h-14 rounded-full overflow-hidden shadow-sm dark:ring-1 dark:ring-white/10">
+                ${renderWorkerVisual(worker)}
+              </div>
+              ${renderWorkerTradeBadges(worker, 'compact')}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-extrabold text-brand-dark dark:text-brand-d-text truncate">${escapeHtml(displayTitle)}</p>
+                ${worker.reviewCount > 0 ? `
+                  <span class="inline-flex items-center gap-0.5 text-xs font-bold text-brand-dark dark:text-brand-d-text shrink-0">
+                    <span>${worker.rating.toFixed(1)}</span>
+                    <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-d-primary" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  </span>
+                ` : ''}
+              </div>
+              <p class="text-xs font-semibold text-brand-primary dark:text-brand-d-primary truncate">${escapeHtml(worker.trade)}</p>
+              ${(distText || worker.zone) ? `
+                <p class="text-[11px] text-brand-dark/65 dark:text-brand-d-muted truncate mt-0.5">
+                  ${distText ? `<span class="font-bold text-brand-dark/85 dark:text-brand-d-text">${escapeHtml(distText)}</span>${worker.zone ? ` · ${escapeHtml(worker.zone)}` : ''}` : escapeHtml(worker.zone)}
+                </p>
+              ` : ''}
+              <div class="flex items-center justify-between gap-2 mt-1.5 min-h-[26px]">
+                <div class="min-w-0">
+                  ${cov ? `
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${cov.tone === 'emerald'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-white/80 dark:bg-brand-d-elevated text-brand-dark/70 dark:text-brand-d-muted border border-purple-200/60 dark:border-brand-d-border'
+                    }">${escapeHtml(cov.label)}</span>
+                  ` : ''}
+                </div>
+                <button type="button" onclick="event.stopPropagation(); navigateTo('profile', { workerId: '${escapeHtml(worker.id)}' })"
+                  class="px-3 py-1 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-[11px] font-bold hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-95 transition shrink-0">
+                  Ver perfil
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderExploreMapCard() {
+  const cardEl = document.getElementById('explore-map-card');
+  if (!cardEl) return;
+
+  const workers = getExploreMapWorkers();
+  const idx = workers.findIndex(w => w.id === state.mapSelectedWorkerId);
+  if (idx === -1) {
+    cardEl.classList.add('hidden');
+    cardEl.innerHTML = '';
+    return;
+  }
+
+  const worker = workers[idx];
+  const distKm = getWorkerDistanceKm(worker);
+  const distText = formatDistanceLabel(distKm);
+  const cov = getWorkerCoverageBadge(worker, distKm);
+  const displayTitle = worker.nickname || worker.name;
+  const subName = worker.nickname ? worker.name : '';
+
+  cardEl.classList.remove('hidden');
+  cardEl.innerHTML = `
+    <div class="p-3 rounded-2xl bg-white/95 dark:bg-brand-d-surface/95 backdrop-blur-md border border-purple-200/80 dark:border-brand-d-border shadow-2xl view-enter">
+      <div class="flex items-center gap-3">
+        <div class="flex flex-col items-center shrink-0">
+          <button type="button" onclick="navigateTo('profile', { workerId: '${escapeHtml(worker.id)}' })"
+            class="w-14 h-14 rounded-full overflow-hidden shadow-sm dark:ring-1 dark:ring-white/15 focus:outline-none">
+            ${renderWorkerVisual(worker)}
+          </button>
+          ${renderWorkerTradeBadges(worker, 'compact')}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <p class="text-sm font-extrabold text-brand-dark dark:text-brand-d-text truncate">${escapeHtml(displayTitle)}</p>
+              ${worker.reviewCount > 0 ? `
+                <span class="inline-flex items-center gap-0.5 text-xs font-bold text-brand-dark dark:text-brand-d-text shrink-0">
+                  <span>${worker.rating.toFixed(1)}</span>
+                  <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-d-primary" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </span>
+              ` : ''}
+            </div>
+            <button type="button" onclick="clearExploreMapSelection()" aria-label="Cerrar tarjeta"
+              class="p-1 -mr-1 rounded-full text-brand-dark/50 dark:text-brand-d-muted hover:bg-brand-surface dark:hover:bg-brand-d-elevated transition shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          ${subName ? `<p class="text-[11px] font-semibold text-brand-dark/65 dark:text-brand-d-muted truncate">${escapeHtml(subName)}</p>` : ''}
+          <p class="text-xs font-semibold text-brand-primary dark:text-brand-d-primary truncate">${escapeHtml(worker.trade)}</p>
+          <div class="flex flex-wrap items-center gap-1.5 mt-1">
+            ${distText ? `<span class="text-[11px] font-bold text-brand-dark dark:text-brand-d-text">${escapeHtml(distText)}</span>` : (worker.zone ? `<span class="text-[11px] text-brand-dark/70 dark:text-brand-d-muted truncate max-w-[180px]">${escapeHtml(worker.zone)}</span>` : '')}
+            ${cov ? `
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cov.tone === 'emerald'
+                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : 'bg-brand-surface dark:bg-brand-d-elevated text-brand-dark/75 dark:text-brand-d-muted border border-purple-200/60 dark:border-brand-d-border'
+              }">${escapeHtml(cov.label)}</span>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-purple-100/80 dark:border-brand-d-border">
+        <div class="flex items-center gap-1">
+          ${workers.length > 1 ? `
+            <button type="button" onclick="stepExploreMapWorker(-1)" aria-label="Persona anterior"
+              class="w-8 h-8 rounded-full bg-brand-surface dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border text-brand-primary dark:text-brand-d-primary flex items-center justify-center hover:bg-brand-accent/70 dark:hover:bg-brand-d-accent active:scale-95 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span class="text-[11px] font-bold text-brand-dark/65 dark:text-brand-d-muted px-1 tabular-nums">${idx + 1} / ${workers.length}</span>
+            <button type="button" onclick="stepExploreMapWorker(1)" aria-label="Siguiente persona"
+              class="w-8 h-8 rounded-full bg-brand-surface dark:bg-brand-d-elevated border border-purple-200/70 dark:border-brand-d-border text-brand-primary dark:text-brand-d-primary flex items-center justify-center hover:bg-brand-accent/70 dark:hover:bg-brand-d-accent active:scale-95 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          ` : `
+            <span class="text-[11px] font-semibold text-brand-dark/60 dark:text-brand-d-muted">1 persona encontrada</span>
+          `}
+        </div>
+        <button type="button" onclick="navigateTo('profile', { workerId: '${escapeHtml(worker.id)}' })"
+          class="px-4 py-2 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold shadow-sm hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-95 transition">
+          Ver perfil
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function updateExploreCoverageCircle(worker, shouldFit = false) {
+  if (!exploreMap || typeof window.L === 'undefined') return;
+  if (exploreCoverageCircle) {
+    exploreMap.removeLayer(exploreCoverageCircle);
+    exploreCoverageCircle = null;
+  }
+  if (!worker || typeof worker.lat !== 'number' || typeof worker.lng !== 'number') return;
+
+  if (typeof worker.serviceRadiusKm === 'number' && worker.serviceRadiusKm > 0) {
+    exploreCoverageCircle = L.circle([worker.lat, worker.lng], {
+      radius: worker.serviceRadiusKm * 1000,
+      ...getMapCircleStyle()
+    }).addTo(exploreMap);
+    if (shouldFit) {
+      exploreMap.fitBounds(exploreCoverageCircle.getBounds(), {
+        paddingTopLeft: [36, 56],
+        paddingBottomRight: [36, 156],
+        maxZoom: 14,
+        animate: true
+      });
+    }
+  } else if (shouldFit) {
+    exploreMap.setView([worker.lat, worker.lng], 14, { animate: true });
+  }
+}
+
+function renderExploreUserMarker() {
+  if (!exploreMap || typeof window.L === 'undefined') return;
+  if (exploreUserMarker) {
+    exploreMap.removeLayer(exploreUserMarker);
+    exploreUserMarker = null;
+  }
+  if (typeof state.userLat !== 'number' || typeof state.userLng !== 'number') return;
+
+  const userIcon = L.divIcon({
+    className: 'cham-user-dot-wrapper',
+    html: `<div class="cham-user-dot"><span class="cham-user-dot-pulse"></span><span class="cham-user-dot-core"></span></div>`,
+    iconSize: [18, 18],
+    iconAnchor: [9, 9]
+  });
+
+  exploreUserMarker = L.marker([state.userLat, state.userLng], {
+    icon: userIcon,
+    zIndexOffset: 900,
+    interactive: false
+  }).addTo(exploreMap);
+}
+
+function syncExploreMapMarkers(fitBounds = false) {
+  if (!exploreMap || typeof window.L === 'undefined') return;
+
+  const workers = getExploreMapWorkers();
+
+  if (state.mapSelectedWorkerId && !workers.some(w => w.id === state.mapSelectedWorkerId)) {
+    state.mapSelectedWorkerId = null;
+  }
+
+  if (exploreMarkersLayer) {
+    exploreMarkersLayer.clearLayers();
+  } else {
+    exploreMarkersLayer = L.layerGroup().addTo(exploreMap);
+  }
+  exploreMarkerById.clear();
+
+  workers.forEach(worker => {
+    const isSelected = state.mapSelectedWorkerId === worker.id;
+    const distKm = getWorkerDistanceKm(worker);
+    const coversUser = typeof distKm === 'number'
+      && typeof worker.serviceRadiusKm === 'number'
+      && worker.serviceRadiusKm > 0
+      && distKm <= worker.serviceRadiusKm;
+
+    const marker = L.marker([worker.lat, worker.lng], {
+      icon: createWorkerMapPinIcon(worker, isSelected, coversUser),
+      zIndexOffset: isSelected ? 1000 : (coversUser ? 400 : 100)
+    });
+
+    marker.on('click', ev => {
+      L.DomEvent.stopPropagation(ev);
+      selectExploreMapWorker(worker.id, true);
+    });
+
+    marker.addTo(exploreMarkersLayer);
+    exploreMarkerById.set(worker.id, marker);
+  });
+
+  const selectedWorker = workers.find(w => w.id === state.mapSelectedWorkerId) || null;
+  updateExploreCoverageCircle(selectedWorker, false);
+  renderExploreMapCard();
+
+  const sideList = document.getElementById('explore-map-side-list');
+  if (sideList) sideList.innerHTML = renderExploreMapSideListHTML();
+
+  const countBadge = document.getElementById('explore-map-count');
+  if (countBadge) {
+    countBadge.textContent = `${workers.length} ${workers.length === 1 ? 'persona' : 'personas'}`;
+  }
+
+  if (fitBounds) {
+    fitAllExploreMarkers(false);
+  }
+}
+
+function fitAllExploreMarkers(clearSelection = false) {
+  if (!exploreMap || typeof window.L === 'undefined') return;
+  if (clearSelection && state.mapSelectedWorkerId) {
+    clearExploreMapSelection();
+  }
+  const workers = getExploreMapWorkers();
+  const points = workers.map(w => [w.lat, w.lng]);
+  if (typeof state.userLat === 'number' && typeof state.userLng === 'number') {
+    points.push([state.userLat, state.userLng]);
+  }
+  if (points.length === 0) {
+    exploreMap.setView([20.6, -100.4], 6, { animate: true });
+    return;
+  }
+  if (points.length === 1) {
+    exploreMap.setView(points[0], 13, { animate: true });
+    return;
+  }
+  const bounds = L.latLngBounds(points);
+  exploreMap.fitBounds(bounds, {
+    paddingTopLeft: [44, 62],
+    paddingBottomRight: [44, 48],
+    maxZoom: 13,
+    animate: true
+  });
+}
+
+function selectExploreMapWorker(workerId, panToWorker = true) {
+  state.mapSelectedWorkerId = workerId;
+  const workers = getExploreMapWorkers();
+  const selectedWorker = workers.find(w => w.id === workerId) || null;
+
+  // Actualizar iconos para resaltar el pin seleccionado
+  workers.forEach(w => {
+    const marker = exploreMarkerById.get(w.id);
+    if (!marker) return;
+    const isSel = w.id === workerId;
+    const distKm = getWorkerDistanceKm(w);
+    const coversUser = typeof distKm === 'number'
+      && typeof w.serviceRadiusKm === 'number'
+      && w.serviceRadiusKm > 0
+      && distKm <= w.serviceRadiusKm;
+    marker.setIcon(createWorkerMapPinIcon(w, isSel, coversUser));
+    marker.setZIndexOffset(isSel ? 1000 : (coversUser ? 400 : 100));
+  });
+
+  updateExploreCoverageCircle(selectedWorker, panToWorker);
+  renderExploreMapCard();
+
+  const sideList = document.getElementById('explore-map-side-list');
+  if (sideList) sideList.innerHTML = renderExploreMapSideListHTML();
+}
+
+function clearExploreMapSelection() {
+  if (!state.mapSelectedWorkerId) return;
+  state.mapSelectedWorkerId = null;
+  syncExploreMapMarkers(false);
+}
+
+function stepExploreMapWorker(delta) {
+  const workers = getExploreMapWorkers();
+  if (workers.length === 0) return;
+  const currentIdx = workers.findIndex(w => w.id === state.mapSelectedWorkerId);
+  const nextIdx = currentIdx === -1
+    ? 0
+    : (currentIdx + delta + workers.length) % workers.length;
+  selectExploreMapWorker(workers[nextIdx].id, true);
+}
+
+function locateUserOnExploreMap() {
+  if (!navigator.geolocation) {
+    showToast('Tu navegador no soporta geolocalización');
+    return;
+  }
+  const btn = document.getElementById('explore-map-locate-btn');
+  if (btn) btn.classList.add('opacity-70');
+  showToast('Buscando personas cerca de ti...');
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      if (btn) btn.classList.remove('opacity-70');
+      state.userLat = Number(pos.coords.latitude.toFixed(6));
+      state.userLng = Number(pos.coords.longitude.toFixed(6));
+
+      renderExploreUserMarker();
+      syncExploreMapMarkers(false);
+
+      const workers = getExploreMapWorkers();
+      const nearby = workers.filter(w => {
+        const d = getWorkerDistanceKm(w);
+        return typeof d === 'number' && (d <= 25 || (typeof w.serviceRadiusKm === 'number' && d <= w.serviceRadiusKm));
+      });
+
+      if (nearby.length > 0) {
+        const pts = [[state.userLat, state.userLng], ...nearby.slice(0, 6).map(w => [w.lat, w.lng])];
+        exploreMap.fitBounds(L.latLngBounds(pts), {
+          paddingTopLeft: [44, 62],
+          paddingBottomRight: [44, 156],
+          maxZoom: 13,
+          animate: true
+        });
+        selectExploreMapWorker(nearby[0].id, false);
+        showToast(`${nearby.length} ${nearby.length === 1 ? 'persona cerca de ti' : 'personas cerca de ti'}`);
+      } else if (workers.length > 0) {
+        exploreMap.setView([state.userLat, state.userLng], 12, { animate: true });
+        selectExploreMapWorker(workers[0].id, false);
+        showToast('Ubicación marcada · Mostrando la persona más cercana');
+      } else {
+        exploreMap.setView([state.userLat, state.userLng], 13, { animate: true });
+      }
+    },
+    () => {
+      if (btn) btn.classList.remove('opacity-70');
+      showToast('No se pudo obtener tu ubicación; puedes mover el mapa manualmente');
+    },
+    { enableHighAccuracy: false, timeout: 9000 }
+  );
+}
+
+function initExploreMap() {
+  const el = document.getElementById('explore-map');
+  if (!el || typeof window.L === 'undefined') return;
+
+  destroyExploreMap();
+
+  const hasSavedView = Boolean(state.exploreMapView);
+
+  exploreMap = L.map(el, {
+    center: hasSavedView ? [state.exploreMapView.lat, state.exploreMapView.lng] : [19.4326, -99.1332],
+    zoom: hasSavedView ? state.exploreMapView.zoom : 11,
+    zoomControl: true,
+    attributionControl: false
+  });
+
+  L.control.attribution({ prefix: false, position: 'bottomleft' }).addTo(exploreMap);
+  exploreTileLayer = applyTileGroupToMap(exploreMap, null, isDarkThemeActive());
+
+  exploreMap.on('click', () => {
+    clearExploreMapSelection();
+  });
+
+  exploreMap.on('moveend zoomend', () => {
+    if (!exploreMap) return;
+    const c = exploreMap.getCenter();
+    state.exploreMapView = {
+      lat: Number(c.lat.toFixed(6)),
+      lng: Number(c.lng.toFixed(6)),
+      zoom: exploreMap.getZoom()
+    };
+  });
+
+  renderExploreUserMarker();
+  syncExploreMapMarkers(!hasSavedView);
+
+  if (state.mapSelectedWorkerId) {
+    const workers = getExploreMapWorkers();
+    const sel = workers.find(w => w.id === state.mapSelectedWorkerId);
+    if (sel) updateExploreCoverageCircle(sel, !hasSavedView);
+  }
+
+  setTimeout(() => exploreMap?.invalidateSize(), 120);
+}
+
 function renderExploreView() {
   const exploreCategories = getExploreCategories();
-  const activeCatObj = exploreCategories.find(c => c.id === state.selectedCategory);
+  const isMapMode = state.exploreMode === 'map';
+  const mapWorkersCount = isMapMode ? getExploreMapWorkers().length : 0;
+
+  if (isMapMode) {
+    return `
+      <div class="cham-map-shell w-full max-w-[1600px] mx-auto px-4 md:px-6 lg:px-6 pt-3 lg:pt-3.5 pb-4 lg:pb-3.5 view-enter">
+        <div class="cham-map-workspace flex flex-col lg:flex-row gap-3 lg:gap-5 lg:h-[calc(100dvh-92px)] lg:min-h-[520px]">
+
+          <!-- Barra lateral izquierda en escritorio y móvil apaisado (arriba del mapa en móvil vertical) -->
+          <aside class="cham-map-sidebar w-full lg:w-[400px] xl:w-[430px] shrink-0 flex flex-col min-h-0">
+            <!-- Buscador compacto -->
+            <div class="cham-map-search-wrap relative mb-2 lg:mb-2.5 shrink-0">
+              <svg class="w-4 h-4 text-brand-primary/70 dark:text-brand-d-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input id="explore-search-input" type="search" value="${escapeHtml(state.searchQuery)}"
+                oninput="handleSearchInput(this.value)"
+                placeholder="Buscar persona, oficio o zona..."
+                class="w-full rounded-full bg-brand-surface/80 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border pl-10 pr-9 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/45 dark:placeholder-brand-d-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary transition" />
+              <button id="search-clear-btn" type="button" onclick="clearSearch()" aria-label="Limpiar búsqueda"
+                class="${state.searchQuery ? '' : 'hidden'} absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-dark/50 dark:text-brand-d-muted hover:bg-purple-200/50 dark:hover:bg-brand-d-elevated">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <!-- Filtros de oficios compactos (4 en móvil/apaisado, 5 en escritorio) -->
+            <div class="cham-map-trades-wrap mb-2 lg:mb-3 shrink-0">
+              <div id="trades-rail" onscroll="syncTradesRailDots(this)" onwheel="handleTradesRailWheel(event, this)"
+                class="cham-map-trades-rail flex flex-nowrap items-start overflow-x-auto no-scrollbar snap-x snap-mandatory py-2.5">
+                ${exploreCategories.map(cat => {
+      const isSelected = state.selectedCategory === cat.id;
+      return `
+                    <button data-cat-id="${escapeHtml(cat.id)}" onclick="toggleCategory('${escapeHtml(cat.id)}')" aria-label="${escapeHtml(cat.label)}"
+                      class="flex flex-col items-center gap-2 w-1/4 lg:w-1/5 shrink-0 snap-start px-0.5 group focus:outline-none">
+                      <div class="trade-circle w-[56px] h-[56px] lg:w-[52px] lg:h-[52px] rounded-full bg-brand-primary dark:bg-brand-d-cta dark:ring-1 dark:ring-white/10 flex items-center justify-center group-hover:opacity-95 group-active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : 'shadow-sm'}">
+                        ${cat.icon}
+                      </div>
+                      <span class="trade-label text-[11px] font-semibold ${isSelected ? 'text-brand-primary dark:text-brand-d-primary' : 'text-brand-dark/80 dark:text-brand-d-muted'} leading-tight text-center truncate w-full">${escapeHtml(cat.label)}</span>
+                    </button>
+                  `;
+    }).join('')}
+              </div>
+
+              ${exploreCategories.length > 4 ? `
+                <div class="flex items-center justify-center gap-1.5 mt-1 ${exploreCategories.length <= 5 ? 'lg:hidden' : ''}">
+                  <button type="button" onclick="scrollTradesRail(0)" aria-label="Ver primeros oficios"
+                    class="trades-rail-dot h-1.5 w-4 rounded-full bg-brand-primary dark:bg-brand-d-primary transition-all duration-200"></button>
+                  <button type="button" onclick="scrollTradesRail(1)" aria-label="Ver más oficios"
+                    class="trades-rail-dot h-1.5 w-1.5 rounded-full bg-purple-200 dark:bg-brand-d-border transition-all duration-200"></button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Lista lateral desplazable (escritorio y móvil apaisado) -->
+            <div id="explore-map-side-list" class="cham-map-side-list hidden lg:flex lg:flex-col flex-1 min-h-0">
+              ${renderExploreMapSideListHTML()}
+            </div>
+          </aside>
+
+          <!-- Mapa interactivo a toda la altura disponible -->
+          <div class="cham-map-panel flex-1 min-w-0 min-h-0">
+            <div class="cham-map-frame relative w-full h-full rounded-3xl border border-purple-200/80 dark:border-brand-d-border overflow-hidden shadow-md bg-brand-surface/50 dark:bg-brand-d-surface">
+              <div id="explore-map" class="cham-explore-map"></div>
+
+              <!-- Botón compacto Ver todos debajo del zoom (+ / -) -->
+              <button type="button" onclick="fitAllExploreMarkers(true)" aria-label="Ver todas las personas en el mapa" title="Ver todos en el mapa"
+                class="absolute top-[80px] left-[10px] z-20 w-[32px] h-[32px] rounded-xl cham-map-glass text-brand-primary dark:text-brand-d-primary hover:brightness-105 active:scale-95 transition shadow-sm flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 3 21 3 21 9"/>
+                  <polyline points="9 21 3 21 3 15"/>
+                  <line x1="21" y1="3" x2="14" y2="10"/>
+                  <line x1="3" y1="21" x2="10" y2="14"/>
+                </svg>
+              </button>
+
+              <!-- Barra superior derecha flotante: contador + Cerca de mí -->
+              <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+                <span id="explore-map-count" class="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-full cham-map-glass text-[11px] font-bold text-brand-dark dark:text-brand-d-text shadow-sm">
+                  ${mapWorkersCount} ${mapWorkersCount === 1 ? 'persona' : 'personas'}
+                </span>
+                <button id="explore-map-locate-btn" type="button" onclick="locateUserOnExploreMap()"
+                  class="px-3 py-1.5 rounded-full cham-map-glass text-[11px] font-bold text-brand-primary dark:text-brand-d-primary hover:brightness-105 active:scale-95 transition shadow-md flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                  </svg>
+                  <span>Cerca de mí</span>
+                </button>
+              </div>
+
+              <!-- Tarjeta flotante de la persona seleccionada -->
+              <div id="explore-map-card" class="hidden absolute bottom-3 left-3 right-3 z-20 max-w-md mx-auto"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    `;
+  }
 
   return `
     <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 lg:px-10 pt-5 lg:pt-7 pb-10 flex flex-col min-h-full justify-between view-enter">
       <div>
-        <!-- Título + Buscador centrado -->
-        <div class="max-w-2xl mx-auto mb-5 lg:mb-6">
+        <!-- Título + Buscador centrado a todo lo ancho -->
+        <div class="max-w-2xl mx-auto mb-4 lg:mb-5">
           <h1 class="hidden lg:block text-center text-2xl xl:text-3xl font-extrabold text-brand-dark dark:text-brand-d-text tracking-tight mb-4">
             Personas confiables en sus oficios
           </h1>
@@ -3622,6 +4485,14 @@ function scrollTradesRail(page) {
   rail.scrollTo({ left: targetLeft, behavior: 'smooth' });
 }
 
+function handleTradesRailWheel(e, el) {
+  if (!el || el.scrollWidth <= el.clientWidth) return;
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    e.preventDefault();
+    el.scrollLeft += e.deltaY;
+  }
+}
+
 async function syncFromSupabase() {
   if (!isSupabaseConfigured()) {
     state.isLoadingCloud = false;
@@ -3646,18 +4517,27 @@ async function syncFromSupabase() {
 // Sombra y borde sutil en el encabezado translúcido al hacer scroll
 function updateHeaderScrollState() {
   const header = document.getElementById('app-header');
-  if (!header) return;
-  header.classList.toggle('is-scrolled', window.scrollY > 8);
+  if (header) {
+    header.classList.toggle('is-scrolled', window.scrollY > 8);
+  }
 }
 
 window.addEventListener('scroll', updateHeaderScrollState, { passive: true });
+window.addEventListener('resize', () => {
+  if (exploreMap) exploreMap.invalidateSize();
+});
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    if (exploreMap) exploreMap.invalidateSize();
+  }, 180);
+});
 
 // Inicialización y soporte para botón Atrás/Adelante del navegador y enlaces directos
 window.addEventListener('popstate', applyRouteFromHash);
 window.addEventListener('hashchange', applyRouteFromHash);
 window.addEventListener('DOMContentLoaded', () => {
   if (!window.location.hash) {
-    history.replaceState({ cham: true, view: 'explore' }, '', '#explora');
+    syncUrlHash(true);
   }
   applyRouteFromHash();
   updateHeaderScrollState();
