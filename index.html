@@ -76,7 +76,7 @@
   </script>
 
   <!-- Estilos propios -->
-  <link rel="stylesheet" href="./css/styles.css?v=20270101i" />
+  <link rel="stylesheet" href="./css/styles.css?v=20270101j" />
 </head>
 <body>
 
@@ -163,22 +163,33 @@
 
         <!-- Centro escritorio: Buscador al desplazarse + Cápsula Lista | Mapa + Navegación (si inició sesión) -->
         <div class="hidden lg:flex items-center justify-center gap-2.5 shrink-0">
-          <!-- Buscador compacto en barra superior (aparece al desplazarse abajo en Explora) -->
-          <div id="header-desktop-search" aria-hidden="true" class="cham-header-search relative shrink-0">
-            <svg class="w-3.5 h-3.5 text-brand-primary/75 dark:text-brand-d-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"/>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-            <input id="header-desktop-search-input" type="search" tabindex="-1"
-              oninput="handleSearchInput(this.value, false, 'header')"
-              onkeydown="handleHeaderSearchKeydown(event)"
-              onblur="syncHeaderDesktopSearch()"
-              placeholder="Buscar persona, oficio o zona..."
-              aria-label="Buscar persona, oficio o zona"
-              class="w-full h-[36px] rounded-full cham-glass-capsule border border-purple-200/60 dark:border-brand-d-border/80 pl-9 pr-8 text-xs font-medium text-brand-dark dark:text-brand-d-text placeholder-brand-dark/50 dark:placeholder-brand-d-muted/75 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-brand-primary dark:focus:ring-brand-d-primary focus:border-brand-primary dark:focus:border-brand-d-primary transition" />
-            <button id="header-search-clear-btn" type="button" onmousedown="event.preventDefault()" onclick="clearSearch('header')" aria-label="Limpiar búsqueda"
-              class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-dark/55 dark:text-brand-d-muted hover:bg-purple-200/50 dark:hover:bg-brand-d-elevated transition">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          <!-- Buscador compacto + botón de filtros en barra superior (aparece al desplazarse abajo en Explora) -->
+          <div id="header-desktop-search" aria-hidden="true" class="cham-header-search flex items-center gap-1.5 shrink-0">
+            <div class="relative flex-1 min-w-0">
+              <svg class="w-3.5 h-3.5 text-brand-primary/75 dark:text-brand-d-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input id="header-desktop-search-input" type="search" tabindex="-1"
+                oninput="handleSearchInput(this.value, false, 'header')"
+                onkeydown="handleHeaderSearchKeydown(event)"
+                onblur="syncHeaderDesktopSearch()"
+                placeholder="Buscar persona, oficio o zona..."
+                aria-label="Buscar persona, oficio o zona"
+                class="w-full h-[36px] rounded-full cham-glass-capsule border border-purple-200/60 dark:border-brand-d-border/80 pl-9 pr-8 text-xs font-medium text-brand-dark dark:text-brand-d-text placeholder-brand-dark/50 dark:placeholder-brand-d-muted/75 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-brand-primary dark:focus:ring-brand-d-primary focus:border-brand-primary dark:focus:border-brand-d-primary transition" />
+              <button id="header-search-clear-btn" type="button" onmousedown="event.preventDefault()" onclick="clearSearch('header')" aria-label="Limpiar búsqueda"
+                class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-dark/55 dark:text-brand-d-muted hover:bg-purple-200/50 dark:hover:bg-brand-d-elevated transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <button id="header-desktop-filter-btn" type="button" tabindex="-1" onclick="openFilterModal()" aria-label="Ordenar y filtrar" title="Ordenar y filtrar"
+              class="relative w-[36px] h-[36px] shrink-0 rounded-full cham-glass-capsule border border-purple-200/60 dark:border-brand-d-border/80 text-brand-primary dark:text-brand-d-primary hover:brightness-105 active:scale-95 transition flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/>
+                <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/>
+                <line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="currentColor"/>
+              </svg>
+              <span data-filter-badge class="hidden absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-brand-primary dark:bg-brand-d-primary text-white dark:text-brand-d-bg text-[9px] font-extrabold items-center justify-center shadow">0</span>
             </button>
           </div>
 
@@ -788,6 +799,44 @@
       </div>
     </div>
 
+    <!-- HOJA / MODAL TRANSLÚCIDO: ORDENAR Y FILTRAR (OPCIÓN A) -->
+    <div id="filter-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
+      <div onclick="closeFilterModal()" class="absolute inset-0 bg-brand-dark/25 dark:bg-black/50 transition-opacity"></div>
+      <div id="filter-modal-panel" class="relative cham-glass-sheet w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[86dvh] flex flex-col overflow-hidden view-enter">
+        <!-- Manija móvil + Encabezado -->
+        <div class="pt-2.5 sm:pt-4 pb-3 px-5 border-b border-brand-primary/10 dark:border-white/10 shrink-0">
+          <div class="w-10 h-1 rounded-full bg-brand-dark/20 dark:bg-white/20 mx-auto mb-2.5 sm:hidden"></div>
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-brand-dark dark:text-brand-d-text leading-tight">Ordenar y filtrar</h3>
+              <p id="filter-modal-loc-status" class="hidden text-[11px] font-medium text-brand-primary dark:text-brand-d-primary mt-0.5"></p>
+            </div>
+            <button type="button" onclick="closeFilterModal()" aria-label="Cerrar filtros"
+              class="p-1.5 rounded-full hover:bg-brand-primary/10 dark:hover:bg-white/10 text-brand-primary dark:text-brand-d-primary transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Contenido desplazable generado dinámicamente -->
+        <div id="filter-modal-body" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+          <!-- Renderizado por JS -->
+        </div>
+
+        <!-- Pie fijo con Limpiar + Ver resultados en vivo -->
+        <div class="px-5 py-3.5 border-t border-brand-primary/10 dark:border-white/10 flex items-center justify-between gap-3 shrink-0">
+          <button id="filter-clear-btn" type="button" onclick="resetExploreFilters()"
+            class="px-4 py-2.5 rounded-full border border-brand-primary/20 dark:border-white/15 text-xs font-bold text-brand-dark/80 dark:text-brand-d-text hover:bg-brand-primary/10 dark:hover:bg-white/10 active:scale-95 transition">
+            Limpiar
+          </button>
+          <button id="filter-apply-btn" type="button" onclick="closeFilterModal()"
+            class="flex-1 py-2.5 px-5 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-xs sm:text-sm font-bold shadow-md hover:bg-brand-dark dark:hover:bg-brand-d-cta-hover active:scale-[0.98] transition">
+            Ver resultados
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL: ACERCA DE CHAM -->
     <div id="about-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
       <div onclick="closeAboutModal()" class="absolute inset-0 bg-brand-dark/35 dark:bg-black/65 backdrop-blur-[2px]"></div>
@@ -834,6 +883,6 @@
   <script src="./js/supabase-config.js?v=20261228"></script>
   <script src="./js/avatars.js?v=20270101c"></script>
   <script src="./js/data.js?v=20270101g"></script>
-  <script src="./js/app.js?v=20270101h"></script>
+  <script src="./js/app.js?v=20270101l"></script>
 </body>
 </html>

@@ -49,7 +49,16 @@ const state = {
   selectedCategory: null,
   tradesRailScrollLeft: 0,
   searchQuery: '',
-  sortBy: 'default', // 'default' | 'rating' | 'reviews'
+  sortBy: 'default', // 'default' | 'rating' | 'nearest' | 'reviews'
+  filters: {
+    availableNow: false,
+    only24_7: false,
+    weekends: false,
+    homeService: false,
+    coversMyZone: false,
+    tags: []
+  },
+  isLocatingForFilter: false,
   selectedWorkerId: null,
   hireUrgency: 'Hoy',
   newReviewStars: 5,
@@ -615,6 +624,7 @@ function render() {
     window.scrollTo(0, 0);
   }
   updateHeaderScrollState();
+  syncFilterButtonBadges();
 }
 
 function updateBadgesAndNav() {
@@ -796,6 +806,7 @@ function syncHeaderDesktopSearch() {
   const wrap = document.getElementById('header-desktop-search');
   const headerInput = document.getElementById('header-desktop-search-input');
   const headerClear = document.getElementById('header-search-clear-btn');
+  const headerFilterBtn = document.getElementById('header-desktop-filter-btn');
   if (!wrap) return;
 
   if (headerInput && headerInput.value !== state.searchQuery) {
@@ -811,6 +822,7 @@ function syncHeaderDesktopSearch() {
     wrap.classList.remove('is-visible');
     wrap.setAttribute('aria-hidden', 'true');
     if (headerInput) headerInput.tabIndex = -1;
+    if (headerFilterBtn) headerFilterBtn.tabIndex = -1;
     return;
   }
 
@@ -829,6 +841,7 @@ function syncHeaderDesktopSearch() {
   wrap.classList.toggle('is-visible', shouldShow);
   wrap.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
   if (headerInput) headerInput.tabIndex = shouldShow ? 0 : -1;
+  if (headerFilterBtn) headerFilterBtn.tabIndex = shouldShow ? 0 : -1;
 }
 
 function getWorkerCategories(worker) {
@@ -847,8 +860,82 @@ function formatTradesList(labels) {
   return `${clean.slice(0, -1).join(', ')}${conj}${last}`;
 }
 
+function parseTimeToMinutes(timeStr) {
+  if (typeof timeStr !== 'string') return null;
+  const m = timeStr.trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (!Number.isInteger(h) || !Number.isInteger(min) || h < 0 || h > 23 || min < 0 || min > 59) return null;
+  return h * 60 + min;
+}
+
+function isTimeInBlock(nowMins, startStr, endStr) {
+  const start = parseTimeToMinutes(startStr);
+  const end = parseTimeToMinutes(endStr);
+  if (start === null && end === null) return true;
+  if (start !== null && end !== null) {
+    if (start === end) return true;
+    if (end > start) return nowMins >= start && nowMins < end;
+    return nowMins >= start || nowMins < end;
+  }
+  if (start !== null) return nowMins >= start;
+  return nowMins < end;
+}
+
+function isWorkerAvailableNow(worker, now = new Date()) {
+  if (!worker) return false;
+  if (worker.scheduleMode === '24_7') return true;
+  if (worker.scheduleMode === 'appointment') return false;
+
+  const chamDay = (now.getDay() + 6) % 7; // 0 = Lun .. 5 = Sáb, 6 = Dom
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const blocks = normalizeScheduleBlocks(worker.scheduleBlocks);
+
+  if (blocks.length > 0) {
+    return blocks.some(block => {
+      const dayMatch = block.days.length === 0 || block.days.includes(chamDay);
+      return dayMatch && isTimeInBlock(nowMins, block.start, block.end);
+    });
+  }
+
+  const days = Array.isArray(worker.availableDays) ? worker.availableDays : [];
+  if (days.length === 0 && !worker.workStartTime && !worker.workEndTime) return false;
+  const dayMatch = days.length === 0 || days.includes(chamDay);
+  return dayMatch && isTimeInBlock(nowMins, worker.workStartTime, worker.workEndTime);
+}
+
+function isWorkerAvailableWeekends(worker) {
+  if (!worker) return false;
+  if (worker.scheduleMode === '24_7') return true;
+  const blocks = normalizeScheduleBlocks(worker.scheduleBlocks);
+  if (blocks.length > 0) {
+    return blocks.some(b => b.days.includes(5) || b.days.includes(6));
+  }
+  const days = Array.isArray(worker.availableDays) ? worker.availableDays : [];
+  return days.includes(5) || days.includes(6);
+}
+
+function workerHasReviewTag(worker, tag) {
+  return Array.isArray(worker?.reviews)
+    && worker.reviews.some(r => Array.isArray(r.tags) && r.tags.includes(tag));
+}
+
+function getActiveFilterCount() {
+  let count = 0;
+  if (state.sortBy && state.sortBy !== 'default') count += 1;
+  if (state.filters.availableNow) count += 1;
+  if (state.filters.only24_7) count += 1;
+  if (state.filters.weekends) count += 1;
+  if (state.filters.homeService) count += 1;
+  if (state.filters.coversMyZone) count += 1;
+  count += (state.filters.tags || []).length;
+  return count;
+}
+
 function getFilteredWorkers() {
   const q = state.searchQuery.trim().toLowerCase();
+  const now = new Date();
   let list = [...state.workers];
 
   if (state.selectedCategory) {
@@ -863,17 +950,383 @@ function getFilteredWorkers() {
       (w.zone || '').toLowerCase().includes(q) ||
       (w.bio || '').toLowerCase().includes(q)
     );
-  } else if (!state.selectedCategory && state.sortBy === 'default') {
-    list.sort((a, b) => Number(b.featured) - Number(a.featured));
   }
 
+  // Filtros rápidos combinables
+  if (state.filters.availableNow) {
+    list = list.filter(w => isWorkerAvailableNow(w, now));
+  }
+  if (state.filters.only24_7) {
+    list = list.filter(w => w.scheduleMode === '24_7');
+  }
+  if (state.filters.weekends) {
+    list = list.filter(w => isWorkerAvailableWeekends(w));
+  }
+  if (state.filters.homeService) {
+    list = list.filter(w => w.serviceRadiusKm !== 0);
+  }
+  if (state.filters.coversMyZone && typeof state.userLat === 'number' && typeof state.userLng === 'number') {
+    list = list.filter(w => {
+      const distKm = getWorkerDistanceKm(w);
+      return typeof distKm === 'number'
+        && typeof w.serviceRadiusKm === 'number'
+        && w.serviceRadiusKm > 0
+        && distKm <= w.serviceRadiusKm;
+    });
+  }
+  if (Array.isArray(state.filters.tags) && state.filters.tags.length > 0) {
+    list = list.filter(w => state.filters.tags.every(tag => workerHasReviewTag(w, tag)));
+  }
+
+  // Ordenamiento
   if (state.sortBy === 'rating') {
     list.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
   } else if (state.sortBy === 'reviews') {
     list.sort((a, b) => b.reviewCount - a.reviewCount || b.rating - a.rating);
+  } else if (state.sortBy === 'nearest' && typeof state.userLat === 'number' && typeof state.userLng === 'number') {
+    list.sort((a, b) => {
+      const da = getWorkerDistanceKm(a) ?? Infinity;
+      const db = getWorkerDistanceKm(b) ?? Infinity;
+      return da - db || b.rating - a.rating;
+    });
+  } else if (!q && !state.selectedCategory) {
+    list.sort((a, b) => Number(b.featured) - Number(a.featured));
   }
 
   return list;
+}
+
+const SORT_OPTIONS = [
+  {
+    id: 'nearest',
+    label: 'Más cercanos',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>`
+  },
+  {
+    id: 'reviews',
+    label: 'Más recomendados',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.3a2 2 0 0 0 2-1.7l1.4-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`
+  }
+];
+
+const QUICK_FILTER_OPTIONS = [
+  {
+    id: 'availableNow',
+    label: 'Disponible ahora',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>`
+  },
+  {
+    id: 'only24_7',
+    label: 'Disponible 24/7',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7.5" r="2.3"/><path d="M7.5 2.5v1.3M2.5 7.5h1.3M4 4l.9.9M11 4l-.9.9"/><path d="M4.5 19.5L19.5 4.5"/><path d="M19.8 17.3a4.2 4.2 0 0 1-5.6-5.6 4.6 4.6 0 1 0 5.6 5.6z"/></svg>`
+  },
+  {
+    id: 'weekends',
+    label: 'Fines de semana',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`
+  },
+  {
+    id: 'homeService',
+    label: 'A domicilio',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>`
+  },
+  {
+    id: 'coversMyZone',
+    label: 'Cubre mi zona',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/></svg>`
+  }
+];
+
+function renderFilterTriggerButton(variant = 'list') {
+  const count = getActiveFilterCount();
+  const hasActive = count > 0;
+  const isMap = variant === 'map';
+
+  const baseSize = isMap
+    ? 'cham-map-filter-btn w-[42px] h-[42px]'
+    : 'w-[42px] h-[42px] lg:w-auto lg:h-[46px] lg:px-4';
+  const toneCls = hasActive
+    ? 'bg-brand-primary dark:bg-brand-d-cta text-white border-transparent shadow-sm'
+    : 'bg-brand-surface/80 dark:bg-brand-d-surface text-brand-primary dark:text-brand-d-primary border-purple-200/70 dark:border-brand-d-border hover:bg-brand-accent/60 dark:hover:bg-brand-d-elevated';
+
+  return `
+    <button type="button" data-filter-trigger="true" onclick="openFilterModal()" aria-label="Ordenar y filtrar" title="Ordenar y filtrar"
+      class="relative shrink-0 ${baseSize} rounded-full border ${toneCls} active:scale-95 transition flex items-center justify-center gap-2">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/>
+        <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/>
+        <line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="currentColor"/>
+      </svg>
+      ${isMap ? '' : '<span class="hidden lg:inline text-xs font-bold">Filtrar</span>'}
+      <span data-filter-badge class="${hasActive ? 'flex' : 'hidden'} absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full ${hasActive ? 'bg-brand-dark dark:bg-brand-d-primary text-white dark:text-brand-d-bg ring-2 ring-white dark:ring-brand-d-bg' : 'bg-brand-primary text-white'} text-[10px] font-extrabold items-center justify-center shadow">${count}</span>
+    </button>
+  `;
+}
+
+function syncFilterButtonBadges() {
+  const count = getActiveFilterCount();
+  const hasActive = count > 0;
+
+  document.querySelectorAll('[data-filter-badge]').forEach(badge => {
+    badge.textContent = String(count);
+    badge.classList.toggle('hidden', !hasActive);
+    badge.classList.toggle('flex', hasActive);
+  });
+
+  document.querySelectorAll('[data-filter-trigger]').forEach(btn => {
+    btn.classList.toggle('bg-brand-primary', hasActive);
+    btn.classList.toggle('dark:bg-brand-d-cta', hasActive);
+    btn.classList.toggle('text-white', hasActive);
+    btn.classList.toggle('border-transparent', hasActive);
+    btn.classList.toggle('shadow-sm', hasActive);
+
+    btn.classList.toggle('bg-brand-surface/80', !hasActive);
+    btn.classList.toggle('dark:bg-brand-d-surface', !hasActive);
+    btn.classList.toggle('text-brand-primary', !hasActive);
+    btn.classList.toggle('dark:text-brand-d-primary', !hasActive);
+    btn.classList.toggle('border-purple-200/70', !hasActive);
+    btn.classList.toggle('dark:border-brand-d-border', !hasActive);
+  });
+
+  const headerBtn = document.getElementById('header-desktop-filter-btn');
+  if (headerBtn) {
+    headerBtn.classList.toggle('cham-explore-tab-active', hasActive);
+    headerBtn.classList.toggle('text-brand-primary', !hasActive);
+    headerBtn.classList.toggle('dark:text-brand-d-primary', !hasActive);
+  }
+}
+
+function applyExploreFiltersLive(animate = true) {
+  syncFilterButtonBadges();
+  renderFilterModalBody();
+
+  if (state.view !== 'explore') return;
+
+  if (state.exploreMode === 'map' && document.getElementById('explore-map')) {
+    state.exploreListScrollY = 0;
+    state.exploreMapSideScrollTop = 0;
+    renderExploreUserMarker();
+    syncExploreMapMarkers(false);
+    return;
+  }
+
+  const grid = document.getElementById('workers-grid-container');
+  if (grid) {
+    grid.innerHTML = renderWorkersGridHTML(animate);
+  }
+}
+
+function requestLocationForFilter(onGranted, onDenied) {
+  if (typeof state.userLat === 'number' && typeof state.userLng === 'number') {
+    onGranted();
+    return;
+  }
+  if (!navigator.geolocation) {
+    showToast('Tu navegador no soporta geolocalización');
+    if (onDenied) onDenied();
+    return;
+  }
+
+  state.isLocatingForFilter = true;
+  renderFilterModalBody();
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      state.isLocatingForFilter = false;
+      state.userLat = Number(pos.coords.latitude.toFixed(6));
+      state.userLng = Number(pos.coords.longitude.toFixed(6));
+      onGranted();
+      showToast('Ubicación activada');
+    },
+    () => {
+      state.isLocatingForFilter = false;
+      showToast('Activa tu ubicación para ordenar o filtrar por cercanía');
+      if (onDenied) onDenied();
+      renderFilterModalBody();
+    },
+    { enableHighAccuracy: false, timeout: 9000 }
+  );
+}
+
+function selectFilterSort(sortId) {
+  if (state.sortBy === sortId) {
+    state.sortBy = 'default';
+    applyExploreFiltersLive(true);
+    return;
+  }
+
+  if (sortId === 'nearest') {
+    requestLocationForFilter(
+      () => {
+        state.sortBy = 'nearest';
+        applyExploreFiltersLive(true);
+      },
+      () => {
+        if (state.sortBy === 'nearest') state.sortBy = 'default';
+        applyExploreFiltersLive(false);
+      }
+    );
+    return;
+  }
+
+  state.sortBy = sortId;
+  applyExploreFiltersLive(true);
+}
+
+function toggleQuickFilter(filterId) {
+  if (filterId === 'coversMyZone' && !state.filters.coversMyZone) {
+    requestLocationForFilter(
+      () => {
+        state.filters.coversMyZone = true;
+        applyExploreFiltersLive(true);
+      },
+      () => {
+        state.filters.coversMyZone = false;
+        applyExploreFiltersLive(false);
+      }
+    );
+    return;
+  }
+
+  state.filters[filterId] = !state.filters[filterId];
+  applyExploreFiltersLive(true);
+}
+
+function toggleFilterTag(tagLabel) {
+  const idx = state.filters.tags.indexOf(tagLabel);
+  if (idx > -1) {
+    state.filters.tags.splice(idx, 1);
+  } else {
+    state.filters.tags.push(tagLabel);
+  }
+  applyExploreFiltersLive(true);
+}
+
+function resetExploreFilters(clearCategoryAndSearch = false) {
+  state.sortBy = 'default';
+  state.filters = {
+    availableNow: false,
+    only24_7: false,
+    weekends: false,
+    homeService: false,
+    coversMyZone: false,
+    tags: []
+  };
+  if (clearCategoryAndSearch) {
+    state.selectedCategory = null;
+    state.searchQuery = '';
+    const mainInput = document.getElementById('explore-search-input');
+    const headerInput = document.getElementById('header-desktop-search-input');
+    if (mainInput) mainInput.value = '';
+    if (headerInput) headerInput.value = '';
+    render();
+    syncFilterButtonBadges();
+    return;
+  }
+  applyExploreFiltersLive(true);
+}
+
+function renderFilterModalBody() {
+  const body = document.getElementById('filter-modal-body');
+  const applyBtn = document.getElementById('filter-apply-btn');
+  const clearBtn = document.getElementById('filter-clear-btn');
+  const locStatus = document.getElementById('filter-modal-loc-status');
+  if (!body) return;
+
+  const hasUserLoc = typeof state.userLat === 'number' && typeof state.userLng === 'number';
+  const activeCount = getActiveFilterCount();
+  const matchedCount = state.exploreMode === 'map'
+    ? getExploreMapWorkers().length
+    : getFilteredWorkers().length;
+
+  if (locStatus) {
+    if (state.isLocatingForFilter) {
+      locStatus.textContent = 'Obteniendo tu ubicación...';
+      locStatus.classList.remove('hidden');
+    } else if (hasUserLoc) {
+      locStatus.textContent = 'Ubicación activa para calcular distancias';
+      locStatus.classList.remove('hidden');
+    } else {
+      locStatus.classList.add('hidden');
+    }
+  }
+
+  if (applyBtn) {
+    applyBtn.textContent = matchedCount === 1
+      ? 'Ver 1 persona'
+      : `Ver ${matchedCount} personas`;
+  }
+
+  if (clearBtn) {
+    clearBtn.disabled = activeCount === 0;
+    clearBtn.classList.toggle('opacity-40', activeCount === 0);
+    clearBtn.classList.toggle('pointer-events-none', activeCount === 0);
+  }
+
+  const pillCls = active => active
+    ? 'bg-brand-primary dark:bg-brand-d-cta text-white border-transparent shadow-sm'
+    : 'bg-white/70 dark:bg-brand-d-elevated/80 text-brand-dark dark:text-brand-d-text border-purple-200/75 dark:border-brand-d-border hover:bg-brand-accent/50 dark:hover:bg-brand-d-accent/60';
+
+  body.innerHTML = `
+    <div>
+      <p class="text-xs font-extrabold uppercase tracking-wider text-brand-dark/55 dark:text-brand-d-muted mb-2">Ordenar por</p>
+      <div class="grid grid-cols-2 gap-2">
+        ${SORT_OPTIONS.map(opt => {
+    const active = state.sortBy === opt.id;
+    return `
+            <button type="button" onclick="selectFilterSort('${opt.id}')"
+              class="w-full px-3 py-2.5 rounded-2xl border text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5 text-center ${pillCls(active)}">
+              ${opt.icon}
+              <span class="truncate">${escapeHtml(opt.label)}</span>
+            </button>
+          `;
+  }).join('')}
+      </div>
+    </div>
+
+    <div>
+      <p class="text-xs font-extrabold uppercase tracking-wider text-brand-dark/55 dark:text-brand-d-muted mb-2">Disponibilidad y cobertura</p>
+      <div class="grid grid-cols-2 gap-2">
+        ${QUICK_FILTER_OPTIONS.map((opt, idx) => {
+    const active = Boolean(state.filters[opt.id]);
+    const isLastOdd = idx === QUICK_FILTER_OPTIONS.length - 1 && QUICK_FILTER_OPTIONS.length % 2 === 1;
+    return `
+            <button type="button" onclick="toggleQuickFilter('${opt.id}')"
+              class="w-full ${isLastOdd ? 'col-span-2' : ''} px-3 py-2.5 rounded-2xl border text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-1.5 text-center ${pillCls(active)}">
+              ${opt.icon}
+              <span class="truncate">${escapeHtml(opt.label)}</span>
+            </button>
+          `;
+  }).join('')}
+      </div>
+    </div>
+
+    <div>
+      <p class="text-xs font-extrabold uppercase tracking-wider text-brand-dark/55 dark:text-brand-d-muted mb-2">Cualidades</p>
+      <div class="grid grid-cols-2 gap-2">
+        ${[...REVIEW_TAGS.filter(t => t.label !== 'De palabra'), ...REVIEW_TAGS.filter(t => t.label === 'De palabra')].map((tag, idx, arr) => {
+    const active = state.filters.tags.includes(tag.label);
+    const isLastOdd = idx === arr.length - 1 && arr.length % 2 === 1;
+    return `
+            <button type="button" onclick="toggleFilterTag('${escapeHtml(tag.label)}')"
+              class="w-full ${isLastOdd ? 'col-span-2' : ''} px-3 py-2.5 rounded-2xl border text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-1.5 text-center ${pillCls(active)}">
+              ${tag.icon}
+              <span class="truncate">${escapeHtml(tag.label)}</span>
+            </button>
+          `;
+  }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function openFilterModal() {
+  renderFilterModalBody();
+  document.getElementById('filter-modal')?.classList.remove('hidden');
+}
+
+function closeFilterModal() {
+  document.getElementById('filter-modal')?.classList.add('hidden');
 }
 
 function renderSkeletonGrid() {
@@ -957,20 +1410,35 @@ function renderWorkersGridHTML(animate = false) {
   const visibleWorkers = getFilteredWorkers();
 
   if (visibleWorkers.length === 0) {
+    const hasFilters = getActiveFilterCount() > 0 || Boolean(state.selectedCategory) || Boolean(state.searchQuery.trim());
     return `
       <div class="text-center py-12 px-4 rounded-3xl bg-brand-surface/50 dark:bg-brand-d-surface border border-purple-100 dark:border-brand-d-border ${animate ? 'worker-card-enter' : ''}">
-        <p class="text-sm font-semibold text-brand-dark dark:text-brand-d-text mb-1">No encontramos personas con esa búsqueda</p>
-        <p class="text-xs text-brand-dark/65 dark:text-brand-d-muted mb-4">Prueba con otro término o regístrate en Cham.</p>
-        <button onclick="openRegisterModal()" class="px-5 py-2.5 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold hover:opacity-95 transition">
-          Registrarme
-        </button>
+        <p class="text-sm font-semibold text-brand-dark dark:text-brand-d-text mb-1">No encontramos personas con estos criterios</p>
+        <p class="text-xs text-brand-dark/65 dark:text-brand-d-muted mb-4">Prueba ajustando tus filtros o cambiando de búsqueda.</p>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          ${hasFilters ? `
+            <button onclick="resetExploreFilters(true)" class="px-5 py-2.5 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold hover:opacity-95 transition">
+              Limpiar filtros
+            </button>
+          ` : `
+            <button onclick="openRegisterModal()" class="px-5 py-2.5 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold hover:opacity-95 transition">
+              Registrarme
+            </button>
+          `}
+        </div>
       </div>
     `;
   }
 
+  const showDistance = typeof state.userLat === 'number' && typeof state.userLng === 'number'
+    && (state.sortBy === 'nearest' || state.filters.coversMyZone);
+
   return `
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-8 md:gap-x-8 md:gap-y-10">
-      ${visibleWorkers.map((worker, idx) => `
+      ${visibleWorkers.map((worker, idx) => {
+    const distKm = showDistance ? getWorkerDistanceKm(worker) : null;
+    const distLabel = typeof distKm === 'number' ? formatDistanceLabel(distKm) : '';
+    return `
         <button onclick="navigateTo('profile', { workerId: '${escapeHtml(worker.id)}' })"
           ${animate ? `style="--stagger:${Math.min(idx * 28, 168)}ms"` : ''}
           class="flex flex-col items-center group focus:outline-none text-center ${animate ? 'worker-card-enter' : ''}">
@@ -1006,8 +1474,14 @@ function renderWorkersGridHTML(animate = false) {
           <p class="text-[13px] md:text-[14px] font-medium text-brand-primary dark:text-brand-d-primary leading-snug mt-0.5 truncate w-full max-w-[210px]">
             ${escapeHtml(worker.trade)}
           </p>
+          ${distLabel ? `
+            <p class="text-[11px] font-semibold text-brand-dark/60 dark:text-brand-d-muted mt-0.5">
+              ${escapeHtml(distLabel)}
+            </p>
+          ` : ''}
         </button>
-      `).join('')}
+      `;
+  }).join('')}
     </div>
   `;
 }
@@ -1084,7 +1558,7 @@ function getWorkerCoverageBadge(worker, distKm) {
 
 function getExploreMapWorkers() {
   const list = getFilteredWorkers().filter(w => typeof w.lat === 'number' && typeof w.lng === 'number');
-  if (typeof state.userLat === 'number' && typeof state.userLng === 'number') {
+  if (state.sortBy === 'default' && typeof state.userLat === 'number' && typeof state.userLng === 'number') {
     return [...list].sort((a, b) => {
       const da = getWorkerDistanceKm(a) ?? Infinity;
       const db = getWorkerDistanceKm(b) ?? Infinity;
@@ -1196,10 +1670,16 @@ function renderExploreMapSideListHTML(animate = false) {
   const isGrid = state.mapListLayout === 'grid';
 
   if (workers.length === 0) {
+    const hasFilters = getActiveFilterCount() > 0 || Boolean(state.selectedCategory) || Boolean(state.searchQuery.trim());
     return `
       <div class="p-6 rounded-3xl bg-brand-surface/50 dark:bg-brand-d-surface border border-purple-100 dark:border-brand-d-border text-center">
         <p class="text-sm font-semibold text-brand-dark dark:text-brand-d-text mb-1">Sin ubicaciones para este filtro</p>
-        <p class="text-xs text-brand-dark/65 dark:text-brand-d-muted">Prueba eligiendo otro oficio o limpiando la búsqueda.</p>
+        <p class="text-xs text-brand-dark/65 dark:text-brand-d-muted ${hasFilters ? 'mb-3' : ''}">Prueba ajustando tus filtros o limpiando la búsqueda.</p>
+        ${hasFilters ? `
+          <button type="button" onclick="resetExploreFilters(true)" class="px-4 py-2 rounded-full bg-brand-primary dark:bg-brand-d-cta text-white text-xs font-bold hover:opacity-95 transition">
+            Limpiar filtros
+          </button>
+        ` : ''}
       </div>
     `;
   }
@@ -1732,20 +2212,23 @@ function renderExploreView() {
 
           <!-- Barra lateral izquierda en escritorio y móvil apaisado (arriba del mapa en móvil vertical) -->
           <aside class="cham-map-sidebar w-full lg:w-[400px] xl:w-[430px] shrink-0 flex flex-col min-h-0">
-            <!-- Buscador compacto -->
-            <div class="cham-map-search-wrap relative mb-2 lg:mb-2.5 shrink-0">
-              <svg class="w-4 h-4 text-brand-primary/70 dark:text-brand-d-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"/>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-              <input id="explore-search-input" type="search" value="${escapeHtml(state.searchQuery)}"
-                oninput="handleSearchInput(this.value)"
-                placeholder="Buscar persona, oficio o zona..."
-                class="w-full rounded-full bg-brand-surface/80 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border pl-10 pr-9 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/45 dark:placeholder-brand-d-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary transition" />
-              <button id="search-clear-btn" type="button" onclick="clearSearch()" aria-label="Limpiar búsqueda"
-                class="${state.searchQuery ? '' : 'hidden'} absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-dark/50 dark:text-brand-d-muted hover:bg-purple-200/50 dark:hover:bg-brand-d-elevated">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-              </button>
+            <!-- Buscador compacto + botón Ordenar y filtrar -->
+            <div class="cham-map-search-wrap flex items-center gap-2 mb-2 lg:mb-2.5 shrink-0">
+              <div class="relative flex-1 min-w-0">
+                <svg class="w-4 h-4 text-brand-primary/70 dark:text-brand-d-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input id="explore-search-input" type="search" value="${escapeHtml(state.searchQuery)}"
+                  oninput="handleSearchInput(this.value)"
+                  placeholder="Buscar persona, oficio o zona..."
+                  class="w-full rounded-full bg-brand-surface/80 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border pl-10 pr-9 py-2.5 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/45 dark:placeholder-brand-d-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary transition" />
+                <button id="search-clear-btn" type="button" onclick="clearSearch()" aria-label="Limpiar búsqueda"
+                  class="${state.searchQuery ? '' : 'hidden'} absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-dark/50 dark:text-brand-d-muted hover:bg-purple-200/50 dark:hover:bg-brand-d-elevated">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+              ${renderFilterTriggerButton('map')}
             </div>
 
             <!-- Filtros de oficios compactos (4 en móvil/apaisado, 5 en escritorio) -->
@@ -1828,19 +2311,22 @@ function renderExploreView() {
           <h1 class="hidden lg:block text-center text-2xl xl:text-3xl font-extrabold text-brand-dark dark:text-brand-d-text tracking-tight mb-4">
             Personas confiables en sus oficios
           </h1>
-          <div class="relative">
-            <svg class="w-4 h-4 text-brand-primary/70 dark:text-brand-d-muted absolute left-3.5 lg:left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"/>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-            <input id="explore-search-input" type="search" value="${escapeHtml(state.searchQuery)}"
-              oninput="handleSearchInput(this.value)"
-              placeholder="Buscar persona, oficio o zona..."
-              class="w-full rounded-full bg-brand-surface/80 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border pl-10 lg:pl-11 pr-9 lg:pr-10 py-2.5 lg:py-3 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/45 dark:placeholder-brand-d-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary transition" />
-            <button id="search-clear-btn" type="button" onclick="clearSearch()" aria-label="Limpiar búsqueda"
-              class="${state.searchQuery ? '' : 'hidden'} absolute right-2.5 lg:right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-dark/50 dark:text-brand-d-muted hover:bg-purple-200/50 dark:hover:bg-brand-d-elevated">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 min-w-0">
+              <svg class="w-4 h-4 text-brand-primary/70 dark:text-brand-d-muted absolute left-3.5 lg:left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input id="explore-search-input" type="search" value="${escapeHtml(state.searchQuery)}"
+                oninput="handleSearchInput(this.value)"
+                placeholder="Buscar persona, oficio o zona..."
+                class="w-full rounded-full bg-brand-surface/80 dark:bg-brand-d-surface border border-purple-200/70 dark:border-brand-d-border pl-10 lg:pl-11 pr-9 lg:pr-10 py-2.5 lg:py-3 text-sm text-brand-dark dark:text-brand-d-text placeholder-brand-dark/45 dark:placeholder-brand-d-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-primary dark:focus:ring-brand-d-primary transition" />
+              <button id="search-clear-btn" type="button" onclick="clearSearch()" aria-label="Limpiar búsqueda"
+                class="${state.searchQuery ? '' : 'hidden'} absolute right-2.5 lg:right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-brand-dark/50 dark:text-brand-d-muted hover:bg-purple-200/50 dark:hover:bg-brand-d-elevated">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            ${renderFilterTriggerButton('list')}
           </div>
         </div>
 
@@ -4586,6 +5072,7 @@ window.addEventListener('keydown', e => {
   closeProfileCreatedModal();
   closeRegisterModal();
   closeReviewModal();
+  closeFilterModal();
   closeAboutModal();
   closeHireSheet();
   closeDrawer();

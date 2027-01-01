@@ -79,6 +79,21 @@ html.dark .cham-glass-drawer {
   box-shadow: -14px 0 40px rgba(0, 0, 0, 0.48);
 }
 
+/* Hoja/modal translúcido de Ordenar y filtrar (estilo Apple / vidrio esmerilado) */
+.cham-glass-sheet {
+  background-color: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid rgba(101, 85, 143, 0.14);
+  box-shadow: 0 20px 50px rgba(73, 59, 107, 0.18);
+}
+
+html.dark .cham-glass-sheet {
+  background-color: rgba(24, 21, 33, 0.86);
+  border-color: rgba(196, 181, 253, 0.16);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.56);
+}
+
 /* Cápsula Lista | Mapa en vidrio esmerilado con recorte circular transparente al centro */
 .cham-glass-capsule {
   background-color: rgba(243, 237, 247, 0.40);
@@ -127,7 +142,7 @@ html.dark .cham-explore-tab-active {
 }
 
 .cham-header-search.is-visible {
-  width: clamp(220px, 25vw, 380px);
+  width: clamp(256px, 28vw, 416px);
   opacity: 1;
   margin-right: 0;
   transform: translateY(0) scale(1);
@@ -801,6 +816,11 @@ html.cham-map-locked .cham-map-panel {
     padding-top: 0.45rem !important;
     padding-bottom: 0.45rem !important;
     font-size: 12px !important;
+  }
+
+  .cham-map-filter-btn {
+    width: 34px !important;
+    height: 34px !important;
   }
 
   .cham-map-trades-wrap {
