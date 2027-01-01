@@ -524,6 +524,8 @@ function render() {
 
   const showBack = ['profile', 'saved', 'requests'].includes(state.view);
   btnBack.classList.toggle('hidden', !showBack);
+  const lockMapViewport = state.view === 'explore' && state.exploreMode === 'map';
+  document.documentElement.classList.toggle('cham-map-locked', lockMapViewport);
   syncHeaderExploreCapsule();
 
   updateBadgesAndNav();
@@ -531,12 +533,12 @@ function render() {
   if (state.view === 'explore') {
     document.title = BASE_TITLE;
     main.innerHTML = renderExploreView();
-    if (state.tradesRailScrollLeft > 0) {
-      const rail = document.getElementById('trades-rail');
-      if (rail) {
+    const rail = document.getElementById('trades-rail');
+    if (rail) {
+      if (state.tradesRailScrollLeft > 0) {
         rail.scrollLeft = state.tradesRailScrollLeft;
-        syncTradesRailDots(rail);
       }
+      syncTradesRailOverflow(rail);
     }
     if (state.exploreMode === 'map') {
       requestAnimationFrame(() => initExploreMap());
@@ -1577,8 +1579,8 @@ function renderExploreView() {
 
   if (isMapMode) {
     return `
-      <div class="cham-map-shell w-full max-w-[1600px] mx-auto px-4 md:px-6 lg:px-6 pt-3 lg:pt-3.5 pb-4 lg:pb-3.5 view-enter">
-        <div class="cham-map-workspace flex flex-col lg:flex-row gap-3 lg:gap-5 lg:h-[calc(100dvh-92px)] lg:min-h-[520px]">
+      <div class="cham-map-shell w-full max-w-[1600px] mx-auto px-4 md:px-6 lg:px-6 pt-3 lg:pt-3.5 pb-3 lg:pb-3.5 view-enter">
+        <div class="cham-map-workspace flex flex-col lg:flex-row gap-2.5 lg:gap-5 flex-1 min-h-0">
 
           <!-- Barra lateral izquierda en escritorio y móvil apaisado (arriba del mapa en móvil vertical) -->
           <aside class="cham-map-sidebar w-full lg:w-[400px] xl:w-[430px] shrink-0 flex flex-col min-h-0">
@@ -1605,7 +1607,7 @@ function renderExploreView() {
                 ${exploreCategories.map(cat => {
       const isSelected = state.selectedCategory === cat.id;
       return `
-                    <button data-cat-id="${escapeHtml(cat.id)}" onclick="toggleCategory('${escapeHtml(cat.id)}')" aria-label="${escapeHtml(cat.label)}"
+                    <button data-cat-id="${escapeHtml(cat.id)}" title="${escapeHtml(cat.label)}" onclick="toggleCategory('${escapeHtml(cat.id)}')" aria-label="${escapeHtml(cat.label)}"
                       class="flex flex-col items-center gap-2 w-1/4 lg:w-1/5 shrink-0 snap-start px-0.5 group focus:outline-none">
                       <div class="trade-circle w-[56px] h-[56px] lg:w-[52px] lg:h-[52px] rounded-full bg-brand-primary dark:bg-brand-d-cta dark:ring-1 dark:ring-white/10 flex items-center justify-center group-hover:opacity-95 group-active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : 'shadow-sm'}">
                         ${cat.icon}
@@ -1617,11 +1619,8 @@ function renderExploreView() {
               </div>
 
               ${exploreCategories.length > 4 ? `
-                <div class="flex items-center justify-center gap-1.5 mt-1 ${exploreCategories.length <= 5 ? 'lg:hidden' : ''}">
-                  <button type="button" onclick="scrollTradesRail(0)" aria-label="Ver primeros oficios"
-                    class="trades-rail-dot h-1.5 w-4 rounded-full bg-brand-primary dark:bg-brand-d-primary transition-all duration-200"></button>
-                  <button type="button" onclick="scrollTradesRail(1)" aria-label="Ver más oficios"
-                    class="trades-rail-dot h-1.5 w-1.5 rounded-full bg-purple-200 dark:bg-brand-d-border transition-all duration-200"></button>
+                <div id="trades-rail-dots" class="flex items-center justify-center gap-1.5 mt-1">
+                  ${renderTradesRailDotsHTML(exploreCategories.length, 4)}
                 </div>
               ` : ''}
             </div>
@@ -1697,15 +1696,15 @@ function renderExploreView() {
           </div>
         </div>
 
-        <!-- Botones principales de oficios: exactamente 4 visibles y simétricos en móvil (deslizables), todos centrados en escritorio -->
+        <!-- Botones principales de oficios: 4 visibles en móvil vertical, 6 en apaisado, todos centrados cuando caben en escritorio -->
         <div class="mb-3 lg:mb-5">
-          <div id="trades-rail" onscroll="syncTradesRailDots(this)"
-            class="flex flex-nowrap items-start md:justify-center md:gap-7 overflow-x-auto no-scrollbar snap-x snap-mandatory py-3">
+          <div id="trades-rail" onscroll="syncTradesRailDots(this)" onwheel="handleTradesRailWheel(event, this)"
+            class="flex flex-nowrap items-start md:gap-3 lg:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory py-3">
             ${exploreCategories.map(cat => {
     const isSelected = state.selectedCategory === cat.id;
     return `
-                <button data-cat-id="${escapeHtml(cat.id)}" onclick="toggleCategory('${escapeHtml(cat.id)}')" aria-label="${escapeHtml(cat.label)}"
-                  class="flex flex-col items-center gap-3 w-1/4 sm:w-1/6 md:w-auto shrink-0 snap-start px-1 md:px-0 group focus:outline-none">
+                <button data-cat-id="${escapeHtml(cat.id)}" title="${escapeHtml(cat.label)}" onclick="toggleCategory('${escapeHtml(cat.id)}')" aria-label="${escapeHtml(cat.label)}"
+                  class="flex flex-col items-center gap-3 w-1/4 sm:w-1/6 md:w-[88px] lg:w-[92px] shrink-0 snap-start px-1 md:px-0 group focus:outline-none">
                   <div class="trade-circle w-[62px] h-[62px] sm:w-[66px] sm:h-[66px] md:w-[68px] md:h-[68px] rounded-full bg-brand-primary dark:bg-brand-d-cta dark:ring-1 dark:ring-white/10 flex items-center justify-center group-hover:opacity-95 group-active:scale-95 transition-all duration-200 ${isSelected ? 'category-active' : 'shadow-sm'}">
                     ${cat.icon}
                   </div>
@@ -1715,13 +1714,10 @@ function renderExploreView() {
   }).join('')}
           </div>
 
-          <!-- Indicador discreto en móvil para deslizar a más oficios -->
+          <!-- Indicador discreto cuando la fila de oficios excede el ancho visible -->
           ${exploreCategories.length > 4 ? `
-            <div class="flex md:hidden items-center justify-center gap-1.5 mt-1.5">
-              <button type="button" onclick="scrollTradesRail(0)" aria-label="Ver primeros oficios"
-                class="trades-rail-dot h-1.5 w-4 rounded-full bg-brand-primary dark:bg-brand-d-primary transition-all duration-200"></button>
-              <button type="button" onclick="scrollTradesRail(1)" aria-label="Ver más oficios"
-                class="trades-rail-dot h-1.5 w-1.5 rounded-full bg-purple-200 dark:bg-brand-d-border transition-all duration-200"></button>
+            <div id="trades-rail-dots" class="flex items-center justify-center gap-1.5 mt-1.5">
+              ${renderTradesRailDotsHTML(exploreCategories.length, 4)}
             </div>
           ` : ''}
         </div>
@@ -4275,7 +4271,11 @@ async function submitRegisterWorker(e) {
     pintura: 'javier',
     jardineria: 'carmen',
     herreria: 'hector',
-    cerrajeria: 'hector'
+    cerrajeria: 'ernesto',
+    limpieza: 'marisol',
+    mecanica: 'oscar',
+    clima: 'raul',
+    tapiceria: 'teresa'
   };
 
   let photoUrl = '';
@@ -4460,14 +4460,40 @@ function showToast(message) {
   }, 2600);
 }
 
-// Indicador discreto de páginas en la fila deslizable de oficios (móvil)
+// Indicador discreto de páginas en la fila deslizable de oficios
+function renderTradesRailDotsHTML(totalCount, perPage = 4) {
+  const pages = Math.max(1, Math.ceil(totalCount / perPage));
+  if (pages <= 1) return '';
+  return Array.from({ length: pages }, (_, idx) => `
+    <button type="button" onclick="scrollTradesRail(${idx})" aria-label="Ver página ${idx + 1} de oficios"
+      class="trades-rail-dot h-1.5 ${idx === 0 ? 'w-4 bg-brand-primary dark:bg-brand-d-primary' : 'w-1.5 bg-purple-200 dark:bg-brand-d-border'} rounded-full transition-all duration-200"></button>
+  `).join('');
+}
+
+function syncTradesRailOverflow(el) {
+  if (!el) return;
+  const isMapRail = el.classList.contains('cham-map-trades-rail');
+  if (!isMapRail) el.classList.remove('justify-center');
+  const overflows = el.scrollWidth > el.clientWidth + 4;
+  if (!isMapRail && !overflows) {
+    el.classList.add('justify-center');
+  }
+  const dotsWrap = document.getElementById('trades-rail-dots');
+  if (dotsWrap) {
+    dotsWrap.classList.toggle('hidden', !overflows);
+    dotsWrap.classList.toggle('flex', overflows);
+  }
+  syncTradesRailDots(el);
+}
+
 function syncTradesRailDots(el) {
   if (!el) return;
   state.tradesRailScrollLeft = el.scrollLeft;
   const dots = document.querySelectorAll('.trades-rail-dot');
   if (!dots.length) return;
   const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
-  const page = el.scrollLeft > maxScroll * 0.4 ? 1 : 0;
+  const ratio = Math.min(1, Math.max(0, el.scrollLeft / maxScroll));
+  const page = dots.length > 1 ? Math.round(ratio * (dots.length - 1)) : 0;
   dots.forEach((dot, idx) => {
     const active = idx === page;
     dot.className = `trades-rail-dot h-1.5 rounded-full transition-all duration-200 ${
@@ -4481,7 +4507,11 @@ function syncTradesRailDots(el) {
 function scrollTradesRail(page) {
   const rail = document.getElementById('trades-rail');
   if (!rail) return;
-  const targetLeft = page === 0 ? 0 : rail.clientWidth;
+  const dots = document.querySelectorAll('.trades-rail-dot');
+  const maxScroll = Math.max(0, rail.scrollWidth - rail.clientWidth);
+  const targetLeft = dots.length > 1
+    ? (maxScroll * page) / (dots.length - 1)
+    : 0;
   rail.scrollTo({ left: targetLeft, behavior: 'smooth' });
 }
 
@@ -4525,10 +4555,12 @@ function updateHeaderScrollState() {
 window.addEventListener('scroll', updateHeaderScrollState, { passive: true });
 window.addEventListener('resize', () => {
   if (exploreMap) exploreMap.invalidateSize();
+  syncTradesRailOverflow(document.getElementById('trades-rail'));
 });
 window.addEventListener('orientationchange', () => {
   setTimeout(() => {
     if (exploreMap) exploreMap.invalidateSize();
+    syncTradesRailOverflow(document.getElementById('trades-rail'));
   }, 180);
 });
 

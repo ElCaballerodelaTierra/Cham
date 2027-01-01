@@ -195,11 +195,8 @@ const CATEGORIES = [
   {
     id: 'herreria',
     label: 'Herrería',
-    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="13" cy="14" r="5.5"/>
-      <path d="M17.2 18.2L27.5 28.5"/>
-      <path d="M23.5 24.5L26.5 21.5"/>
-      <path d="M26 27L29 24"/>
+    icon: `<svg class="w-7 h-7 md:w-8 md:h-8 text-purple-100" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5.2 12.9C7.5 11.1 10.4 10.5 13.2 10.5H28.8C29.9 10.5 30.8 11.4 30.8 12.5V14.5C30.8 16.2 29.5 17.5 27.8 17.5H25.5C23.2 18.8 23.2 21 25.4 22.4H27.4C28.4 22.4 29.2 23.2 29.2 24.2V25.3C29.2 26 28.6 26.6 27.9 26.6H10.6C9.9 26.6 9.3 26 9.3 25.3V24.2C9.3 23.2 10.1 22.4 11.1 22.4H13.1C15.3 21 15.3 18.8 13.2 17.5C9.5 17.3 6.8 15.5 5.2 13.8C4.8 13.4 4.8 13.2 5.2 12.9Z" fill="currentColor" stroke="none"/>
     </svg>`
   }
 ];
@@ -579,6 +576,7 @@ const INITIAL_DATA = {
       trade: 'Herrero y Cerrajero',
       zone: 'Lindavista, Ciudad de México',
       category: 'herreria',
+      categories: ['herreria', 'cerrajeria'],
       bio: 'Me dedico a la herrería y cerrajería: fabrico y reparo portones, protecciones, soldadura eléctrica y cambio chapas de alta seguridad. Trabajo con materiales sólidos para tu tranquilidad.',
       scheduleMode: 'custom',
       availableDays: [0, 1, 2, 3, 4, 5],
@@ -930,6 +928,270 @@ const INITIAL_DATA = {
           rating: 5,
           dateLabel: 'Hace 2 semanas',
           text: 'Siempre te habla con la verdad sobre lo que se necesita y entrega cada detalle de primera.'
+        }
+      ]
+    },
+    {
+      id: 'ernesto',
+      name: 'Ernesto Morales',
+      nickname: 'Don Neto',
+      trade: 'Cerrajería y Chapas de Seguridad',
+      zone: 'Polanco, Ciudad de México',
+      category: 'cerrajeria',
+      categories: ['cerrajeria'],
+      bio: 'Me dedico a la cerrajería residencial y automotriz: abro puertas sin dañarlas, hago duplicados con chip, cambio combinaciones e instalo chapas de alta seguridad. Atiendo emergencias a cualquier hora con trato honesto.',
+      scheduleMode: '24_7',
+      availableDays: [],
+      workStartTime: '',
+      workEndTime: '',
+      scheduleBlocks: [],
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 19.4335,
+      lng: -99.1945,
+      serviceRadiusKm: 12,
+      rating: 5.0,
+      reviewCount: 3,
+      avatar: 'ernesto',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_blue',
+          author: 'Andrea V.',
+          rating: 5,
+          dateLabel: 'Hace 2 días',
+          tags: ['Rápido', 'De palabra'],
+          text: 'Se me quedaron las llaves adentro a las 10 de la noche y llegó en 20 minutos sin maltratar la puerta.'
+        },
+        {
+          clientAvatar: 'client_alt',
+          author: 'Tomás G.',
+          rating: 5,
+          dateLabel: 'Hace 1 semana',
+          tags: ['Profesional', 'Da garantía'],
+          text: 'Cambió las tres chapas de mi casa por unas de alta seguridad y todo quedó súper firme.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Mariela S.',
+          rating: 5,
+          dateLabel: 'Hace 2 semanas',
+          tags: ['Puntual', 'Profesional'],
+          text: 'Muy honesto con el precio desde el inicio y nos hizo copias de llave de coche al momento.'
+        }
+      ]
+    },
+    {
+      id: 'marisol',
+      name: 'Marisol Domínguez',
+      nickname: 'Mari',
+      trade: 'Limpieza Profunda de Hogar y Oficinas',
+      zone: 'Providencia, Guadalajara, Jalisco',
+      category: 'limpieza',
+      categories: ['limpieza'],
+      bio: 'Me dedico a la limpieza profunda de casas, departamentos y oficinas, incluyendo cocinas, baños, ventanas y entregas después de mudanza o remodelación. Trabajo con mucho cuidado, orden y total confianza.',
+      scheduleMode: 'custom',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '08:00',
+      workEndTime: '16:00',
+      scheduleBlocks: [
+        { days: [0, 1, 2, 3, 4], start: '08:00', end: '16:00' },
+        { days: [5], start: '08:30', end: '13:30' }
+      ],
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 20.7010,
+      lng: -103.3820,
+      serviceRadiusKm: 10,
+      rating: 5.0,
+      reviewCount: 3,
+      avatar: 'marisol',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_blue',
+          author: 'Camila R.',
+          rating: 5,
+          dateLabel: 'Ayer',
+          tags: ['De palabra', 'Puntual'],
+          text: 'Dejó el departamento impecable antes de nuestra mudanza, hasta los rieles de las ventanas brillaban.'
+        },
+        {
+          clientAvatar: 'client_alt',
+          author: 'Rodrigo M.',
+          rating: 5,
+          dateLabel: 'Hace 6 días',
+          tags: ['Profesional', 'Puntual'],
+          text: 'Súper confiable y detallista, lleva meses viniendo cada semana y nunca falla.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Silvia P.',
+          rating: 5,
+          dateLabel: 'Hace 12 días',
+          tags: ['Rápido', 'De palabra'],
+          text: 'Organizó y limpió la cocina y los baños en tiempo récord, 100% recomendada.'
+        }
+      ]
+    },
+    {
+      id: 'oscar',
+      name: 'Óscar Benítez',
+      nickname: 'El Inge Óscar',
+      trade: 'Mecánica Automotriz y Diagnóstico',
+      zone: 'Monterrey Centro, Nuevo León',
+      category: 'mecanica',
+      categories: ['mecanica'],
+      bio: 'Me dedico a la mecánica automotriz preventiva y correctiva: afinaciones, frenos, suspensión, cambio de batería, escaneo por computadora y auxilio vial a domicilio. Te explico cada falla con claridad y sin cobros sorpresa.',
+      scheduleMode: 'custom',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '08:30',
+      workEndTime: '18:30',
+      scheduleBlocks: [
+        { days: [0, 1, 2, 3, 4], start: '08:30', end: '18:30' },
+        { days: [5], start: '09:00', end: '14:00' }
+      ],
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 25.6760,
+      lng: -100.3100,
+      serviceRadiusKm: 15,
+      rating: 4.7,
+      reviewCount: 3,
+      avatar: 'oscar',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_alt',
+          author: 'Mauricio L.',
+          rating: 5,
+          dateLabel: 'Hace 3 días',
+          tags: ['Profesional', 'Da garantía'],
+          text: 'Vino a mi casa con escáner, detectó el sensor dañado en minutos y me ahorró una grúa.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Paulina F.',
+          rating: 5,
+          dateLabel: 'Hace 1 semana',
+          tags: ['De palabra', 'Puntual'],
+          text: 'Me cambió balatas y afinación completa explicándome cada pieza vieja que quitó. Gran confianza.'
+        },
+        {
+          clientAvatar: 'client_alt',
+          author: 'Enrique C.',
+          rating: 4,
+          dateLabel: 'Hace 2 semanas',
+          tags: ['Rápido', 'Da garantía'],
+          text: 'Excelente trato, precio justo y el coche quedó serenito.'
+        }
+      ]
+    },
+    {
+      id: 'raul',
+      name: 'Raúl Aguirre',
+      nickname: 'Rulo Climas',
+      trade: 'Aire Acondicionado y Electricidad',
+      zone: 'Angelópolis, Puebla',
+      category: 'clima',
+      categories: ['clima', 'electricidad'],
+      bio: 'Me dedico a la instalación, mantenimiento preventivo, limpieza profunda y recarga de gas para minisplits y aires acondicionados inverter. Trabajo limpio, cuidando tus muros y garantizando que enfríe como nuevo.',
+      scheduleMode: 'custom',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '09:00',
+      workEndTime: '19:00',
+      scheduleBlocks: [
+        { days: [0, 1, 2, 3, 4], start: '09:00', end: '19:00' },
+        { days: [5], start: '09:00', end: '14:00' }
+      ],
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 19.0315,
+      lng: -98.2345,
+      serviceRadiusKm: 15,
+      rating: 5.0,
+      reviewCount: 3,
+      avatar: 'raul',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_blue',
+          author: 'Ximena T.',
+          rating: 5,
+          dateLabel: 'Hace 2 días',
+          tags: ['Puntual', 'Profesional'],
+          text: 'Instaló dos minisplits sin dejar nada de polvo y la tubería quedó súper discreta.'
+        },
+        {
+          clientAvatar: 'client_alt',
+          author: 'Gabriel H.',
+          rating: 5,
+          dateLabel: 'Hace 1 semana',
+          tags: ['Rápido', 'Da garantía'],
+          text: 'Le dio mantenimiento al aire de la recámara y volvió a enfriar increíble desde el primer día.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Natalia B.',
+          rating: 5,
+          dateLabel: 'Hace 2 semanas',
+          tags: ['De palabra', 'Puntual'],
+          text: 'Quedó de venir el martes a las 9 y llegó exacto. Súper recomendable.'
+        }
+      ]
+    },
+    {
+      id: 'teresa',
+      name: 'Teresa Sandoval',
+      nickname: 'Tere',
+      trade: 'Tapicería de Muebles y Restauración',
+      zone: 'Centro Histórico, Querétaro',
+      category: 'tapiceria',
+      categories: ['tapiceria'],
+      bio: 'Me dedico a la tapicería y restauración de salas, sillones, sillas de comedor y cabeceras: cambio espumas, resortes y telas con costuras finas y muestrario a domicilio para que tus muebles queden como nuevos.',
+      scheduleMode: 'appointment',
+      availableDays: [0, 1, 2, 3, 4, 5],
+      workStartTime: '',
+      workEndTime: '',
+      scheduleBlocks: [],
+      whatsapp: '',
+      photoUrl: '',
+      galleryUrls: [],
+      lat: 20.5920,
+      lng: -100.3910,
+      serviceRadiusKm: 10,
+      rating: 5.0,
+      reviewCount: 3,
+      avatar: 'teresa',
+      featured: true,
+      reviews: [
+        {
+          clientAvatar: 'client_blue',
+          author: 'Liliana G.',
+          rating: 5,
+          dateLabel: 'Hace 4 días',
+          tags: ['Profesional', 'De palabra'],
+          text: 'Retapizó la sala de mi mamá que tenía 20 años y quedó mejor que de tienda. Las costuras son perfectas.'
+        },
+        {
+          clientAvatar: 'client_alt',
+          author: 'Alberto N.',
+          rating: 5,
+          dateLabel: 'Hace 11 días',
+          tags: ['Puntual', 'Da garantía'],
+          text: 'Trajo catálogo de telas a casa, recogió las 6 sillas del comedor y las entregó antes de la fecha.'
+        },
+        {
+          clientAvatar: 'client_blue',
+          author: 'Jimena O.',
+          rating: 5,
+          dateLabel: 'Hace 19 días',
+          tags: ['Profesional'],
+          text: 'Cuidó cada detalle del capitonado de nuestra cabecera, trabajo artesanal de primera.'
         }
       ]
     }

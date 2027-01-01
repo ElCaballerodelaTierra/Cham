@@ -696,6 +696,214 @@ function getAvatarSVG(type, sizeClass = 'w-full h-full') {
         <circle cx="150" cy="148" r="10" fill="#CA926B"/>
       </svg>`;
 
+    // 17. Ernesto Morales (Don Neto — Cerrajería y Chapas de Seguridad)
+    case 'ernesto':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgErnesto" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FEF3C7"/>
+            <stop offset="100%" stop-color="#F59E0B"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgErnesto)"/>
+        <!-- Candado dorado decorativo al fondo a la izquierda -->
+        <rect x="22" y="72" width="32" height="26" rx="6" fill="#B45309" opacity="0.28"/>
+        <path d="M29 72 V64 C29 58 47 58 47 64 V72" fill="none" stroke="#B45309" stroke-width="5" stroke-linecap="round" opacity="0.32"/>
+        <!-- Polo azul marino con cuello claro -->
+        <path d="M24 144 C34 110 66 104 100 104 C134 104 166 110 176 144 L176 200 L24 200 Z" fill="#1E3A5F"/>
+        <path d="M84 106 L100 124 L116 106" fill="none" stroke="#93C5FD" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="118" y="132" width="24" height="16" rx="4" fill="#172554" opacity="0.65"/>
+        <!-- Cuello y rostro -->
+        <rect x="88" y="84" width="24" height="22" rx="10" fill="#B87E56"/>
+        <circle cx="100" cy="66" r="26" fill="#CC926A"/>
+        <!-- Gorra de trabajo azul oscuro -->
+        <path d="M73 56 C75 30 125 30 127 56 Z" fill="#1E40AF"/>
+        <path d="M68 54 H136 C136 60 124 62 100 62 C76 62 68 59 68 54 Z" fill="#1E3A8A"/>
+        <!-- Ojos, bigote y sonrisa -->
+        <circle cx="91" cy="67" r="2.5" fill="#1F1612"/>
+        <circle cx="109" cy="67" r="2.5" fill="#1F1612"/>
+        <path d="M88 76 Q100 72 112 76 Q100 80 88 76 Z" fill="#3B251A"/>
+        <path d="M93 82 Q100 86 107 82" fill="none" stroke="#5A3322" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Mano izquierda sosteniendo candado de seguridad -->
+        <rect x="30" y="116" width="28" height="24" rx="6" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+        <path d="M36 116 V108 C36 102 52 102 52 108 V116" fill="none" stroke="#64748B" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="44" cy="128" r="3" fill="#78350F"/>
+        <circle cx="46" cy="148" r="10" fill="#CC926A"/>
+        <!-- Mano derecha sosteniendo llave grande dorada -->
+        <g transform="rotate(-24 156 122)">
+          <circle cx="156" cy="96" r="11" fill="none" stroke="#FDE047" stroke-width="5"/>
+          <rect x="153" y="106" width="6" height="40" rx="3" fill="#FDE047"/>
+          <rect x="159" y="128" width="8" height="4.5" rx="1.5" fill="#FDE047"/>
+          <rect x="159" y="137" width="6" height="4.5" rx="1.5" fill="#FDE047"/>
+        </g>
+        <circle cx="152" cy="148" r="10" fill="#CC926A"/>
+      </svg>`;
+
+    // 18. Marisol Domínguez (Mari — Limpieza Profunda de Hogar y Oficinas)
+    case 'marisol':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgMarisol" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#CCFBF1"/>
+            <stop offset="100%" stop-color="#2DD4BF"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgMarisol)"/>
+        <!-- Destellos de limpieza al fondo -->
+        <path d="M36 52 L39 62 L49 65 L39 68 L36 78 L33 68 L23 65 L33 62 Z" fill="#FFFFFF" opacity="0.9"/>
+        <path d="M164 46 L166.5 54 L174.5 56.5 L166.5 59 L164 67 L161.5 59 L153.5 56.5 L161.5 54 Z" fill="#FFFFFF" opacity="0.9"/>
+        <circle cx="154" cy="82" r="4" fill="#FFFFFF" opacity="0.7"/>
+        <!-- Blusa blanca y mandil turquesa -->
+        <path d="M28 146 C38 112 68 106 100 106 C132 106 162 112 172 146 L172 200 L28 200 Z" fill="#FFFFFF"/>
+        <path d="M62 122 H138 L146 200 H54 Z" fill="#0D9488"/>
+        <path d="M74 106 L74 126 M126 106 L126 126" stroke="#0D9488" stroke-width="6" stroke-linecap="round"/>
+        <rect x="80" y="148" width="40" height="24" rx="6" fill="#0F766E"/>
+        <!-- Cabello recogido en chongo alto -->
+        <circle cx="100" cy="30" r="14" fill="#3E2723"/>
+        <path d="M70 74 C70 38 130 38 130 74 C128 84 122 86 118 82 L82 82 C78 86 72 84 70 74 Z" fill="#3E2723"/>
+        <!-- Bandana turquesa -->
+        <path d="M74 52 Q100 40 126 52" fill="none" stroke="#14B8A6" stroke-width="6" stroke-linecap="round"/>
+        <!-- Cuello y rostro -->
+        <rect x="89" y="84" width="22" height="22" rx="9" fill="#D4A37D"/>
+        <circle cx="100" cy="67" r="25" fill="#E3B490"/>
+        <circle cx="91" cy="67" r="2.4" fill="#231610"/>
+        <circle cx="109" cy="67" r="2.4" fill="#231610"/>
+        <path d="M92 78 Q100 84 108 78" fill="none" stroke="#7A4430" stroke-width="2.3" stroke-linecap="round"/>
+        <!-- Atomizador en mano izquierda (con guante amarillo) -->
+        <rect x="34" y="114" width="22" height="32" rx="7" fill="#38BDF8"/>
+        <rect x="40" y="104" width="10" height="12" rx="3" fill="#0284C7"/>
+        <path d="M38 104 H56 L60 110 H48" fill="none" stroke="#0369A1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="48" cy="144" r="10" fill="#FACC15"/>
+        <!-- Paño de microfibra en mano derecha (con guante amarillo) -->
+        <rect x="142" y="122" width="28" height="24" rx="6" transform="rotate(14 156 134)" fill="#FDE047"/>
+        <circle cx="150" cy="144" r="10" fill="#FACC15"/>
+      </svg>`;
+
+    // 19. Óscar Benítez (El Inge Óscar — Mecánica Automotriz y Diagnóstico)
+    case 'oscar':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgOscar" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#E2E8F0"/>
+            <stop offset="100%" stop-color="#64748B"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgOscar)"/>
+        <!-- Engrane mecánico sutil al fondo -->
+        <circle cx="160" cy="64" r="20" fill="none" stroke="#334155" stroke-width="6" stroke-dasharray="7 6" opacity="0.32"/>
+        <circle cx="160" cy="64" r="9" fill="none" stroke="#334155" stroke-width="4" opacity="0.32"/>
+        <!-- Overol de taller rojo oscuro y playera gris -->
+        <path d="M24 146 C34 110 66 104 100 104 C134 104 166 110 176 146 L176 200 L24 200 Z" fill="#334155"/>
+        <path d="M58 118 H142 L152 200 H48 Z" fill="#B91C1C"/>
+        <rect x="66" y="104" width="12" height="24" rx="4" fill="#991B1B"/>
+        <rect x="122" y="104" width="12" height="24" rx="4" fill="#991B1B"/>
+        <rect x="78" y="138" width="44" height="22" rx="5" fill="#7F1D1D"/>
+        <!-- Cuello y rostro -->
+        <rect x="88" y="84" width="24" height="22" rx="10" fill="#B0764E"/>
+        <circle cx="100" cy="66" r="26" fill="#C4885F"/>
+        <!-- Cabello corto oscuro y barba recortada -->
+        <path d="M74 58 C74 32 126 32 126 58 C116 46 84 46 74 58 Z" fill="#1E293B"/>
+        <path d="M78 72 C80 94 120 94 122 72 C116 84 84 84 78 72 Z" fill="#1E293B" opacity="0.88"/>
+        <!-- Ojos y sonrisa -->
+        <circle cx="91" cy="65" r="2.5" fill="#111827"/>
+        <circle cx="109" cy="65" r="2.5" fill="#111827"/>
+        <path d="M93 77 Q100 82 107 77" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Llave combinada cromada en mano izquierda -->
+        <g transform="rotate(-20 44 124)">
+          <rect x="39" y="96" width="9" height="54" rx="4" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/>
+          <circle cx="43.5" cy="92" r="10" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
+          <rect x="40" y="81" width="7" height="10" rx="2" fill="#94A3B8"/>
+        </g>
+        <circle cx="48" cy="148" r="10" fill="#C4885F"/>
+        <!-- Escáner automotriz OBD en mano derecha -->
+        <rect x="138" y="106" width="28" height="38" rx="6" fill="#1E293B"/>
+        <rect x="143" y="112" width="18" height="14" rx="2.5" fill="#38BDF8"/>
+        <circle cx="148" cy="133" r="2.2" fill="#22C55E"/>
+        <circle cx="156" cy="133" r="2.2" fill="#FACC15"/>
+        <circle cx="150" cy="148" r="10" fill="#C4885F"/>
+      </svg>`;
+
+    // 20. Raúl Aguirre (Rulo Climas — Aire Acondicionado y Refrigeración)
+    case 'raul':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgRaul" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#E0F2FE"/>
+            <stop offset="100%" stop-color="#38BDF8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgRaul)"/>
+        <!-- Copos de aire frío y minisplit al fondo -->
+        <rect x="20" y="48" width="52" height="20" rx="6" fill="#FFFFFF" opacity="0.88"/>
+        <line x1="28" y1="62" x2="64" y2="62" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M162 46 V70 M150 58 H174 M154 50 L170 66 M170 50 L154 66" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+        <!-- Polo técnico azul cobalto con franja blanca -->
+        <path d="M24 146 C34 110 66 104 100 104 C134 104 166 110 176 146 L176 200 L24 200 Z" fill="#0369A1"/>
+        <rect x="40" y="138" width="120" height="8" rx="3" fill="#E0F2FE" opacity="0.85"/>
+        <!-- Cuello y rostro -->
+        <rect x="88" y="84" width="24" height="22" rx="10" fill="#C48F68"/>
+        <circle cx="100" cy="66" r="26" fill="#D5A078"/>
+        <!-- Cabello castaño con tupé suave -->
+        <path d="M74 60 C72 30 128 30 126 60 C116 47 86 47 74 60 Z" fill="#4E342E"/>
+        <!-- Ojos y sonrisa -->
+        <circle cx="91" cy="67" r="2.5" fill="#1F1612"/>
+        <circle cx="109" cy="67" r="2.5" fill="#1F1612"/>
+        <path d="M92 78 Q100 84 108 78" fill="none" stroke="#6D3F2A" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Manómetro de refrigeración (azul y rojo) en manos -->
+        <circle cx="48" cy="118" r="13" fill="#FFFFFF" stroke="#0284C7" stroke-width="4"/>
+        <line x1="48" y1="118" x2="54" y2="112" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M48 131 V148" stroke="#0284C7" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="48" cy="148" r="10" fill="#D5A078"/>
+        <circle cx="152" cy="118" r="13" fill="#FFFFFF" stroke="#EF4444" stroke-width="4"/>
+        <line x1="152" y1="118" x2="158" y2="113" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M152 131 V148" stroke="#EF4444" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="152" cy="148" r="10" fill="#D5A078"/>
+      </svg>`;
+
+    // 21. Teresa Sandoval (Tere — Tapicería de Muebles y Restauración)
+    case 'teresa':
+      return `
+      <svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgTeresa" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FCE7F3"/>
+            <stop offset="100%" stop-color="#C084FC"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgTeresa)"/>
+        <!-- Sillón tapizado sutil al fondo -->
+        <rect x="20" y="66" width="38" height="26" rx="8" fill="#7E22CE" opacity="0.22"/>
+        <rect x="16" y="78" width="46" height="16" rx="6" fill="#6B21A8" opacity="0.26"/>
+        <!-- Blusa crema y mandil ciruela con cinta métrica al cuello -->
+        <path d="M28 146 C38 112 68 106 100 106 C132 106 162 112 172 146 L172 200 L28 200 Z" fill="#FDF2F8"/>
+        <path d="M62 122 H138 L148 200 H52 Z" fill="#6B21A8"/>
+        <path d="M84 104 V142 M116 104 V142" stroke="#FACC15" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M84 114 H86 M84 124 H86 M84 134 H86 M114 114 H116 M114 124 H116 M114 134 H116" stroke="#854D0E" stroke-width="2"/>
+        <!-- Cabello ondulado castaño -->
+        <circle cx="72" cy="80" r="18" fill="#4A2C2A"/>
+        <circle cx="128" cy="80" r="18" fill="#4A2C2A"/>
+        <path d="M72 64 C72 34 128 34 128 64 Z" fill="#4A2C2A"/>
+        <!-- Cuello y rostro -->
+        <rect x="89" y="84" width="22" height="22" rx="9" fill="#CFA07A"/>
+        <circle cx="100" cy="67" r="25" fill="#E0B18B"/>
+        <circle cx="91" cy="67" r="2.4" fill="#231610"/>
+        <circle cx="109" cy="67" r="2.4" fill="#231610"/>
+        <path d="M92 78 Q100 84 108 78" fill="none" stroke="#7A4430" stroke-width="2.3" stroke-linecap="round"/>
+        <!-- Rollo de tela en mano izquierda -->
+        <rect x="26" y="114" width="24" height="36" rx="8" transform="rotate(-12 38 132)" fill="#EC4899"/>
+        <ellipse cx="35" cy="115" rx="11" ry="4.5" transform="rotate(-12 35 115)" fill="#F9A8D4"/>
+        <circle cx="48" cy="146" r="10" fill="#E0B18B"/>
+        <!-- Tijeras de tapicería en mano derecha -->
+        <path d="M144 134 L166 106 M154 136 L146 104" stroke="#475569" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="143" cy="144" r="6" fill="none" stroke="#F59E0B" stroke-width="3.5"/>
+        <circle cx="157" cy="146" r="6" fill="none" stroke="#F59E0B" stroke-width="3.5"/>
+        <circle cx="150" cy="150" r="9.5" fill="#E0B18B"/>
+      </svg>`;
+
     // Avatar de cliente que recomienda
     case 'client_blue':
       return `
