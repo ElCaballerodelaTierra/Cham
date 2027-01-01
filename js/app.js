@@ -59,6 +59,9 @@ const state = {
     tags: []
   },
   isLocatingForFilter: false,
+  filtersPanelOpen: false,
+  headerFiltersOpen: false,
+  mobileHeaderSearchOpen: false,
   selectedWorkerId: null,
   hireUrgency: 'Hoy',
   newReviewStars: 5,
@@ -565,6 +568,12 @@ function destroyExploreMap() {
 function render() {
   destroyProfileMap();
   destroyExploreMap();
+  if (state.mobileHeaderSearchOpen) {
+    closeMobileHeaderSearch(false);
+  }
+  if (state.headerFiltersOpen) {
+    state.headerFiltersOpen = false;
+  }
 
   const main = document.getElementById('main-content');
   const btnBack = document.getElementById('btn-back');
@@ -745,8 +754,10 @@ function handleSearchInput(value, animate = false, source = 'main') {
   const container = document.getElementById('workers-grid-container');
   const mainInput = document.getElementById('explore-search-input');
   const headerInput = document.getElementById('header-desktop-search-input');
+  const mobileHeaderInput = document.getElementById('header-mobile-search-input');
   const clearBtn = document.getElementById('search-clear-btn');
   const headerClearBtn = document.getElementById('header-search-clear-btn');
+  const mobileClearBtn = document.getElementById('header-mobile-search-clear-btn');
 
   if (source !== 'main' && mainInput && mainInput.value !== value) {
     mainInput.value = value;
@@ -754,10 +765,14 @@ function handleSearchInput(value, animate = false, source = 'main') {
   if (source !== 'header' && headerInput && headerInput.value !== value) {
     headerInput.value = value;
   }
+  if (source !== 'mobileHeader' && mobileHeaderInput && mobileHeaderInput.value !== value) {
+    mobileHeaderInput.value = value;
+  }
 
   const isEmpty = !value.trim();
   if (clearBtn) clearBtn.classList.toggle('hidden', isEmpty);
   if (headerClearBtn) headerClearBtn.classList.toggle('hidden', isEmpty);
+  if (mobileClearBtn) mobileClearBtn.classList.toggle('hidden', isEmpty);
 
   if (state.exploreMode === 'map' && document.getElementById('explore-map')) {
     state.exploreListScrollY = 0;
@@ -775,13 +790,63 @@ function clearSearch(source = 'main') {
   state.searchQuery = '';
   const mainInput = document.getElementById('explore-search-input');
   const headerInput = document.getElementById('header-desktop-search-input');
+  const mobileHeaderInput = document.getElementById('header-mobile-search-input');
   if (mainInput) mainInput.value = '';
   if (headerInput) headerInput.value = '';
+  if (mobileHeaderInput) mobileHeaderInput.value = '';
 
-  const targetInput = source === 'header' ? headerInput : mainInput;
+  const targetInput = source === 'header'
+    ? headerInput
+    : (source === 'mobileHeader' ? mobileHeaderInput : mainInput);
   if (targetInput) targetInput.focus();
 
   handleSearchInput('', true, source);
+}
+
+function openMobileHeaderSearch() {
+  state.mobileHeaderSearchOpen = true;
+  syncHeaderDesktopSearch();
+  const input = document.getElementById('header-mobile-search-input');
+  if (input) {
+    input.value = state.searchQuery;
+    input.focus();
+    const len = input.value.length;
+    try {
+      input.setSelectionRange(len, len);
+    } catch {
+      // Ignorar si no soporta selección
+    }
+  }
+}
+
+function closeMobileHeaderSearch(blurInput = true) {
+  state.mobileHeaderSearchOpen = false;
+  state.headerFiltersOpen = false;
+  const input = document.getElementById('header-mobile-search-input');
+  if (blurInput && input && document.activeElement === input) {
+    input.blur();
+  }
+  syncHeaderDesktopSearch();
+  syncHeaderInlineFilters();
+}
+
+function handleMobileHeaderSearchKeydown(e) {
+  if (e.key === 'Escape') {
+    if (state.searchQuery) {
+      clearSearch('mobileHeader');
+    } else {
+      closeMobileHeaderSearch();
+    }
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    e.target.blur();
+    const grid = document.getElementById('workers-grid-container');
+    const header = document.getElementById('app-header');
+    if (grid && header) {
+      const top = grid.getBoundingClientRect().top + window.scrollY - header.offsetHeight - 16;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  }
 }
 
 function handleHeaderSearchKeydown(e) {
@@ -807,41 +872,98 @@ function syncHeaderDesktopSearch() {
   const headerInput = document.getElementById('header-desktop-search-input');
   const headerClear = document.getElementById('header-search-clear-btn');
   const headerFilterBtn = document.getElementById('header-desktop-filter-btn');
-  if (!wrap) return;
 
+  const mobileTrigger = document.getElementById('header-mobile-search-trigger');
+  const mobileDot = document.getElementById('header-mobile-search-dot');
+  const mobileBar = document.getElementById('header-mobile-search-bar');
+  const mobileInput = document.getElementById('header-mobile-search-input');
+  const mobileClear = document.getElementById('header-mobile-search-clear-btn');
+  const mobileFilterBtn = document.getElementById('header-mobile-filter-btn');
+  const mobileCloseBtn = document.getElementById('header-mobile-search-close');
+  const mainRow = document.getElementById('header-main-row');
+
+  const hasQuery = Boolean(state.searchQuery.trim());
   if (headerInput && headerInput.value !== state.searchQuery) {
     headerInput.value = state.searchQuery;
   }
-  if (headerClear) {
-    headerClear.classList.toggle('hidden', !state.searchQuery.trim());
+  if (headerClear) headerClear.classList.toggle('hidden', !hasQuery);
+  if (mobileInput && mobileInput.value !== state.searchQuery) {
+    mobileInput.value = state.searchQuery;
   }
+  if (mobileClear) mobileClear.classList.toggle('hidden', !hasQuery);
+  if (mobileDot) mobileDot.classList.toggle('hidden', !hasQuery);
 
   const isExploreList = state.view === 'explore' && state.exploreMode === 'list';
   const isDesktop = window.innerWidth >= 1024;
-  if (!isExploreList || !isDesktop) {
-    wrap.classList.remove('is-visible');
-    wrap.setAttribute('aria-hidden', 'true');
-    if (headerInput) headerInput.tabIndex = -1;
-    if (headerFilterBtn) headerFilterBtn.tabIndex = -1;
-    return;
-  }
-
   const header = document.getElementById('app-header');
   const mainSearch = document.getElementById('explore-search-input');
-  const isFocused = Boolean(headerInput && document.activeElement === headerInput);
-  let scrolledPastMain = false;
 
-  if (header && mainSearch) {
+  let scrolledPastMain = false;
+  if (isExploreList && header && mainSearch) {
     const headerBottom = header.getBoundingClientRect().bottom;
     const mainSearchBottom = mainSearch.getBoundingClientRect().bottom;
     scrolledPastMain = mainSearchBottom <= headerBottom + 6;
   }
 
-  const shouldShow = scrolledPastMain || isFocused;
-  wrap.classList.toggle('is-visible', shouldShow);
-  wrap.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
-  if (headerInput) headerInput.tabIndex = shouldShow ? 0 : -1;
-  if (headerFilterBtn) headerFilterBtn.tabIndex = shouldShow ? 0 : -1;
+  // Escritorio (>= 1024px)
+  if (wrap) {
+    if (!isExploreList || !isDesktop) {
+      wrap.classList.remove('is-visible');
+      wrap.setAttribute('aria-hidden', 'true');
+      if (headerInput) headerInput.tabIndex = -1;
+      if (headerFilterBtn) headerFilterBtn.tabIndex = -1;
+    } else {
+      const isFocused = Boolean(headerInput && document.activeElement === headerInput);
+      const shouldShow = scrolledPastMain || isFocused;
+      wrap.classList.toggle('is-visible', shouldShow);
+      wrap.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+      if (headerInput) headerInput.tabIndex = shouldShow ? 0 : -1;
+      if (headerFilterBtn) headerFilterBtn.tabIndex = shouldShow ? 0 : -1;
+    }
+  }
+
+  // Móvil / Tablet (< 1024px): lupa izquierda al bajar -> barra desplegable en encabezado
+  if (mobileTrigger) {
+    // Ocultar del flujo fuera de Explora para no desplazar el botón Volver en perfiles
+    mobileTrigger.classList.toggle('hidden', !isExploreList);
+    mobileTrigger.classList.toggle('flex', isExploreList);
+  }
+
+  const isMobileFocused = Boolean(mobileInput && document.activeElement === mobileInput);
+  if ((!isExploreList || isDesktop) && state.mobileHeaderSearchOpen) {
+    state.mobileHeaderSearchOpen = false;
+  } else if (state.mobileHeaderSearchOpen && !scrolledPastMain && !isMobileFocused && !hasQuery) {
+    state.mobileHeaderSearchOpen = false;
+  }
+
+  const showMobileBar = isExploreList && !isDesktop && state.mobileHeaderSearchOpen;
+  const showMobileTrigger = isExploreList && !isDesktop && scrolledPastMain && !showMobileBar;
+
+  if (mobileTrigger) {
+    mobileTrigger.classList.toggle('is-visible', showMobileTrigger);
+    mobileTrigger.tabIndex = showMobileTrigger ? 0 : -1;
+  }
+  if (mobileBar) {
+    mobileBar.classList.toggle('is-open', showMobileBar);
+    mobileBar.setAttribute('aria-hidden', showMobileBar ? 'false' : 'true');
+  }
+  if (mobileInput) mobileInput.tabIndex = showMobileBar ? 0 : -1;
+  if (mobileFilterBtn) mobileFilterBtn.tabIndex = showMobileBar ? 0 : -1;
+  if (mobileCloseBtn) mobileCloseBtn.tabIndex = showMobileBar ? 0 : -1;
+  if (mainRow) {
+    mainRow.classList.toggle('opacity-0', showMobileBar);
+    mainRow.classList.toggle('pointer-events-none', showMobileBar);
+  }
+
+  // Cerrar bandeja de filtros del header si ya no está visible el buscador superior
+  const headerSearchVisible = isExploreList && (
+    (isDesktop && Boolean(wrap && wrap.classList.contains('is-visible')))
+    || (!isDesktop && showMobileBar)
+  );
+  if (state.headerFiltersOpen && !headerSearchVisible) {
+    state.headerFiltersOpen = false;
+  }
+  syncHeaderInlineFilters();
 }
 
 function getWorkerCategories(worker) {
@@ -998,14 +1120,14 @@ function getFilteredWorkers() {
 
 const SORT_OPTIONS = [
   {
-    id: 'nearest',
-    label: 'Más cercanos',
-    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>`
-  },
-  {
     id: 'reviews',
     label: 'Más recomendados',
     icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.3a2 2 0 0 0 2-1.7l1.4-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`
+  },
+  {
+    id: 'nearest',
+    label: 'Más cercanos',
+    icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>`
   }
 ];
 
@@ -1040,17 +1162,18 @@ const QUICK_FILTER_OPTIONS = [
 function renderFilterTriggerButton(variant = 'list') {
   const count = getActiveFilterCount();
   const hasActive = count > 0;
+  const isOpen = state.filtersPanelOpen;
   const isMap = variant === 'map';
 
   const baseSize = isMap
     ? 'cham-map-filter-btn w-[42px] h-[42px]'
     : 'w-[42px] h-[42px] lg:w-auto lg:h-[46px] lg:px-4';
-  const toneCls = hasActive
+  const toneCls = (hasActive || isOpen)
     ? 'bg-brand-primary dark:bg-brand-d-cta text-white border-transparent shadow-sm'
     : 'bg-brand-surface/80 dark:bg-brand-d-surface text-brand-primary dark:text-brand-d-primary border-purple-200/70 dark:border-brand-d-border hover:bg-brand-accent/60 dark:hover:bg-brand-d-elevated';
 
   return `
-    <button type="button" data-filter-trigger="true" onclick="openFilterModal()" aria-label="Ordenar y filtrar" title="Ordenar y filtrar"
+    <button type="button" data-filter-trigger="true" onclick="toggleExploreFiltersPanel()" aria-label="Ordenar y filtrar" title="Ordenar y filtrar" aria-expanded="${isOpen ? 'true' : 'false'}"
       class="relative shrink-0 ${baseSize} rounded-full border ${toneCls} active:scale-95 transition flex items-center justify-center gap-2">
       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/>
@@ -1066,6 +1189,8 @@ function renderFilterTriggerButton(variant = 'list') {
 function syncFilterButtonBadges() {
   const count = getActiveFilterCount();
   const hasActive = count > 0;
+  const highlightMain = hasActive || state.filtersPanelOpen;
+  const highlightHeader = hasActive || state.headerFiltersOpen;
 
   document.querySelectorAll('[data-filter-badge]').forEach(badge => {
     badge.textContent = String(count);
@@ -1074,31 +1199,308 @@ function syncFilterButtonBadges() {
   });
 
   document.querySelectorAll('[data-filter-trigger]').forEach(btn => {
-    btn.classList.toggle('bg-brand-primary', hasActive);
-    btn.classList.toggle('dark:bg-brand-d-cta', hasActive);
-    btn.classList.toggle('text-white', hasActive);
-    btn.classList.toggle('border-transparent', hasActive);
-    btn.classList.toggle('shadow-sm', hasActive);
+    btn.setAttribute('aria-expanded', state.filtersPanelOpen ? 'true' : 'false');
+    btn.classList.toggle('bg-brand-primary', highlightMain);
+    btn.classList.toggle('dark:bg-brand-d-cta', highlightMain);
+    btn.classList.toggle('text-white', highlightMain);
+    btn.classList.toggle('border-transparent', highlightMain);
+    btn.classList.toggle('shadow-sm', highlightMain);
 
-    btn.classList.toggle('bg-brand-surface/80', !hasActive);
-    btn.classList.toggle('dark:bg-brand-d-surface', !hasActive);
-    btn.classList.toggle('text-brand-primary', !hasActive);
-    btn.classList.toggle('dark:text-brand-d-primary', !hasActive);
-    btn.classList.toggle('border-purple-200/70', !hasActive);
-    btn.classList.toggle('dark:border-brand-d-border', !hasActive);
+    btn.classList.toggle('bg-brand-surface/80', !highlightMain);
+    btn.classList.toggle('dark:bg-brand-d-surface', !highlightMain);
+    btn.classList.toggle('text-brand-primary', !highlightMain);
+    btn.classList.toggle('dark:text-brand-d-primary', !highlightMain);
+    btn.classList.toggle('border-purple-200/70', !highlightMain);
+    btn.classList.toggle('dark:border-brand-d-border', !highlightMain);
   });
 
-  const headerBtn = document.getElementById('header-desktop-filter-btn');
-  if (headerBtn) {
-    headerBtn.classList.toggle('cham-explore-tab-active', hasActive);
-    headerBtn.classList.toggle('text-brand-primary', !hasActive);
-    headerBtn.classList.toggle('dark:text-brand-d-primary', !hasActive);
+  ['header-desktop-filter-btn', 'header-mobile-filter-btn'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.setAttribute('aria-expanded', state.headerFiltersOpen ? 'true' : 'false');
+    btn.classList.toggle('cham-explore-tab-active', highlightHeader);
+    btn.classList.toggle('text-brand-primary', !highlightHeader);
+    btn.classList.toggle('dark:text-brand-d-primary', !highlightHeader);
+  });
+}
+
+function renderInlineFiltersHTML(context = 'list') {
+  const activeCount = getActiveFilterCount();
+  const isMap = context === 'map';
+
+  const pillCls = active => active
+    ? 'bg-brand-primary dark:bg-brand-d-cta text-white border-transparent shadow-sm'
+    : 'bg-brand-surface/90 dark:bg-brand-d-surface text-brand-dark dark:text-brand-d-text border-purple-200/75 dark:border-brand-d-border hover:bg-brand-accent/60 dark:hover:bg-brand-d-elevated';
+
+  const qualityOrder = ['De palabra', 'Puntual', 'Rápido', 'Profesional', 'Da garantía'];
+  const orderedQualities = qualityOrder
+    .map(label => REVIEW_TAGS.find(t => t.label === label))
+    .filter(Boolean);
+
+  const wheelAttr = 'onwheel="handleTradesRailWheel(event, this)" onscroll="syncScrollFadeEdges(this)"';
+  const titleCls = isMap
+    ? 'text-[10px] font-extrabold uppercase tracking-wider text-brand-dark/55 dark:text-brand-d-muted mb-1.5 px-0.5'
+    : 'text-[10px] font-extrabold uppercase tracking-wider text-brand-dark/55 dark:text-brand-d-muted mb-2 lg:text-center';
+
+  const clearBtnHtml = activeCount > 0 ? `
+    <button type="button" onclick="resetExploreFilters()"
+      class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-brand-primary/35 dark:border-brand-d-primary/40 text-xs font-bold text-brand-primary dark:text-brand-d-primary hover:bg-brand-primary/10 dark:hover:bg-white/10 active:scale-95 transition whitespace-nowrap">
+      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      <span>Limpiar</span>
+    </button>
+  ` : '';
+
+  if (isMap) {
+    return `
+      <div class="space-y-2">
+        ${state.isLocatingForFilter ? `
+          <p class="text-[11px] font-semibold text-brand-primary dark:text-brand-d-primary px-0.5">
+            Obteniendo tu ubicación...
+          </p>
+        ` : ''}
+
+        <!-- 1. Ordenar por -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5 px-0.5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-brand-dark/55 dark:text-brand-d-muted">Ordenar por</p>
+            ${activeCount > 0 ? `
+              <button type="button" onclick="resetExploreFilters()"
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-brand-primary/30 dark:border-brand-d-primary/35 bg-brand-surface/80 dark:bg-brand-d-surface text-[11px] font-bold text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent/60 dark:hover:bg-brand-d-elevated active:scale-95 transition">
+                Limpiar
+              </button>
+            ` : ''}
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${SORT_OPTIONS.map(opt => {
+      const active = state.sortBy === opt.id;
+      return `
+                <button type="button" onclick="selectFilterSort('${opt.id}')"
+                  class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-full border text-xs font-bold transition active:scale-95 whitespace-nowrap ${pillCls(active)}">
+                  ${opt.icon}
+                  <span class="truncate">${escapeHtml(opt.label)}</span>
+                </button>
+              `;
+    }).join('')}
+          </div>
+        </div>
+
+        <!-- 2. Disponibilidad y cobertura -->
+        <div>
+          <p class="${titleCls}">Disponibilidad y cobertura</p>
+          <div class="cham-scroll-fade fade-right flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pr-4" ${wheelAttr}>
+            ${QUICK_FILTER_OPTIONS.map(opt => {
+      const active = Boolean(state.filters[opt.id]);
+      return `
+                <button type="button" onclick="toggleQuickFilter('${opt.id}')"
+                  class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition active:scale-95 whitespace-nowrap ${pillCls(active)}">
+                  ${opt.icon}
+                  <span>${escapeHtml(opt.label)}</span>
+                </button>
+              `;
+    }).join('')}
+          </div>
+        </div>
+
+        <!-- 3. Cualidades -->
+        <div>
+          <p class="${titleCls}">Cualidades</p>
+          <div class="cham-scroll-fade fade-right flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pr-4" ${wheelAttr}>
+            ${orderedQualities.map(tag => {
+      const active = state.filters.tags.includes(tag.label);
+      return `
+                <button type="button" onclick="toggleFilterTag('${escapeHtml(tag.label)}')"
+                  class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition active:scale-95 whitespace-nowrap ${pillCls(active)}">
+                  ${tag.icon}
+                  <span>${escapeHtml(tag.label)}</span>
+                </button>
+              `;
+    }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Vista Lista y barra superior: 3 columnas ordenadas con separadores en escritorio, apiladas y limpias en móvil
+  return `
+    <div class="space-y-2">
+      ${state.isLocatingForFilter ? `
+        <p class="text-[11px] font-semibold text-brand-primary dark:text-brand-d-primary text-center">
+          Obteniendo tu ubicación...
+        </p>
+      ` : ''}
+
+      <div class="flex flex-col lg:flex-row lg:items-stretch lg:justify-center gap-3 lg:gap-0">
+        <!-- Columna 1: Ordenar por -->
+        <div class="lg:px-5 lg:border-r lg:border-purple-200/80 dark:lg:border-brand-d-border lg:shrink-0 flex flex-col">
+          <div class="flex items-center justify-between lg:justify-center gap-2 mb-1.5 lg:mb-2">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-brand-dark/55 dark:text-brand-d-muted">Ordenar por</p>
+            ${activeCount > 0 ? `
+              <button type="button" onclick="resetExploreFilters()"
+                class="lg:hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-brand-primary/30 dark:border-brand-d-primary/35 bg-brand-surface/80 dark:bg-brand-d-surface text-[11px] font-bold text-brand-primary dark:text-brand-d-primary hover:bg-brand-accent/60 dark:hover:bg-brand-d-elevated active:scale-95 transition">
+                Limpiar
+              </button>
+            ` : ''}
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
+            ${SORT_OPTIONS.map(opt => {
+    const active = state.sortBy === opt.id;
+    return `
+                <button type="button" onclick="selectFilterSort('${opt.id}')"
+                  class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-bold transition active:scale-95 whitespace-nowrap ${pillCls(active)}">
+                  ${opt.icon}
+                  <span>${escapeHtml(opt.label)}</span>
+                </button>
+              `;
+  }).join('')}
+          </div>
+        </div>
+
+        <!-- Columna 2: Disponibilidad y cobertura -->
+        <div class="lg:px-5 lg:border-r lg:border-purple-200/80 dark:lg:border-brand-d-border flex flex-col lg:max-w-[440px]">
+          <p class="${titleCls}">Disponibilidad y cobertura</p>
+          <div class="cham-scroll-fade cham-scroll-fade-lg-none fade-right flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pr-4 lg:pr-0 lg:py-0 lg:flex-wrap lg:justify-center" ${wheelAttr}>
+            ${QUICK_FILTER_OPTIONS.map(opt => {
+    const active = Boolean(state.filters[opt.id]);
+    return `
+                <button type="button" onclick="toggleQuickFilter('${opt.id}')"
+                  class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition active:scale-95 whitespace-nowrap ${pillCls(active)}">
+                  ${opt.icon}
+                  <span>${escapeHtml(opt.label)}</span>
+                </button>
+              `;
+  }).join('')}
+          </div>
+        </div>
+
+        <!-- Columna 3: Cualidades (estrictamente 2 filas en escritorio) -->
+        <div class="lg:px-5 flex flex-col">
+          <p class="${titleCls}">Cualidades</p>
+          <!-- Móvil: fila deslizable -->
+          <div class="cham-scroll-fade fade-right flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pr-4" ${wheelAttr}>
+            ${orderedQualities.map(tag => {
+    const active = state.filters.tags.includes(tag.label);
+    return `
+                <button type="button" onclick="toggleFilterTag('${escapeHtml(tag.label)}')"
+                  class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition active:scale-95 whitespace-nowrap ${pillCls(active)}">
+                  ${tag.icon}
+                  <span>${escapeHtml(tag.label)}</span>
+                </button>
+              `;
+  }).join('')}
+          </div>
+          <!-- Escritorio: exactamente 2 filas equilibradas -->
+          <div class="hidden lg:flex flex-col items-center gap-1.5">
+            <div class="flex items-center justify-center gap-1.5">
+              ${orderedQualities.slice(0, 3).map(tag => {
+    const active = state.filters.tags.includes(tag.label);
+    return `
+                  <button type="button" onclick="toggleFilterTag('${escapeHtml(tag.label)}')"
+                    class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition active:scale-95 whitespace-nowrap ${pillCls(active)}">
+                    ${tag.icon}
+                    <span>${escapeHtml(tag.label)}</span>
+                  </button>
+                `;
+  }).join('')}
+            </div>
+            <div class="flex items-center justify-center gap-1.5">
+              ${orderedQualities.slice(3).map(tag => {
+    const active = state.filters.tags.includes(tag.label);
+    return `
+                  <button type="button" onclick="toggleFilterTag('${escapeHtml(tag.label)}')"
+                    class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition active:scale-95 whitespace-nowrap ${pillCls(active)}">
+                    ${tag.icon}
+                    <span>${escapeHtml(tag.label)}</span>
+                  </button>
+                `;
+  }).join('')}
+              ${clearBtnHtml}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function syncScrollFadeEdges(el) {
+  if (!el) return;
+  const maxScroll = el.scrollWidth - el.clientWidth;
+  if (maxScroll <= 3) {
+    el.classList.remove('fade-left', 'fade-right');
+    return;
+  }
+  el.classList.toggle('fade-left', el.scrollLeft > 4);
+  el.classList.toggle('fade-right', el.scrollLeft < maxScroll - 4);
+}
+
+function syncAllScrollFadeEdges() {
+  document.querySelectorAll('.cham-scroll-fade').forEach(syncScrollFadeEdges);
+}
+
+function syncInlineFilterPanels() {
+  const explorePanel = document.getElementById('explore-filter-panel');
+  const exploreContent = document.getElementById('explore-filter-panel-content');
+  if (explorePanel) {
+    explorePanel.classList.toggle('is-open', state.filtersPanelOpen);
+    explorePanel.setAttribute('aria-hidden', state.filtersPanelOpen ? 'false' : 'true');
+  }
+  if (exploreContent) {
+    exploreContent.innerHTML = renderInlineFiltersHTML(state.exploreMode === 'map' ? 'map' : 'list');
+  }
+  syncHeaderInlineFilters();
+  requestAnimationFrame(syncAllScrollFadeEdges);
+}
+
+function syncHeaderInlineFilters() {
+  const panel = document.getElementById('header-inline-filters');
+  const content = document.getElementById('header-inline-filters-content');
+  if (!panel) return;
+  panel.classList.toggle('is-open', state.headerFiltersOpen);
+  panel.setAttribute('aria-hidden', state.headerFiltersOpen ? 'false' : 'true');
+  if (content && state.headerFiltersOpen) {
+    content.innerHTML = renderInlineFiltersHTML('header');
+    requestAnimationFrame(syncAllScrollFadeEdges);
+  }
+}
+
+function toggleExploreFiltersPanel() {
+  state.filtersPanelOpen = !state.filtersPanelOpen;
+  syncInlineFilterPanels();
+  syncFilterButtonBadges();
+  if (state.exploreMode === 'map' && exploreMap) {
+    setTimeout(() => exploreMap?.invalidateSize(), 260);
+  }
+}
+
+function toggleHeaderFilterPanel() {
+  state.headerFiltersOpen = !state.headerFiltersOpen;
+  syncHeaderInlineFilters();
+  syncFilterButtonBadges();
+}
+
+function closeAllFilterPanels() {
+  let changed = false;
+  if (state.filtersPanelOpen) {
+    state.filtersPanelOpen = false;
+    changed = true;
+  }
+  if (state.headerFiltersOpen) {
+    state.headerFiltersOpen = false;
+    changed = true;
+  }
+  if (changed) {
+    syncInlineFilterPanels();
+    syncFilterButtonBadges();
+    if (state.exploreMode === 'map' && exploreMap) {
+      setTimeout(() => exploreMap?.invalidateSize(), 260);
+    }
   }
 }
 
 function applyExploreFiltersLive(animate = true) {
   syncFilterButtonBadges();
-  renderFilterModalBody();
+  syncInlineFilterPanels();
 
   if (state.view !== 'explore') return;
 
@@ -1128,7 +1530,7 @@ function requestLocationForFilter(onGranted, onDenied) {
   }
 
   state.isLocatingForFilter = true;
-  renderFilterModalBody();
+  syncInlineFilterPanels();
 
   navigator.geolocation.getCurrentPosition(
     pos => {
@@ -1142,7 +1544,7 @@ function requestLocationForFilter(onGranted, onDenied) {
       state.isLocatingForFilter = false;
       showToast('Activa tu ubicación para ordenar o filtrar por cercanía');
       if (onDenied) onDenied();
-      renderFilterModalBody();
+      syncInlineFilterPanels();
     },
     { enableHighAccuracy: false, timeout: 9000 }
   );
@@ -1217,116 +1619,15 @@ function resetExploreFilters(clearCategoryAndSearch = false) {
     state.searchQuery = '';
     const mainInput = document.getElementById('explore-search-input');
     const headerInput = document.getElementById('header-desktop-search-input');
+    const mobileInput = document.getElementById('header-mobile-search-input');
     if (mainInput) mainInput.value = '';
     if (headerInput) headerInput.value = '';
+    if (mobileInput) mobileInput.value = '';
     render();
     syncFilterButtonBadges();
     return;
   }
   applyExploreFiltersLive(true);
-}
-
-function renderFilterModalBody() {
-  const body = document.getElementById('filter-modal-body');
-  const applyBtn = document.getElementById('filter-apply-btn');
-  const clearBtn = document.getElementById('filter-clear-btn');
-  const locStatus = document.getElementById('filter-modal-loc-status');
-  if (!body) return;
-
-  const hasUserLoc = typeof state.userLat === 'number' && typeof state.userLng === 'number';
-  const activeCount = getActiveFilterCount();
-  const matchedCount = state.exploreMode === 'map'
-    ? getExploreMapWorkers().length
-    : getFilteredWorkers().length;
-
-  if (locStatus) {
-    if (state.isLocatingForFilter) {
-      locStatus.textContent = 'Obteniendo tu ubicación...';
-      locStatus.classList.remove('hidden');
-    } else if (hasUserLoc) {
-      locStatus.textContent = 'Ubicación activa para calcular distancias';
-      locStatus.classList.remove('hidden');
-    } else {
-      locStatus.classList.add('hidden');
-    }
-  }
-
-  if (applyBtn) {
-    applyBtn.textContent = matchedCount === 1
-      ? 'Ver 1 persona'
-      : `Ver ${matchedCount} personas`;
-  }
-
-  if (clearBtn) {
-    clearBtn.disabled = activeCount === 0;
-    clearBtn.classList.toggle('opacity-40', activeCount === 0);
-    clearBtn.classList.toggle('pointer-events-none', activeCount === 0);
-  }
-
-  const pillCls = active => active
-    ? 'bg-brand-primary dark:bg-brand-d-cta text-white border-transparent shadow-sm'
-    : 'bg-white/70 dark:bg-brand-d-elevated/80 text-brand-dark dark:text-brand-d-text border-purple-200/75 dark:border-brand-d-border hover:bg-brand-accent/50 dark:hover:bg-brand-d-accent/60';
-
-  body.innerHTML = `
-    <div>
-      <p class="text-xs font-extrabold uppercase tracking-wider text-brand-dark/55 dark:text-brand-d-muted mb-2">Ordenar por</p>
-      <div class="grid grid-cols-2 gap-2">
-        ${SORT_OPTIONS.map(opt => {
-    const active = state.sortBy === opt.id;
-    return `
-            <button type="button" onclick="selectFilterSort('${opt.id}')"
-              class="w-full px-3 py-2.5 rounded-2xl border text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1.5 text-center ${pillCls(active)}">
-              ${opt.icon}
-              <span class="truncate">${escapeHtml(opt.label)}</span>
-            </button>
-          `;
-  }).join('')}
-      </div>
-    </div>
-
-    <div>
-      <p class="text-xs font-extrabold uppercase tracking-wider text-brand-dark/55 dark:text-brand-d-muted mb-2">Disponibilidad y cobertura</p>
-      <div class="grid grid-cols-2 gap-2">
-        ${QUICK_FILTER_OPTIONS.map((opt, idx) => {
-    const active = Boolean(state.filters[opt.id]);
-    const isLastOdd = idx === QUICK_FILTER_OPTIONS.length - 1 && QUICK_FILTER_OPTIONS.length % 2 === 1;
-    return `
-            <button type="button" onclick="toggleQuickFilter('${opt.id}')"
-              class="w-full ${isLastOdd ? 'col-span-2' : ''} px-3 py-2.5 rounded-2xl border text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-1.5 text-center ${pillCls(active)}">
-              ${opt.icon}
-              <span class="truncate">${escapeHtml(opt.label)}</span>
-            </button>
-          `;
-  }).join('')}
-      </div>
-    </div>
-
-    <div>
-      <p class="text-xs font-extrabold uppercase tracking-wider text-brand-dark/55 dark:text-brand-d-muted mb-2">Cualidades</p>
-      <div class="grid grid-cols-2 gap-2">
-        ${[...REVIEW_TAGS.filter(t => t.label !== 'De palabra'), ...REVIEW_TAGS.filter(t => t.label === 'De palabra')].map((tag, idx, arr) => {
-    const active = state.filters.tags.includes(tag.label);
-    const isLastOdd = idx === arr.length - 1 && arr.length % 2 === 1;
-    return `
-            <button type="button" onclick="toggleFilterTag('${escapeHtml(tag.label)}')"
-              class="w-full ${isLastOdd ? 'col-span-2' : ''} px-3 py-2.5 rounded-2xl border text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-1.5 text-center ${pillCls(active)}">
-              ${tag.icon}
-              <span class="truncate">${escapeHtml(tag.label)}</span>
-            </button>
-          `;
-  }).join('')}
-      </div>
-    </div>
-  `;
-}
-
-function openFilterModal() {
-  renderFilterModalBody();
-  document.getElementById('filter-modal')?.classList.remove('hidden');
-}
-
-function closeFilterModal() {
-  document.getElementById('filter-modal')?.classList.add('hidden');
 }
 
 function renderSkeletonGrid() {
@@ -2231,6 +2532,16 @@ function renderExploreView() {
               ${renderFilterTriggerButton('map')}
             </div>
 
+            <!-- Panel desplegable inline de filtros debajo del buscador -->
+            <div id="explore-filter-panel" aria-hidden="${state.filtersPanelOpen ? 'false' : 'true'}"
+              class="cham-filter-collapse shrink-0 ${state.filtersPanelOpen ? 'is-open' : ''}">
+              <div class="cham-filter-collapse-inner">
+                <div id="explore-filter-panel-content" class="pb-2">
+                  ${renderInlineFiltersHTML('map')}
+                </div>
+              </div>
+            </div>
+
             <!-- Filtros de oficios compactos (4 en móvil/apaisado, 5 en escritorio) -->
             <div class="cham-map-trades-wrap mb-1.5 lg:mb-3 shrink-0">
               <div id="trades-rail" onscroll="syncTradesRailDots(this)" onwheel="handleTradesRailWheel(event, this)"
@@ -2307,7 +2618,7 @@ function renderExploreView() {
     <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 lg:px-10 pt-3 lg:pt-7 pb-10 flex flex-col min-h-full justify-between view-enter">
       <div>
         <!-- Título + Buscador centrado a todo lo ancho -->
-        <div class="max-w-2xl mx-auto mb-2 lg:mb-5">
+        <div class="max-w-2xl mx-auto mb-2 lg:mb-3">
           <h1 class="hidden lg:block text-center text-2xl xl:text-3xl font-extrabold text-brand-dark dark:text-brand-d-text tracking-tight mb-4">
             Personas confiables en sus oficios
           </h1>
@@ -2327,6 +2638,16 @@ function renderExploreView() {
               </button>
             </div>
             ${renderFilterTriggerButton('list')}
+          </div>
+        </div>
+
+        <!-- Panel desplegable inline de filtros debajo de la barra de búsqueda -->
+        <div id="explore-filter-panel" aria-hidden="${state.filtersPanelOpen ? 'false' : 'true'}"
+          class="cham-filter-collapse max-w-6xl mx-auto ${state.filtersPanelOpen ? 'is-open' : ''}">
+          <div class="cham-filter-collapse-inner">
+            <div id="explore-filter-panel-content" class="pt-1.5 pb-3 lg:pb-4">
+              ${renderInlineFiltersHTML('list')}
+            </div>
           </div>
         </div>
 
@@ -2618,7 +2939,8 @@ function renderProfileView() {
     worker.availableDays,
     worker.workStartTime,
     worker.workEndTime,
-    worker.scheduleBlocks
+    worker.scheduleBlocks,
+    { fullDays: true }
   );
 
   return `
@@ -5072,10 +5394,11 @@ window.addEventListener('keydown', e => {
   closeProfileCreatedModal();
   closeRegisterModal();
   closeReviewModal();
-  closeFilterModal();
+  closeAllFilterPanels();
   closeAboutModal();
   closeHireSheet();
   closeDrawer();
+  if (state.mobileHeaderSearchOpen) closeMobileHeaderSearch();
 });
 
 // Toast reutilizable
@@ -5199,11 +5522,13 @@ window.addEventListener('resize', () => {
   if (exploreMap) exploreMap.invalidateSize();
   syncTradesRailOverflow(document.getElementById('trades-rail'));
   syncHeaderDesktopSearch();
+  syncAllScrollFadeEdges();
 });
 window.addEventListener('orientationchange', () => {
   setTimeout(() => {
     if (exploreMap) exploreMap.invalidateSize();
     syncTradesRailOverflow(document.getElementById('trades-rail'));
+    syncAllScrollFadeEdges();
   }, 180);
 });
 

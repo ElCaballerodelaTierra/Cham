@@ -6,21 +6,23 @@ const STORAGE_KEY = 'cham_personas_confiables_state_v3';
 const WORKER_MEDIA_BUCKET = 'worker-media';
 
 const WEEK_DAYS = [
-  { idx: 0, pill: 'L', short: 'Lun' },
-  { idx: 1, pill: 'M', short: 'Mar' },
-  { idx: 2, pill: 'Mi', short: 'Mié' },
-  { idx: 3, pill: 'J', short: 'Jue' },
-  { idx: 4, pill: 'V', short: 'Vie' },
-  { idx: 5, pill: 'S', short: 'Sáb' },
-  { idx: 6, pill: 'D', short: 'Dom' }
+  { idx: 0, pill: 'L', short: 'Lun', full: 'Lunes' },
+  { idx: 1, pill: 'M', short: 'Mar', full: 'Martes' },
+  { idx: 2, pill: 'Mi', short: 'Mié', full: 'Miércoles' },
+  { idx: 3, pill: 'J', short: 'Jue', full: 'Jueves' },
+  { idx: 4, pill: 'V', short: 'Vie', full: 'Viernes' },
+  { idx: 5, pill: 'S', short: 'Sáb', full: 'Sábado' },
+  { idx: 6, pill: 'D', short: 'Dom', full: 'Domingo' }
 ];
 
-function formatSelectedDaysLabel(days) {
+function formatSelectedDaysLabel(days, fullNames = false) {
   if (!Array.isArray(days) || days.length === 0) return '';
   const sorted = [...new Set(days.map(Number).filter(n => n >= 0 && n <= 6))].sort((a, b) => a - b);
   if (sorted.length === 0) return '';
   if (sorted.length === 7) return 'Todos los días';
 
+  const key = fullNames ? 'full' : 'short';
+  const rangeSep = fullNames ? ' a ' : ' – ';
   const groups = [];
   let start = sorted[0];
   let prev = sorted[0];
@@ -31,15 +33,18 @@ function formatSelectedDaysLabel(days) {
       prev = curr;
     } else {
       if (prev - start >= 2) {
-        groups.push(`${WEEK_DAYS[start].short} – ${WEEK_DAYS[prev].short}`);
+        groups.push(`${WEEK_DAYS[start][key]}${rangeSep}${WEEK_DAYS[prev][key]}`);
       } else if (prev - start === 1) {
-        groups.push(WEEK_DAYS[start].short, WEEK_DAYS[prev].short);
+        groups.push(WEEK_DAYS[start][key], WEEK_DAYS[prev][key]);
       } else {
-        groups.push(WEEK_DAYS[start].short);
+        groups.push(WEEK_DAYS[start][key]);
       }
       start = curr;
       prev = curr;
     }
+  }
+  if (fullNames && groups.length > 1) {
+    return `${groups.slice(0, -1).join(', ')} y ${groups[groups.length - 1]}`;
   }
   return groups.join(', ');
 }
@@ -84,9 +89,9 @@ function normalizeScheduleBlocks(blocks) {
   });
 }
 
-function formatScheduleBlockLine(block) {
+function formatScheduleBlockLine(block, fullDays = false) {
   if (!block) return '';
-  const daysText = formatSelectedDaysLabel(block.days);
+  const daysText = formatSelectedDaysLabel(block.days, fullDays);
   const start = typeof block.start === 'string' ? block.start.slice(0, 5) : '';
   const end = typeof block.end === 'string' ? block.end.slice(0, 5) : '';
 
@@ -99,26 +104,28 @@ function formatScheduleBlockLine(block) {
   return daysText || hoursText || '';
 }
 
-function formatWorkerAvailabilityLines(scheduleMode, availableDays, workStartTime, workEndTime, scheduleBlocks) {
+function formatWorkerAvailabilityLines(scheduleMode, availableDays, workStartTime, workEndTime, scheduleBlocks, options = {}) {
+  const fullDays = Boolean(options?.fullDays);
+
   if (scheduleMode === '24_7') {
     return ['Disponible 24/7'];
   }
 
   if (scheduleMode === 'appointment') {
-    const daysText = formatSelectedDaysLabel(availableDays);
+    const daysText = formatSelectedDaysLabel(availableDays, fullDays);
     return [daysText ? `${daysText} · Solo por cita` : 'Solo por cita'];
   }
 
   const blocks = normalizeScheduleBlocks(scheduleBlocks);
   if (blocks.length > 0) {
-    return blocks.map(formatScheduleBlockLine).filter(Boolean);
+    return blocks.map(b => formatScheduleBlockLine(b, fullDays)).filter(Boolean);
   }
 
   const line = formatScheduleBlockLine({
     days: availableDays,
     start: workStartTime,
     end: workEndTime
-  });
+  }, fullDays);
   return line ? [line] : [];
 }
 

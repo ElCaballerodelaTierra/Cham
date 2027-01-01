@@ -79,19 +79,59 @@ html.dark .cham-glass-drawer {
   box-shadow: -14px 0 40px rgba(0, 0, 0, 0.48);
 }
 
-/* Hoja/modal translúcido de Ordenar y filtrar (estilo Apple / vidrio esmerilado) */
-.cham-glass-sheet {
-  background-color: rgba(255, 255, 255, 0.86);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
-  border: 1px solid rgba(101, 85, 143, 0.14);
-  box-shadow: 0 20px 50px rgba(73, 59, 107, 0.18);
+/* Panel desplegable inline de filtros debajo del buscador (acordeón suave sin popup) */
+.cham-filter-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
 
-html.dark .cham-glass-sheet {
-  background-color: rgba(24, 21, 33, 0.86);
-  border-color: rgba(196, 181, 253, 0.16);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.56);
+.cham-filter-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cham-filter-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Degradado sutil dinámico en bordes de filas deslizables (funciona en claro, oscuro y vidrio esmerilado) */
+.cham-scroll-fade {
+  --fade-l: 0px;
+  --fade-r: 0px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fade-l),
+    #000 calc(100% - var(--fade-r)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fade-l),
+    #000 calc(100% - var(--fade-r)),
+    transparent 100%
+  );
+}
+
+.cham-scroll-fade.fade-left {
+  --fade-l: 22px;
+}
+
+.cham-scroll-fade.fade-right {
+  --fade-r: 28px;
+}
+
+@media (min-width: 1024px) {
+  .cham-scroll-fade-lg-none {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 
 /* Cápsula Lista | Mapa en vidrio esmerilado con recorte circular transparente al centro */
@@ -151,9 +191,37 @@ html.dark .cham-explore-tab-active {
 
 /* Quitar la X nativa del input[type=search] en Chrome/Safari para usar nuestro botón */
 #header-desktop-search-input::-webkit-search-cancel-button,
+#header-mobile-search-input::-webkit-search-cancel-button,
 #explore-search-input::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
+}
+
+/* Botón lupa izquierda y barra de búsqueda desplegable en encabezado móvil/tablet al bajar */
+.cham-mobile-search-trigger {
+  opacity: 0;
+  transform: scale(0.78);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.cham-mobile-search-trigger.is-visible {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.cham-mobile-search-bar {
+  opacity: 0;
+  transform: translateX(-10px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cham-mobile-search-bar.is-open {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  pointer-events: auto;
 }
 
 /* Ocultar scrollbar en áreas desplazables horizontales */
